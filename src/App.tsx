@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { HeroSection } from './components/hero/HeroSection';
@@ -22,17 +22,6 @@ function AppContent() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
   const [isTourOpen, setIsTourOpen] = useState(false);
-
-  useEffect(() => {
-    const hasSeenTour = localStorage.getItem('twd_walkthrough_seen');
-    if (!hasSeenTour) {
-      // Auto launch tour after 1 second for first-time visitors
-      const timer = setTimeout(() => {
-        setIsTourOpen(true);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, []);
 
   const {
     products,
