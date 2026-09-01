@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* Primary Brand Palette */
+    --brand-purple: #7C3AED;
+    --brand-purple-hover: #6D28D9;
+    --brand-purple-light: #F3E8FF;
+    --brand-purple-glow: rgba(124, 58, 237, 0.15);
+
+    /* Light Theme Tokens */
+    --bg-main: #FAF8FF;
+    --bg-surface: #FFFFFF;
+    --bg-surface-secondary: #F3EFFF;
+    --border-color: #E9E3F0;
+    --border-active: #C084FC;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+
+    /* Typography */
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  .dark {
+    /* Dark Theme Tokens */
+    --brand-purple: #9333EA;
+    --brand-purple-hover: #A855F7;
+    --brand-purple-light: #2E1065;
+    --brand-purple-glow: rgba(147, 51, 234, 0.25);
+
+    --bg-main: #0B0914;
+    --bg-surface: #151226;
+    --bg-surface-secondary: #1E1938;
+    --border-color: #2B2446;
+    --border-active: #A855F7;
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #64748B;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-color: var(--border-color);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Glassmorphism panel styles */
+.glass-card {
+  background: var(--bg-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+}
+
+.glow-purple {
+  box-shadow: 0 10px 30px -10px var(--brand-purple-glow);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-purple);
+}
