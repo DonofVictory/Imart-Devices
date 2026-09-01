@@ -1,7 +1,12 @@
-import React, { useEffect } from 'react';
-import { RefreshCw, ArrowLeft, ShieldCheck, Zap, HelpCircle } from 'lucide-react';
-import { SwapEstimator } from '../components/swap/SwapEstimator';
-import { Button } from '../components/common/Button';
+import React, { useEffect } from "react";
+import {
+  ArrowLeft,
+  ShieldCheck,
+  Zap,
+  HelpCircle,
+} from "lucide-react";
+import { SwapEstimator } from "../components/swap/SwapEstimator";
+import { Button } from "../components/common/Button";
 
 interface SwapPageProps {
   onBackToHome: () => void;
@@ -9,13 +14,12 @@ interface SwapPageProps {
 
 export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   return (
     <div id="swap" className="pt-24 pb-16 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Breadcrumb / Navigation Back */}
         <div className="mb-6">
           <button
@@ -30,19 +34,16 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
         {/* Page Hero Header */}
         <div className="bg-gradient-to-br from-purple-900 via-purple-950 to-slate-950 text-white rounded-3xl p-8 sm:p-12 mb-10 border border-purple-800/60 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-          
+
           <div className="max-w-2xl relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-800/60 text-purple-200 text-xs font-semibold mb-4 border border-purple-700">
-              <RefreshCw className="w-3.5 h-3.5 text-purple-300" />
-              <span>Computer Village Swap Hub</span>
-            </div>
-            
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold font-heading tracking-tight text-white mb-4">
               Trade In & Upgrade Your Smartphone
             </h1>
-            
+
             <p className="text-sm sm:text-base text-purple-200 font-normal leading-relaxed mb-6">
-              Use our instant device swap valuation tool below. Select your current phone condition and dream target device to get a transparent price quote before visiting our store.
+              Use our instant device swap valuation tool below. Select your
+              current phone condition and dream target device to get a
+              transparent price quote before visiting our store.
             </p>
 
             <div className="flex flex-wrap gap-4 text-xs font-medium text-purple-200">
@@ -76,7 +77,9 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
                 How does the physical swap work?
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-normal leading-relaxed">
-                Bring your current device to our Computer Village store at 41b Adejoke Plaza, Ikeja. Our technicians test your device on the spot and finalize your trade-in value within 15 minutes.
+                Bring your current device to our Computer Village store at 41b
+                Adejoke Plaza, Ikeja. Our technicians test your device on the
+                spot and finalize your trade-in value within 15 minutes.
               </p>
             </div>
 
@@ -85,7 +88,9 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
                 Can I swap a phone with minor screen scratches?
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-normal leading-relaxed">
-                Yes! We accept phones in Fair, Good, and Excellent conditions. Simply select the screen condition in the estimator form to get an accurate estimate.
+                Yes! We accept phones in Fair, Good, and Excellent conditions.
+                Simply select the screen condition in the estimator form to get
+                an accurate estimate.
               </p>
             </div>
 
@@ -94,7 +99,9 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
                 What if I am swapping to a cheaper device?
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-normal leading-relaxed">
-                If your trade-in device is worth more than your target phone, we pay you the remaining cash balance balance instantly via bank transfer!
+                If your trade-in device is worth more than your target phone, we
+                pay you the remaining cash balance balance instantly via bank
+                transfer!
               </p>
             </div>
           </div>
@@ -105,7 +112,6 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
             </Button>
           </div>
         </div>
-
       </div>
     </div>
   );

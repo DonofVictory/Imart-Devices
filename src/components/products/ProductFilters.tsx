@@ -1,6 +1,6 @@
 import React from 'react';
 import type { ProductCategory } from '../../types/product';
-import { Smartphone, Laptop } from 'lucide-react';
+import { Smartphone, Laptop, Speaker } from 'lucide-react';
 
 interface ProductFiltersProps {
   selectedCategory: ProductCategory | 'all';
@@ -13,10 +13,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
 }) => {
   const categories: { id: ProductCategory | 'all'; label: string; icon?: React.ReactNode; badge?: string }[] = [
     { id: 'all', label: 'All Devices' },
-    { id: 'iphone', label: 'iPhones', icon: <Smartphone className="w-3.5 h-3.5" />, badge: 'Primary' },
-    { id: 'samsung', label: 'Samsung', icon: <Smartphone className="w-3.5 h-3.5" />, badge: 'Primary' },
-    { id: 'pixel', label: 'Google Pixel', icon: <Smartphone className="w-3.5 h-3.5 text-purple-400" />, badge: 'Soon' },
-    { id: 'laptop', label: 'Laptops', icon: <Laptop className="w-3.5 h-3.5" />, badge: 'Soon' },
+    { id: 'iphone', label: 'iPhones', icon: <Smartphone className="w-3.5 h-3.5" />, badge: 'Top Seller' },
+    { id: 'samsung', label: 'Samsung Galaxys', icon: <Smartphone className="w-3.5 h-3.5 text-blue-500" />, badge: 'Available' },
+    { id: 'pixel', label: 'Google Pixel', icon: <Smartphone className="w-3.5 h-3.5 text-purple-400" />, badge: 'Available' },
+    { id: 'accessories', label: 'Speakers & iPads', icon: <Speaker className="w-3.5 h-3.5 text-emerald-400" />, badge: 'Brand New' },
+    { id: 'laptop', label: 'Laptops', icon: <Laptop className="w-3.5 h-3.5 text-amber-400" />, badge: 'Workstations' },
   ];
 
   return (

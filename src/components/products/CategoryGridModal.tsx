@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { Search, ArrowUpDown, Filter, X } from 'lucide-react';
+import type { Product } from '../../types/product';
+import { Modal } from '../common/Modal';
+import { ProductCard } from './ProductCard';
+
+interface CategoryGridModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+  products: Product[];
+  onSelectProduct: (product: Product) => void;
+  onNotifyMe: (product: Product) => void;
+}
+
+export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  products,
+  onSelectProduct,
+  onNotifyMe,
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'default' | 'price-low' | 'price-high'>('default');
+
+  const filteredProducts = products
+    .filter((p) => {
+      const q = searchQuery.toLowerCase();
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        (p.storage && p.storage.toLowerCase().includes(q)) ||
+        (p.condition && p.condition.toLowerCase().includes(q))
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-low') {
+        return (a.price || 0) - (b.price || 0);
+      }
+      if (sortBy === 'price-high') {
+        return (b.price || 0) - (a.price || 0);
+      }
+      return 0;
+    });
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="2xl">
+      <div className="space-y-6">
+        
+        {/* Header Description & Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-purple-50/60 dark:bg-slate-900/60 p-4 rounded-2xl border border-purple-100 dark:border-purple-900/40">
+          <div>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
+              All {title} ({filteredProducts.length})
+            </h3>
+            {subtitle && (
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                {subtitle}
+              </p>
+            )}
+          </div>
+
+          {/* Search & Sort Controls */}
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            {/* Search Input */}
+            <div className="relative flex-1 sm:w-56">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search model or storage..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Sort Dropdown */}
+            <div className="relative shrink-0">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="appearance-none bg-white dark:bg-slate-950 border border-purple-200/80 dark:border-purple-900/60 text-xs font-semibold text-slate-700 dark:text-slate-300 py-1.5 pl-3 pr-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+              >
+                <option value="default">Default Sort</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+              <ArrowUpDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            </div>
+          </div>
+        </div>
+
+        {/* Product Grid Layout */}
+        {filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-h-[65vh] overflow-y-auto pr-1">
+            {filteredProducts.map((product) => (
+              <div key={product.id} className="w-full">
+                <ProductCard
+                  product={product}
+                  onSelectProduct={(p) => {
+                    onSelectProduct(p);
+                    onClose();
+                  }}
+                  onNotifyMe={(p) => {
+                    onNotifyMe(p);
+                    onClose();
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-16 text-center">
+            <Filter className="w-10 h-10 text-slate-400 mx-auto mb-3 opacity-60" />
+            <h4 className="text-base font-semibold text-slate-900 dark:text-white font-heading">
+              No matching products found
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto mt-1">
+              Try adjusting your search keywords or cleared filters.
+            </p>
+          </div>
+        )}
+
+      </div>
+    </Modal>
+  );
+};

@@ -92,22 +92,37 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                variant="gradient"
-                size="md"
-                className="w-full justify-center"
-                onClick={() => {
-                  onSwapThisDevice(product);
-                  onClose();
-                }}
-                leftIcon={<RefreshCw className="w-4 h-4" />}
+            <div className="flex flex-col gap-2">
+              <a
+                href={`https://wa.me/2348136344061?text=${encodeURIComponent(
+                  `Hi, I want to purchase ${product.name} (${product.storage || ''} - ${
+                    product.conditionType || product.condition || 'Verified'
+                  }) for ${formatCurrency(product.price || 0)} from TWD Devices.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
               >
-                Swap For This
-              </Button>
-              <Button variant="outline" size="md" className="w-full justify-center" onClick={onClose}>
-                Close
-              </Button>
+                Buy Direct via WhatsApp
+              </a>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  variant="gradient"
+                  size="md"
+                  className="w-full justify-center"
+                  onClick={() => {
+                    onSwapThisDevice(product);
+                    onClose();
+                  }}
+                  leftIcon={<RefreshCw className="w-4 h-4" />}
+                >
+                  Swap For This
+                </Button>
+                <Button variant="outline" size="md" className="w-full justify-center" onClick={onClose}>
+                  Close
+                </Button>
+              </div>
             </div>
           </div>
         </div>

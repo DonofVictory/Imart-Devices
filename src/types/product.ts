@@ -1,10 +1,12 @@
 export type ProductBrand = 'Apple' | 'Samsung' | 'Google' | 'Dell' | 'HP' | 'Other';
 
-export type ProductCategory = 'iphone' | 'samsung' | 'pixel' | 'laptop';
+export type ProductCategory = 'iphone' | 'samsung' | 'pixel' | 'laptop' | 'accessories';
 
 export type ProductStatus = 'available' | 'coming-soon' | 'out-of-stock';
 
-export type ProductCondition = 'Excellent' | 'Good' | 'Fair' | 'Needs Repair';
+export type ProductCondition = 'Brand New' | 'UK Used' | 'Excellent' | 'Good' | 'Fair' | 'Needs Repair';
+
+export type ConditionType = 'UK Used' | 'Brand New';
 
 export interface Product {
   id: string;
@@ -14,6 +16,7 @@ export interface Product {
   category: ProductCategory;
   storage?: string;
   condition?: ProductCondition;
+  conditionType?: ConditionType;
   price?: number; // In Naira (₦)
   status: ProductStatus;
   image: string;
@@ -35,6 +38,7 @@ export interface SwapEstimateInput {
   targetBrand: ProductBrand;
   targetDevice: string;
   targetStorage: string;
+  targetConditionType?: ConditionType;
 }
 
 export interface SwapEstimateResult {
@@ -45,6 +49,7 @@ export interface SwapEstimateResult {
 
   targetDeviceName: string;
   targetDeviceStorage: string;
+  targetConditionType?: ConditionType;
   targetDeviceRetailPrice: number;
 
   isUpgrade: boolean;

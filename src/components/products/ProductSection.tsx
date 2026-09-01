@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Product, ProductCategory } from '../../types/product';
 import { ProductCard } from './ProductCard';
 import { ProductFilters } from './ProductFilters';
 import { SearchBar } from './SearchBar';
+import { ProductCarousel } from './ProductCarousel';
+import { CategoryGridModal } from './CategoryGridModal';
 import { ProductSkeletonCard } from '../common/Skeleton';
 import { Smartphone, RefreshCcw } from 'lucide-react';
 import { Button } from '../common/Button';
@@ -32,32 +34,58 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   onNotifyMe,
   onRetry,
 }) => {
+  const [activeModalSection, setActiveModalSection] = useState<{
+    title: string;
+    subtitle?: string;
+    products: Product[];
+  } | null>(null);
+
+  // Grouping helpers
+  const ukUsedIphones = products.filter(
+    (p) => p.category === 'iphone' && (p.conditionType === 'UK Used' || (p.condition !== 'Brand New' && p.conditionType !== 'Brand New'))
+  );
+
+  const brandNewIphones = products.filter(
+    (p) => p.category === 'iphone' && (p.conditionType === 'Brand New' || p.condition === 'Brand New')
+  );
+
+  const samsungDevices = products.filter((p) => p.category === 'samsung');
+
+  const pixels = products.filter((p) => p.category === 'pixel');
+
+  const accessories = products.filter((p) => p.category === 'accessories');
+
+  const laptops = products.filter((p) => p.category === 'laptop');
+
+  // Filtered view if search or category tab is active
+  const isFiltered = searchQuery.trim().length > 0 || selectedCategory !== 'all';
+
   return (
     <section id="devices" className="py-16 md:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Heading Immediately Below Hero */}
+        {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 block mb-1">
-              Available Catalogue
+              Store Catalogue
             </span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
-              Find your next device
+              Explore Our Device Showcase
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-lg">
-              Explore our current stock of certified iPhones and Samsung Galaxy devices. Transparent Nigerian prices with zero hidden charges.
+              Browse Brand New & UK Used iPhones, Samsung Galaxys, Google Pixels, JBL Speakers, iPads, and Laptops. Transparent prices with direct WhatsApp ordering.
             </p>
           </div>
 
-          {/* Search Bar */}
+          {/* Search Input */}
           <div className="w-full md:w-80">
             <SearchBar value={searchQuery} onChange={onSearchChange} />
           </div>
         </div>
 
-        {/* Filter Controls */}
-        <div className="mb-8">
+        {/* Category Tabs */}
+        <div className="mb-10">
           <ProductFilters
             selectedCategory={selectedCategory}
             onCategoryChange={onCategoryChange}
@@ -83,7 +111,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
           </div>
         )}
 
-        {/* Empty Search / Filter State */}
+        {/* Empty State */}
         {!loading && !error && products.length === 0 && (
           <div className="my-12 p-12 rounded-3xl bg-white dark:bg-slate-900 border border-purple-100 dark:border-purple-900/60 text-center flex flex-col items-center justify-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center">
@@ -94,7 +122,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 No matching devices found
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mt-1">
-                We couldn’t find any device matching "{searchQuery}". Try searching for "iPhone 13", "S24 Ultra", or clearing filters.
+                We couldn’t find any device matching "{searchQuery}". Try clearing filters or searching for another model.
               </p>
             </div>
             <Button
@@ -110,21 +138,172 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
           </div>
         )}
 
-        {/* Product Grid */}
-        {!loading && !error && products.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
+        {/* 1. FILTERED SEARCH / CATEGORY GRID VIEW */}
+        {!loading && !error && isFiltered && (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-heading">
+                Search & Filter Results ({products.length} Found)
+              </h3>
+              <button
+                onClick={() => {
+                  onSearchChange('');
+                  onCategoryChange('all');
+                }}
+                className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline"
+              >
+                Clear Search & Filters
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onSelectProduct={onSelectProduct}
+                  onNotifyMe={onNotifyMe}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 2. CATEGORIZED HORIZONTAL CAROUSEL SECTIONS VIEW (DEFAULT HOMEPAGE VIEW) */}
+        {!loading && !error && !isFiltered && (
+          <div className="space-y-6">
+            
+            {/* Section 1: Brand New iPhones & iPads */}
+            {brandNewIphones.length > 0 && (
+              <ProductCarousel
+                title="Brand New iPhones & iPads"
+                subtitle="100% Non-Active Factory Sealed • Dual SIM & eSIM Options"
+                badge="Sealed Pack"
+                products={brandNewIphones}
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  setActiveModalSection({
+                    title: 'Brand New Non-Active iPhones & iPads',
+                    subtitle: 'Factory Sealed Pack iPhones & iPads',
+                    products: brandNewIphones,
+                  })
+                }
               />
-            ))}
+            )}
+
+            {/* Section 2: UK Used iPhones */}
+            {ukUsedIphones.length > 0 && (
+              <ProductCarousel
+                title="UK Used iPhones (Good Battery Health)"
+                subtitle="Direct UK Imports • Verified Battery Health & Clean IMEI Guaranteed"
+                badge="UK Used"
+                products={ukUsedIphones}
+                onSelectProduct={onSelectProduct}
+                onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  setActiveModalSection({
+                    title: 'UK Used iPhones',
+                    subtitle: 'Grade A+ & Grade A Direct UK Imports with Good BH',
+                    products: ukUsedIphones,
+                  })
+                }
+              />
+            )}
+
+            {/* Section 3: Samsung Galaxy Models */}
+            {samsungDevices.length > 0 && (
+              <ProductCarousel
+                title="Samsung Galaxy Series"
+                subtitle="All Physical SIM + eSIM Models • Galaxy S23, S22, S21, S20 & S10"
+                badge="Physical + eSIM"
+                products={samsungDevices}
+                onSelectProduct={onSelectProduct}
+                onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  setActiveModalSection({
+                    title: 'Samsung Galaxy Series',
+                    subtitle: 'Physical SIM + eSIM Samsung Models',
+                    products: samsungDevices,
+                  })
+                }
+              />
+            )}
+
+            {/* Section 4: Google Pixel Devices */}
+            {pixels.length > 0 && (
+              <ProductCarousel
+                title="Google Pixel Devices"
+                subtitle="Stock Android Experience & Professional Computational Cameras"
+                badge="Pixel Cameras"
+                products={pixels}
+                onSelectProduct={onSelectProduct}
+                onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  setActiveModalSection({
+                    title: 'Google Pixel Devices',
+                    subtitle: 'Pixel 9, Pixel 8, and Pixel 7 Series',
+                    products: pixels,
+                  })
+                }
+              />
+            )}
+
+            {/* Section 5: Brand New Audio & Speakers */}
+            {accessories.length > 0 && (
+              <ProductCarousel
+                title="Brand New JBL & Onyx Speakers & iPads"
+                subtitle="100% Brand New Audio Gadgets • JBL Flip 7, Charge 5/6, Onyx Studio 9 & iPad"
+                badge="Brand New Audio"
+                products={accessories}
+                onSelectProduct={onSelectProduct}
+                onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  setActiveModalSection({
+                    title: 'Speakers, iPads & Audio Accessories',
+                    subtitle: 'Brand New JBL Speakers, Onyx Studio & iPads',
+                    products: accessories,
+                  })
+                }
+              />
+            )}
+
+            {/* Section 6: MacBooks & Laptops */}
+            {laptops.length > 0 && (
+              <ProductCarousel
+                title="MacBooks & Workstation Laptops"
+                subtitle="High-Performance Apple M-Series and Windows Workstations"
+                badge="Laptops"
+                products={laptops}
+                onSelectProduct={onSelectProduct}
+                onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  setActiveModalSection({
+                    title: 'Laptops & Workstations',
+                    subtitle: 'MacBooks, Dell XPS, and Premium Laptops',
+                    products: laptops,
+                  })
+                }
+              />
+            )}
+
           </div>
         )}
 
       </div>
+
+      {/* Category Grid Modal for View All / See More */}
+      {activeModalSection && (
+        <CategoryGridModal
+          isOpen={Boolean(activeModalSection)}
+          onClose={() => setActiveModalSection(null)}
+          title={activeModalSection.title}
+          subtitle={activeModalSection.subtitle}
+          products={activeModalSection.products}
+          onSelectProduct={onSelectProduct}
+          onNotifyMe={onNotifyMe}
+        />
+      )}
     </section>
   );
 };

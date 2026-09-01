@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Bell, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Bell, ArrowRight, ShieldCheck, MessageSquare } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';
 import { Badge } from '../common/Badge';
@@ -19,13 +19,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const isComingSoon = product.status === 'coming-soon';
 
+  const whatsappMessage = encodeURIComponent(
+    `Hi, I want to purchase ${product.name} (${product.storage || ''} - ${
+      product.conditionType || product.condition || 'Verified'
+    }) for ${formatCurrency(product.price || 0)} from TWD Devices.`
+  );
+  const whatsappUrl = `https://wa.me/2348136344061?text=${whatsappMessage}`;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -6 }}
       transition={{ duration: 0.25 }}
-      className="group relative rounded-2xl bg-white dark:bg-slate-900 border border-purple-100 dark:border-purple-950/80 p-5 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-300 dark:hover:border-purple-800 transition-all overflow-hidden"
+      className="group relative rounded-2xl bg-white dark:bg-slate-900 border border-purple-100 dark:border-purple-950/80 p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-300 dark:hover:border-purple-800 transition-all overflow-hidden w-72 sm:w-80 shrink-0"
     >
       {/* Top Header Badge & Brand */}
       <div>
@@ -44,16 +51,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             loading="lazy"
             className="h-full w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
-          {product.badge && (
-            <div className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2 py-0.5 rounded-full shadow-sm">
-              {product.badge}
+          {product.conditionType && (
+            <div className={`absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full shadow-sm text-white ${
+              product.conditionType === 'Brand New'
+                ? 'bg-emerald-600'
+                : 'bg-purple-600'
+            }`}>
+              {product.conditionType}
             </div>
           )}
         </div>
 
         {/* Name & Storage */}
         <div className="mb-2">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white font-heading group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white font-heading group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors line-clamp-1">
             {product.name}
           </h3>
           <div className="flex items-center gap-2 mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -86,12 +97,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
       </div>
 
-      {/* Footer Price & Action CTA */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between mt-2">
-        <div>
+      {/* Footer Price & Action CTAs */}
+      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-2 mt-2">
+        <div className="flex items-center justify-between">
           {isComingSoon ? (
             <div>
-              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 block">
+              <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 block">
                 Price Status
               </span>
               <span className="text-sm font-bold text-purple-600 dark:text-purple-400 font-heading">
@@ -100,34 +111,45 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </div>
           ) : (
             <div>
-              <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 block">
+              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 block">
                 Selling Price
               </span>
-              <span className="text-lg font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
+              <span className="text-base font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
                 {formatCurrency(product.price)}
               </span>
             </div>
           )}
+          
+          <button
+            onClick={() => onSelectProduct(product)}
+            className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+          >
+            Details
+            <ArrowRight className="w-3 h-3" />
+          </button>
         </div>
 
+        {/* WhatsApp Direct Buy Button & Notify Me */}
         {isComingSoon ? (
           <Button
             variant="secondary"
             size="sm"
+            className="w-full justify-center"
             leftIcon={<Bell className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />}
             onClick={() => onNotifyMe(product)}
           >
             Notify Me
           </Button>
         ) : (
-          <Button
-            variant="primary"
-            size="sm"
-            rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
-            onClick={() => onSelectProduct(product)}
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
           >
-            View Device
-          </Button>
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Buy via WhatsApp</span>
+          </a>
         )}
       </div>
     </motion.div>

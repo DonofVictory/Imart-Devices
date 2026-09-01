@@ -4,7 +4,6 @@ import { Navbar } from './components/layout/Navbar';
 import { HeroSection } from './components/hero/HeroSection';
 import { ProductSection } from './components/products/ProductSection';
 import { SwapCTA } from './components/swap/SwapCTA';
-import { ComingSoonSection } from './components/products/ComingSoonSection';
 import { TrustSection } from './components/trust/TrustSection';
 import { Footer } from './components/layout/Footer';
 import { ProductDetailModal } from './components/products/ProductDetailModal';
@@ -116,10 +115,7 @@ function AppContent() {
             {/* 3. DEVICE SWAP BANNER CTA */}
             <SwapCTA onSwapClick={() => handleNavigate('swap')} />
 
-            {/* 4. COMING SOON PRODUCTS SECTION */}
-            <ComingSoonSection products={products} onNotifyMe={handleNotifyMe} />
-
-            {/* 5. WHY TWD DEVICES TRUST SECTION */}
+            {/* 4. WHY TWD DEVICES TRUST SECTION */}
             <TrustSection />
           </>
         )}

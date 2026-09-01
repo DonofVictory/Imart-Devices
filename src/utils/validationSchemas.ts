@@ -26,6 +26,7 @@ export const swapSchema = z.object({
   targetStorage: z.string().min(1, {
     message: 'Please select your target storage option.',
   }),
+  targetConditionType: z.enum(['Brand New', 'UK Used']).optional(),
 });
 
 export type SwapFormData = z.infer<typeof swapSchema>;

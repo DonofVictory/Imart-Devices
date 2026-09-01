@@ -83,10 +83,17 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const finalTradeValuation = Math.round(baseTradeValuation * conditionMultiplier + storageBonus);
 
   // Target device pricing
-  const targetItem = TARGET_DEVICES.find(
-    (t) => t.name === input.targetDevice || t.name.includes(input.targetDevice)
-  );
+  const targetItem = TARGET_DEVICES.find((t) => {
+    const isNameMatch = t.name === input.targetDevice || t.name.includes(input.targetDevice);
+    if (!isNameMatch) return false;
+    if (input.targetConditionType) {
+      return t.conditionType === input.targetConditionType;
+    }
+    return true;
+  }) || TARGET_DEVICES.find((t) => t.name === input.targetDevice || t.name.includes(input.targetDevice));
+
   const targetPrice = targetItem ? targetItem.price : 1250000;
+  const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
 
   // Difference: upgrade requires positive balance payment, downgrade returns cash
   const diff = targetPrice - finalTradeValuation;
@@ -99,6 +106,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     estimatedTradeValue: finalTradeValuation,
     targetDeviceName: input.targetDevice,
     targetDeviceStorage: input.targetStorage,
+    targetConditionType: actualTargetCondition,
     targetDeviceRetailPrice: targetPrice,
     isUpgrade,
     netDifference: Math.abs(diff),

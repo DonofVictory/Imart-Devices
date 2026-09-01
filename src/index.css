@@ -20,9 +20,9 @@
     --text-secondary: #475569;
     --text-muted: #94A3B8;
 
-    /* Typography */
-    --font-heading: 'Outfit', sans-serif;
-    --font-body: 'Inter', sans-serif;
+    /* Typography - Roboto Sans */
+    --font-heading: 'Roboto', sans-serif;
+    --font-body: 'Roboto', sans-serif;
   }
 
   .dark {

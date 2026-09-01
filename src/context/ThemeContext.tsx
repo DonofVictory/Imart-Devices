@@ -12,15 +12,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // 1. Check stored theme in localStorage
+    // 1. Check stored theme in localStorage if user explicitly toggled
     const saved = localStorage.getItem('twd_theme') as Theme | null;
     if (saved && (saved === 'light' || saved === 'dark')) {
       return saved;
     }
-    // 2. Check system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
+    // Default to light mode across all devices
     return 'light';
   });
 
