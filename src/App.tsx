@@ -78,7 +78,7 @@ function AppContent() {
       />
 
       {/* Main Content Pages */}
-      <main>
+      <main className="w-full flex-grow flex flex-col items-center">
         {currentPage === 'home' && (
           <>
             {/* 1. HERO SECTION */}
