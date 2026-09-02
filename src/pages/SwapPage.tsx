@@ -32,27 +32,27 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Page Hero Header */}
-        <div className="bg-gradient-to-br from-purple-900 via-purple-950 to-slate-950 text-white rounded-3xl p-8 sm:p-12 mb-10 border border-purple-800/60 shadow-2xl relative overflow-hidden">
+        <div className="bg-gradient-to-br from-purple-900 via-purple-950 to-slate-950 text-white rounded-3xl p-6 sm:p-12 mb-10 border border-purple-800/60 shadow-2xl relative overflow-hidden text-center sm:text-left">
           <div className="absolute top-0 right-0 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="max-w-2xl relative z-10">
+          <div className="max-w-2xl relative z-10 mx-auto sm:mx-0 flex flex-col items-center sm:items-start">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold font-heading tracking-tight text-white mb-4">
               Trade In & Upgrade Your Smartphone
             </h1>
 
-            <p className="text-sm sm:text-base text-purple-200 font-normal leading-relaxed mb-6">
+            <p className="text-sm sm:text-base text-purple-200 font-normal leading-relaxed mb-6 max-w-xl">
               Use our instant device swap valuation tool below. Select your
               current phone condition and dream target device to get a
               transparent price quote before visiting our store.
             </p>
 
-            <div className="flex flex-wrap gap-4 text-xs font-medium text-purple-200">
-              <div className="flex items-center gap-1.5 bg-purple-900/80 px-3 py-1.5 rounded-xl border border-purple-800">
-                <Zap className="w-4 h-4 text-amber-400" />
+            <div className="flex flex-wrap justify-center sm:justify-start gap-3 text-xs font-medium text-purple-200 w-full sm:w-auto">
+              <div className="flex items-center gap-1.5 bg-purple-900/80 px-3.5 py-2 rounded-xl border border-purple-800">
+                <Zap className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>Instant Market Appraisal</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-purple-900/80 px-3 py-1.5 rounded-xl border border-purple-800">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <div className="flex items-center gap-1.5 bg-purple-900/80 px-3.5 py-2 rounded-xl border border-purple-800">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Same-Day Inspection & Cash Swap</span>
               </div>
             </div>
@@ -63,15 +63,15 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
         <SwapEstimator />
 
         {/* Swap Process FAQ Section */}
-        <div className="mt-16 bg-white dark:bg-slate-900 rounded-3xl p-8 border border-purple-100 dark:border-purple-900/60 shadow-lg">
-          <div className="flex items-center gap-2 mb-6">
-            <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+        <div className="mt-16 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-purple-100 dark:border-purple-900/60 shadow-lg text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2 mb-6 text-center sm:text-left">
+            <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0" />
             <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-heading">
               Frequently Asked Swap Questions
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center sm:text-left">
             <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40">
               <h4 className="text-sm font-semibold text-slate-900 dark:text-white font-heading mb-1">
                 How does the physical swap work?
@@ -106,7 +106,7 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
             </div>
           </div>
 
-          <div className="mt-8 text-center">
+          <div className="mt-8 text-center flex justify-center">
             <Button variant="outline" size="md" onClick={onBackToHome}>
               Explore Available Catalogue Instead
             </Button>

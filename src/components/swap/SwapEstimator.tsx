@@ -6,10 +6,10 @@ import {
   RefreshCw,
   Smartphone,
   ShieldCheck,
-  CheckCircle2,
   ArrowUpRight,
   ArrowDownRight,
   AlertCircle,
+  MessageSquare,
 } from "lucide-react";
 import { swapSchema } from "../../utils/validationSchemas";
 import type { SwapFormData } from "../../utils/validationSchemas";
@@ -91,6 +91,20 @@ export const SwapEstimator: React.FC = () => {
     runEstimate(data);
   };
 
+  const whatsappMessage = result
+    ? encodeURIComponent(
+        `Hello Imart Devices! 👋\n\nI just ran a device swap estimate on your website.\n\n` +
+          `📌 Reference ID: ${result.calculationId}\n` +
+          `📱 Current Device: ${result.currentDeviceName} (${result.currentDeviceStorage}) - Condition: ${result.currentDeviceCondition}\n` +
+          `✨ Target Device: ${result.targetDeviceName} (${result.targetDeviceStorage}) - ${result.targetConditionType || 'Standard'}\n` +
+          `💰 Estimated Balance: ${formatCurrency(result.netDifference)}\n\n` +
+          `I would like to complete this swap or make further inquiries.`
+      )
+    : "";
+
+  const whatsappUrl1 = `https://wa.me/2348136344061?text=${whatsappMessage}`;
+  const whatsappUrl2 = `https://wa.me/2349091735644?text=${whatsappMessage}`;
+
   return (
     <section id="swap" className="py-8 sm:py-12 md:py-16 relative">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
@@ -112,8 +126,8 @@ export const SwapEstimator: React.FC = () => {
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6 sm:space-y-8">
               {/* SECTION 1: CURRENT DEVICE */}
               <div>
-                <div className="flex items-center gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
-                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
+                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm shrink-0">
                     1
                   </div>
                   <div>
@@ -248,13 +262,10 @@ export const SwapEstimator: React.FC = () => {
                       control={control}
                       render={({ field }) => (
                         <Select
-                          label="Face ID / Touch ID"
+                          label="FaceID / TouchID"
                           options={[
                             { label: "Working 100%", value: "Working 100%" },
-                            {
-                              label: "Faulty / Unresponsive",
-                              value: "Faulty / Unresponsive",
-                            },
+                            { label: "Not Working", value: "Not Working" },
                           ]}
                           {...field}
                         />
@@ -266,8 +277,8 @@ export const SwapEstimator: React.FC = () => {
 
               {/* SECTION 2: TARGET DEVICE */}
               <div>
-                <div className="flex items-center gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
-                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm">
+                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
+                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm shrink-0">
                     2
                   </div>
                   <div>
@@ -282,7 +293,7 @@ export const SwapEstimator: React.FC = () => {
                 </div>
 
                 {/* Target Condition Filter Switcher */}
-                <div className="mb-4">
+                <div className="mb-4 text-center sm:text-left">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 font-heading">
                     Target Phone Condition Preference
                   </label>
@@ -463,7 +474,7 @@ export const SwapEstimator: React.FC = () => {
               </div>
             )}
 
-            {/* Estimate Result Display - ONLY BALANCE DISPLAYED */}
+            {/* Estimate Result Display */}
             <AnimatePresence>
               {state === "result" && result && (
                 <motion.div
@@ -472,10 +483,8 @@ export const SwapEstimator: React.FC = () => {
                   exit={{ opacity: 0 }}
                   className="rounded-3xl bg-slate-900 text-white p-6 sm:p-7 border border-purple-500/40 shadow-2xl space-y-6 relative overflow-hidden"
                 >
-                  {/* Background Decorative Ambient */}
                   <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
 
-                  {/* Result Header */}
                   <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                     <div>
                       <span className="text-[10px] font-semibold uppercase tracking-widest text-purple-400 block font-heading">
@@ -490,7 +499,6 @@ export const SwapEstimator: React.FC = () => {
                     </span>
                   </div>
 
-                  {/* Net Balance Highlight Box - MAIN FOCUS */}
                   <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-tr from-purple-900 via-purple-800 to-indigo-900 border border-purple-400/30 text-center space-y-3 shadow-xl">
                     <span className="text-xs font-bold uppercase tracking-wider text-purple-200 block font-heading">
                       {result.isUpgrade
@@ -505,22 +513,8 @@ export const SwapEstimator: React.FC = () => {
                       )}
                       <span>{formatCurrency(result.netDifference)}</span>
                     </div>
-                    <p className="text-xs text-purple-200 font-normal leading-relaxed max-w-xs mx-auto pt-1">
-                      {result.isUpgrade
-                        ? "You only pay this balance to lock in your device upgrade."
-                        : "You receive this estimated cash refund when swapping."}
-                    </p>
                   </div>
 
-                  {/* Disclaimer */}
-                  <div className="p-3.5 rounded-xl bg-slate-800/90 border border-amber-500/30 text-slate-300 flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                    <p className="text-[11px] leading-snug font-normal text-slate-300">
-                      <strong className="text-amber-400 font-medium">Disclaimer:</strong> The result you see here is just an estimation, the balance could be higher or lower.
-                    </p>
-                  </div>
-
-                  {/* Action Button */}
                   <Button
                     variant="gradient"
                     size="lg"
@@ -536,38 +530,55 @@ export const SwapEstimator: React.FC = () => {
         </div>
       </div>
 
-      {/* Continuation Modal */}
+      {/* Continuation Modal with WhatsApp Redirect */}
       <Modal
         isOpen={isSuccessModalOpen}
         onClose={() => setIsSuccessModalOpen(false)}
-        title="Lock In Your Swap Estimate"
+        title="Complete Your Swap on WhatsApp"
       >
-        <div className="space-y-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-6 h-6" />
+        <div className="space-y-5 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto border border-emerald-200 dark:border-emerald-800">
+            <MessageSquare className="w-7 h-7" />
           </div>
           <div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white font-heading">
-              Estimate Captured!
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block font-heading mb-1">
+              Estimate Ref: {result?.calculationId}
+            </span>
+            <h4 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
+              Connect with Our Team on WhatsApp
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Your estimate reference{" "}
-              <span className="font-mono text-purple-600 dark:text-purple-400 font-bold">
-                {result?.calculationId}
-              </span>{" "}
-              has been locked in. Our Computer Village representative will guide
-              you through device inspection.
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              Your swap details and pre-calculated balance (<strong>{result ? formatCurrency(result.netDifference) : ''}</strong>) are ready! Click below to send your estimate directly to our Computer Village store team on WhatsApp.
             </p>
           </div>
-          <div className="pt-2">
-            <Button
-              variant="primary"
-              size="md"
-              className="w-full justify-center"
-              onClick={() => setIsSuccessModalOpen(false)}
+
+          <div className="space-y-2.5 pt-2">
+            <a
+              href={whatsappUrl1}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/30 transition-all cursor-pointer"
             >
-              Close & Save Reference
-            </Button>
+              <MessageSquare className="w-4 h-4" />
+              <span>Complete Swap on WhatsApp (Line 1)</span>
+            </a>
+
+            <a
+              href={whatsappUrl2}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span>Complete Swap on WhatsApp (Line 2)</span>
+            </a>
+
+            <button
+              onClick={() => setIsSuccessModalOpen(false)}
+              className="w-full py-2.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium cursor-pointer transition-colors"
+            >
+              Close & Keep Reference
+            </button>
           </div>
         </div>
       </Modal>
