@@ -126,7 +126,7 @@ export const SwapEstimator: React.FC = () => {
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6 sm:space-y-8">
               {/* SECTION 1: CURRENT DEVICE */}
               <div>
-                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
+                <div className="flex items-center text-left gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
                   <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm shrink-0">
                     1
                   </div>
@@ -277,7 +277,7 @@ export const SwapEstimator: React.FC = () => {
 
               {/* SECTION 2: TARGET DEVICE */}
               <div>
-                <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-2 sm:gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
+                <div className="flex items-center text-left gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
                   <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm shrink-0">
                     2
                   </div>
