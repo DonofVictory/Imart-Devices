@@ -3,18 +3,18 @@ import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { HeroSection } from './components/hero/HeroSection';
 import { ProductSection } from './components/products/ProductSection';
+import { SwapEstimator } from './components/swap/SwapEstimator';
 import { SwapCTA } from './components/swap/SwapCTA';
 import { TrustSection } from './components/trust/TrustSection';
 import { Footer } from './components/layout/Footer';
 import { ProductDetailModal } from './components/products/ProductDetailModal';
 import { NotifyModal } from './components/common/NotifyModal';
 import { WalkthroughTour } from './components/walkthrough/WalkthroughTour';
-import { SwapPage } from './pages/SwapPage';
 import { ContactPage } from './pages/ContactPage';
 import { useProducts } from './hooks/useProducts';
 import type { Product } from './types/product';
 
-type Page = 'home' | 'swap' | 'contact';
+type Page = 'home' | 'contact';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
@@ -34,23 +34,30 @@ function AppContent() {
     refetch,
   } = useProducts('all');
 
-  const handleNavigate = (target: string) => {
-    if (target === 'swap') {
-      setCurrentPage('swap');
-      setActiveSection('swap');
+  const scrollToSection = (target: string) => {
+    const element = document.getElementById(target);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (target === 'contact') {
+    }
+  };
+
+  const handleNavigate = (target: string) => {
+    if (target === 'contact') {
       setCurrentPage('contact');
       setActiveSection('contact');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setCurrentPage('home');
-      setActiveSection(target);
-      const element = document.getElementById(target);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+      if (currentPage !== 'home') {
+        setCurrentPage('home');
+        setActiveSection(target);
+        setTimeout(() => {
+          scrollToSection(target);
+        }, 100);
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setActiveSection(target);
+        scrollToSection(target);
       }
     }
   };
@@ -101,16 +108,15 @@ function AppContent() {
               onRetry={refetch}
             />
 
-            {/* 3. DEVICE SWAP BANNER CTA */}
+            {/* 3. DEVICE SWAP ESTIMATOR SECTION */}
+            <SwapEstimator />
+
+            {/* 4. DEVICE SWAP BANNER CTA */}
             <SwapCTA onSwapClick={() => handleNavigate('swap')} />
 
-            {/* 4. WHY IMART DEVICES TRUST SECTION */}
+            {/* 5. WHY IMART DEVICES TRUST SECTION */}
             <TrustSection />
           </>
-        )}
-
-        {currentPage === 'swap' && (
-          <SwapPage onBackToHome={() => handleNavigate('hero')} />
         )}
 
         {currentPage === 'contact' && (

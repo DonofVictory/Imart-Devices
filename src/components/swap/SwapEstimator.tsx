@@ -106,8 +106,8 @@ export const SwapEstimator: React.FC = () => {
   const whatsappUrl2 = `https://wa.me/2349091735644?text=${whatsappMessage}`;
 
   return (
-    <section className="py-6 sm:py-10 relative w-full">
-      <div className="w-full max-w-7xl mx-auto">
+    <section id="swap" className="py-12 sm:py-16 md:py-20 relative w-full scroll-mt-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Title */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-14">
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
