@@ -10,7 +10,7 @@ interface SwapCTAProps {
 export const SwapCTA: React.FC<SwapCTAProps> = ({ onSwapClick }) => {
   return (
     <section className="py-12 my-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           whileHover={{ scale: 1.01 }}
           transition={{ duration: 0.2 }}

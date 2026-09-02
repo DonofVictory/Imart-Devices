@@ -22,7 +22,7 @@ export const TrustSection: React.FC = () => {
 
   return (
     <section className="py-20 bg-slate-900 text-white relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs font-bold uppercase tracking-widest text-purple-400 block mb-2 font-heading">
             Built For Nigerian Tech Enthusiasts

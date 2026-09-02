@@ -85,8 +85,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
   };
 
   return (
-    <div className="pt-24 pb-16 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-24 pb-16 min-h-screen w-full">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation */}
         <div className="mb-6">
           <button
