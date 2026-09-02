@@ -93,7 +93,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
       {/* Horizontal Carousel Scroll Track */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-5 overflow-x-auto scrollbar-none scroll-smooth pb-4 pt-1 px-1 -mx-1"
+        className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none scroll-smooth pb-4 pt-1 px-1 max-w-full"
         style={{ scrollSnapType: 'x mandatory' }}
       >
         {products.map((product) => (
@@ -102,6 +102,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
               product={product}
               onSelectProduct={onSelectProduct}
               onNotifyMe={onNotifyMe}
+              className="w-[260px] sm:w-80 shrink-0"
             />
           </div>
         ))}

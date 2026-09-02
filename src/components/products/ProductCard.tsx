@@ -10,12 +10,14 @@ interface ProductCardProps {
   product: Product;
   onSelectProduct: (product: Product) => void;
   onNotifyMe: (product: Product) => void;
+  className?: string;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   onSelectProduct,
   onNotifyMe,
+  className,
 }) => {
   const isComingSoon = product.status === 'coming-soon';
 
@@ -32,7 +34,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -6 }}
       transition={{ duration: 0.25 }}
-      className="group relative rounded-2xl bg-white dark:bg-slate-900 border border-purple-100 dark:border-purple-950/80 p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-300 dark:hover:border-purple-800 transition-all overflow-hidden w-72 sm:w-80 shrink-0"
+      className={`group relative rounded-2xl bg-white dark:bg-slate-900 border border-purple-100 dark:border-purple-950/80 p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-300 dark:hover:border-purple-800 transition-all overflow-hidden ${
+        className || 'w-full'
+      }`}
     >
       {/* Top Header Badge & Brand */}
       <div>
