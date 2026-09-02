@@ -106,8 +106,8 @@ export const SwapEstimator: React.FC = () => {
   const whatsappUrl2 = `https://wa.me/2349091735644?text=${whatsappMessage}`;
 
   return (
-    <section id="swap" className="py-8 sm:py-12 md:py-16 relative">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <section className="py-6 sm:py-10 relative w-full">
+      <div className="w-full max-w-7xl mx-auto">
         {/* Section Title */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-14">
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
@@ -120,7 +120,7 @@ export const SwapEstimator: React.FC = () => {
         </div>
 
         {/* Main Grid: Form vs Result Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start w-full">
           {/* Left Column: Estimator Form */}
           <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 md:p-8 border border-purple-100 dark:border-purple-900/60 shadow-xl shadow-purple-500/5">
             <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6 sm:space-y-8">
