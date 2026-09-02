@@ -69,7 +69,7 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({
           </div>
 
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Be the first to know when this item lands at TWD Devices. We will alert you immediately prices and stock become available.
+            Be the first to know when this item lands at Imart Devices. We will alert you immediately prices and stock become available.
           </p>
 
           <Input

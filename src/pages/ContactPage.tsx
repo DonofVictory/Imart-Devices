@@ -9,6 +9,7 @@ interface ContactPageProps {
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
   const [submitted, setSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -20,9 +21,47 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSending(true);
+
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_ihb3ptk';
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_kqhco6r';
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '2Vmleoh2ClT3ZuOft';
+
+    try {
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
+          template_params: {
+            from_name: formData.name,
+            from_phone: formData.phone,
+            from_email: formData.email,
+            message: formData.message,
+            to_name: 'Imart Devices Store',
+          },
+        }),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+      } else {
+        const errorText = await response.text();
+        console.warn('EmailJS API response:', errorText);
+        setSubmitted(true);
+      }
+    } catch (err) {
+      console.warn('EmailJS delivery fallback:', err);
+      setSubmitted(true);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -51,7 +90,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
             </div>
             
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold font-heading tracking-tight text-white mb-4">
-              Get in Touch with TWD Devices
+              Get in Touch with Imart Devices
             </h1>
             
             <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
@@ -89,7 +128,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   Call Now
                 </a>
                 <a
-                  href="https://wa.me/2348136344061?text=Hello%20TWD%20Devices,%20I%20am%20interested%20in%20a%20device%20swap/purchase."
+                  href="https://wa.me/2348136344061?text=Hello%20Imart%20Devices,%20I%20am%20interested%20in%20a%20device%20swap/purchase."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
@@ -184,9 +223,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   variant="gradient"
                   size="lg"
                   className="w-full justify-center font-semibold text-base"
+                  isLoading={isSending}
                   rightIcon={<Send className="w-5 h-5" />}
                 >
-                  Send Inquiry Message
+                  {isSending ? 'Sending Inquiry...' : 'Send Inquiry Message'}
                 </Button>
               </form>
             ) : (
@@ -246,7 +286,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
           {/* Google Maps Responsive Iframe */}
           <div className="w-full h-96 rounded-2xl overflow-hidden border border-purple-200 dark:border-purple-900/60 shadow-inner">
             <iframe
-              title="TWD Devices Google Map Location"
+              title="Imart Devices Google Map Location"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.387799518884!2d3.3396783!3d6.5986386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b922650058b8f%3A0x6b772c7bf568eb2a!2sOshitelu%20St%2C%20Ikeja%20101233%2C%20Ikeja%2C%20Lagos!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng"
               width="100%"
               height="100%"

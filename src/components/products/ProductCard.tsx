@@ -22,7 +22,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const whatsappMessage = encodeURIComponent(
     `Hi, I want to purchase ${product.name} (${product.storage || ''} - ${
       product.conditionType || product.condition || 'Verified'
-    }) for ${formatCurrency(product.price || 0)} from TWD Devices.`
+    }) for ${formatCurrency(product.price || 0)} from Imart Devices.`
   );
   const whatsappUrl = `https://wa.me/2348136344061?text=${whatsappMessage}`;
 

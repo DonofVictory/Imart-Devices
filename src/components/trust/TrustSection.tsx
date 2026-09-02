@@ -28,7 +28,7 @@ export const TrustSection: React.FC = () => {
             Built For Nigerian Tech Enthusiasts
           </span>
           <h2 className="text-3xl sm:text-4xl font-semibold font-heading tracking-tight">
-            Why Shop with TWD Devices
+            Why Shop with Imart Devices
           </h2>
           <p className="text-sm text-slate-400 mt-2">
             The gadget retail experience designed to save you time, money, and hassle.

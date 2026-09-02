@@ -17,11 +17,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <Smartphone className="w-5 h-5" />
               </div>
               <span className="text-xl font-bold tracking-tight text-white font-heading">
-                TWD<span className="text-purple-400"> Devices</span>
+                Imart<span className="text-purple-400"> Devices</span>
               </span>
             </div>
             <p className="text-sm font-semibold text-purple-400">
-              Gear up with TWD Devices.
+              Gear up with Imart Devices.
             </p>
             <p className="text-xs text-slate-400 leading-relaxed">
               We bring Computer Village to you. Browse certified smartphones, compare transparent pricing, and estimate device trade-ins with total peace of mind.
@@ -56,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Column 3: Value Pillars */}
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white mb-4 font-heading">
-              Why TWD Devices
+              Why Imart Devices
             </h4>
             <ul className="space-y-3 text-xs text-slate-400">
               <li className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} TWD Devices. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Imart Devices. All rights reserved.</p>
           <p className="flex items-center gap-1">
             Built for Nigerian Tech Enthusiasts <Heart className="w-3.5 h-3.5 text-purple-500 inline fill-purple-500" />
           </p>

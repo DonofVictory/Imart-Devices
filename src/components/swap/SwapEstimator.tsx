@@ -92,24 +92,24 @@ export const SwapEstimator: React.FC = () => {
   };
 
   return (
-    <section id="swap" className="py-20 md:py-28 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="swap" className="py-8 sm:py-12 md:py-16 relative">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Title */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-14">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
             Device Swap Estimator
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 font-normal">
+          <p className="text-xs sm:text-base text-slate-600 dark:text-slate-400 mt-2 font-normal">
             Select your current device and your target phone to preview your
             estimated trade-in balance instantly.
           </p>
         </div>
 
         {/* Main Grid: Form vs Result Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Estimator Form */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-purple-100 dark:border-purple-900/60 shadow-xl shadow-purple-500/5">
-            <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-8">
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 md:p-8 border border-purple-100 dark:border-purple-900/60 shadow-xl shadow-purple-500/5">
+            <form onSubmit={handleSubmit(onSubmitForm)} className="space-y-6 sm:space-y-8">
               {/* SECTION 1: CURRENT DEVICE */}
               <div>
                 <div className="flex items-center gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
@@ -117,7 +117,7 @@ export const SwapEstimator: React.FC = () => {
                     1
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white font-heading">
                       What device are you swapping?
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -201,7 +201,7 @@ export const SwapEstimator: React.FC = () => {
                 </div>
 
                 {/* Additional Device Diagnostics Placeholders */}
-                <div className="mt-5 p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40">
+                <div className="mt-5 p-3.5 sm:p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40">
                   <span className="text-xs font-bold text-purple-900 dark:text-purple-300 block mb-3 flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     Additional Condition Questions
@@ -248,10 +248,13 @@ export const SwapEstimator: React.FC = () => {
                       control={control}
                       render={({ field }) => (
                         <Select
-                          label="Face ID / Sensors"
+                          label="Face ID / Touch ID"
                           options={[
                             { label: "Working 100%", value: "Working 100%" },
-                            { label: "Not Working", value: "Not Working" },
+                            {
+                              label: "Faulty / Unresponsive",
+                              value: "Faulty / Unresponsive",
+                            },
                           ]}
                           {...field}
                         />
@@ -264,30 +267,30 @@ export const SwapEstimator: React.FC = () => {
               {/* SECTION 2: TARGET DEVICE */}
               <div>
                 <div className="flex items-center gap-3 pb-3 border-b border-purple-100 dark:border-purple-900/60 mb-6">
-                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold font-heading text-sm">
+                  <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-semibold font-heading text-sm">
                     2
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
-                      What device do you want instead?
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white font-heading">
+                      Which device do you want to upgrade to?
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Choose your dream phone (Supports both Upgrade and
-                      Downgrade).
+                      Select your target phone from our verified Computer
+                      Village stock.
                     </p>
                   </div>
                 </div>
 
-                {/* Target Phone Condition Preference Toggle */}
-                <div className="mb-5">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                {/* Target Condition Filter Switcher */}
+                <div className="mb-4">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2 font-heading">
                     Target Phone Condition Preference
                   </label>
                   <Controller
                     name="targetConditionType"
                     control={control}
                     render={({ field }) => (
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button
                           type="button"
                           onClick={() => {
@@ -301,7 +304,7 @@ export const SwapEstimator: React.FC = () => {
                               setValue("targetDevice", newTargets[0].name);
                             }
                           }}
-                          className={`px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all ${
                             (field.value || "Brand New") === "Brand New"
                               ? "bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20"
                               : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-purple-100 dark:border-purple-900/60 hover:border-purple-300"
@@ -323,7 +326,7 @@ export const SwapEstimator: React.FC = () => {
                               setValue("targetDevice", ukTargets[0].name);
                             }
                           }}
-                          className={`px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all ${
                             field.value === "UK Used"
                               ? "bg-purple-600 text-white border-purple-600 shadow-md shadow-purple-600/20"
                               : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-purple-100 dark:border-purple-900/60 hover:border-purple-300"
@@ -353,18 +356,20 @@ export const SwapEstimator: React.FC = () => {
                         onChange={(e) => {
                           field.onChange(e);
                           const brand = e.target.value as ProductBrand;
-                          const targets = TARGET_DEVICES.filter(
-                            (t) => t.brand === brand && t.conditionType === selectedTargetCondition
+                          const filtered = TARGET_DEVICES.filter(
+                            (t) =>
+                              t.brand === brand &&
+                              t.conditionType === selectedTargetCondition
                           );
-                          if (targets.length > 0) {
-                            setValue("targetDevice", targets[0].name);
+                          if (filtered.length > 0) {
+                            setValue("targetDevice", filtered[0].name);
                           }
                         }}
                       />
                     )}
                   />
 
-                  {/* Target Device */}
+                  {/* Target Device Dropdown */}
                   <div className="sm:col-span-2">
                     <Controller
                       name="targetDevice"
@@ -382,196 +387,151 @@ export const SwapEstimator: React.FC = () => {
                 </div>
               </div>
 
-              {/* Submit CTA */}
-              <Button
-                type="submit"
-                variant="gradient"
-                size="lg"
-                className="w-full justify-center text-base"
-                isLoading={state === "calculating"}
-                leftIcon={<RefreshCw className="w-5 h-5" />}
-              >
-                Calculate Swap Valuation
-              </Button>
+              {/* Submit Action */}
+              <div className="pt-2">
+                <Button
+                  type="submit"
+                  variant="gradient"
+                  size="lg"
+                  className="w-full justify-center text-base shadow-lg shadow-purple-500/25"
+                  disabled={state === "calculating"}
+                >
+                  {state === "calculating" ? (
+                    <span className="flex items-center gap-2">
+                      <RefreshCw className="w-5 h-5 animate-spin" />
+                      Calculating Valuation...
+                    </span>
+                  ) : (
+                    "Calculate Swap Balance"
+                  )}
+                </Button>
+              </div>
             </form>
           </div>
 
-          {/* Right Column: Estimate Result Card */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-28">
-              {/* Initial State Card */}
-              {state === "initial" && (
-                <div className="rounded-3xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/60 p-8 text-center flex flex-col items-center gap-4 shadow-md">
-                  <div className="w-16 h-16 rounded-2xl bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-md">
-                    <Smartphone className="w-8 h-8" />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
-                      Ready for Your Estimate
-                    </h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
-                      Fill out your current phone details on the left and hit
-                      "Calculate Swap Valuation" to see your trade estimate.
-                    </p>
-                  </div>
+          {/* Right Column: Interactive State Display */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6 w-full">
+            {/* Idle Placeholder */}
+            {(state === "initial" || state === "selecting") && (
+              <div className="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 border border-purple-900/60 shadow-xl text-center flex flex-col items-center justify-center min-h-[360px] relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-purple-600/10 rounded-full blur-3xl" />
+                <div className="w-16 h-16 rounded-2xl bg-purple-950/80 border border-purple-800/80 flex items-center justify-center mb-4 text-purple-400 shadow-inner">
+                  <Smartphone className="w-8 h-8" />
                 </div>
-              )}
+                <h3 className="text-xl font-semibold font-heading text-white mb-2">
+                  Ready to Calculate
+                </h3>
+                <p className="text-xs text-slate-400 max-w-xs leading-relaxed font-normal">
+                  Fill in your phone specifications on the left and click{" "}
+                  <strong className="text-purple-300">
+                    "Calculate Swap Balance"
+                  </strong>{" "}
+                  to reveal your balance instantly.
+                </p>
+              </div>
+            )}
 
-              {/* Loading Calculation State */}
-              {state === "calculating" && (
-                <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-900/60 p-10 text-center flex flex-col items-center gap-4 shadow-xl">
-                  <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center animate-spin">
-                    <RefreshCw className="w-8 h-8" />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
-                      Calculating your estimate...
-                    </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      Analyzing device model market data and condition
-                      multipliers...
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Error State */}
-              {state === "error" && (
-                <div className="rounded-3xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 p-8 text-center flex flex-col items-center gap-3">
-                  <AlertCircle className="w-12 h-12 text-red-500" />
-                  <h4 className="text-base font-bold text-red-900 dark:text-red-200 font-heading">
-                    Calculation Error
+            {/* Calculating Loading Skeleton */}
+            {state === "calculating" && (
+              <div className="rounded-3xl bg-slate-900 text-white p-8 border border-purple-500/30 shadow-2xl text-center flex flex-col items-center justify-center min-h-[360px] space-y-4">
+                <RefreshCw className="w-10 h-10 text-purple-400 animate-spin" />
+                <div>
+                  <h4 className="text-lg font-semibold font-heading text-white">
+                    Estimating Trade Value
                   </h4>
-                  <p className="text-xs text-red-600 dark:text-red-400">
-                    {errorMessage}
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Analyzing device model market data and condition
+                    multipliers...
                   </p>
-                  <Button variant="outline" size="sm" onClick={resetEstimator}>
-                    Try Again
-                  </Button>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Estimate Result Display */}
-              <AnimatePresence>
-                {state === "result" && result && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="rounded-3xl bg-slate-900 text-white p-7 border border-purple-500/40 shadow-2xl space-y-6 relative overflow-hidden"
+            {/* Error State */}
+            {state === "error" && (
+              <div className="rounded-3xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 p-8 text-center flex flex-col items-center gap-3">
+                <AlertCircle className="w-12 h-12 text-red-500" />
+                <h4 className="text-base font-bold text-red-900 dark:text-red-200 font-heading">
+                  Calculation Error
+                </h4>
+                <p className="text-xs text-red-600 dark:text-red-400">
+                  {errorMessage}
+                </p>
+                <Button variant="outline" size="sm" onClick={resetEstimator}>
+                  Try Again
+                </Button>
+              </div>
+            )}
+
+            {/* Estimate Result Display - ONLY BALANCE DISPLAYED */}
+            <AnimatePresence>
+              {state === "result" && result && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="rounded-3xl bg-slate-900 text-white p-6 sm:p-7 border border-purple-500/40 shadow-2xl space-y-6 relative overflow-hidden"
+                >
+                  {/* Background Decorative Ambient */}
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
+
+                  {/* Result Header */}
+                  <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-widest text-purple-400 block font-heading">
+                        Estimated Swap Result
+                      </span>
+                      <h3 className="text-xl font-semibold font-heading text-white">
+                        Your Balance Quote
+                      </h3>
+                    </div>
+                    <span className="text-[10px] font-mono bg-purple-950 text-purple-300 px-2.5 py-1 rounded-md border border-purple-800">
+                      {result.calculationId}
+                    </span>
+                  </div>
+
+                  {/* Net Balance Highlight Box - MAIN FOCUS */}
+                  <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-tr from-purple-900 via-purple-800 to-indigo-900 border border-purple-400/30 text-center space-y-3 shadow-xl">
+                    <span className="text-xs font-bold uppercase tracking-wider text-purple-200 block font-heading">
+                      {result.isUpgrade
+                        ? "Estimated Balance to Pay"
+                        : "Estimated Cash Back to Receive"}
+                    </span>
+                    <div className="flex items-center justify-center gap-2 text-3xl sm:text-4xl font-extrabold text-white font-heading tracking-tight">
+                      {result.isUpgrade ? (
+                        <ArrowUpRight className="w-8 h-8 text-emerald-400 shrink-0" />
+                      ) : (
+                        <ArrowDownRight className="w-8 h-8 text-amber-400 shrink-0" />
+                      )}
+                      <span>{formatCurrency(result.netDifference)}</span>
+                    </div>
+                    <p className="text-xs text-purple-200 font-normal leading-relaxed max-w-xs mx-auto pt-1">
+                      {result.isUpgrade
+                        ? "You only pay this balance to lock in your device upgrade."
+                        : "You receive this estimated cash refund when swapping."}
+                    </p>
+                  </div>
+
+                  {/* Disclaimer */}
+                  <div className="p-3.5 rounded-xl bg-slate-800/90 border border-amber-500/30 text-slate-300 flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <p className="text-[11px] leading-snug font-normal text-slate-300">
+                      <strong className="text-amber-400 font-medium">Disclaimer:</strong> The result you see here is just an estimation, the balance could be higher or lower.
+                    </p>
+                  </div>
+
+                  {/* Action Button */}
+                  <Button
+                    variant="gradient"
+                    size="lg"
+                    className="w-full justify-center shadow-lg shadow-purple-600/30"
+                    onClick={() => setIsSuccessModalOpen(true)}
                   >
-                    {/* Background Decorative Ambient */}
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl pointer-events-none" />
-
-                    {/* Result Header */}
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                      <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-widest text-purple-400 block font-heading">
-                          Estimated Swap Breakdown
-                        </span>
-                        <h3 className="text-xl font-semibold font-heading text-white">
-                          Your Swap Result
-                        </h3>
-                      </div>
-                      <span className="text-[10px] font-mono bg-purple-950 text-purple-300 px-2.5 py-1 rounded-md border border-purple-800">
-                        {result.calculationId}
-                      </span>
-                    </div>
-
-                    {/* Current Device Valuation Box */}
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-1">
-                      <span className="text-[11px] font-semibold text-slate-400 block">
-                        Your Trade-In Device
-                      </span>
-                      <div className="flex justify-between items-baseline">
-                        <h4 className="text-sm font-semibold text-white font-heading">
-                          {result.currentDeviceName} (
-                          {result.currentDeviceStorage})
-                        </h4>
-                        <span className="text-xs font-semibold text-emerald-400">
-                          {result.currentDeviceCondition}
-                        </span>
-                      </div>
-                      <div className="pt-2 flex justify-between items-center text-xs border-t border-slate-700/50 mt-2">
-                        <span className="text-slate-400">
-                          Estimated Trade Value:
-                        </span>
-                        <span className="text-base font-semibold text-emerald-400 font-heading">
-                          {formatCurrency(result.estimatedTradeValue)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Target Device Box */}
-                    <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 space-y-1">
-                      <span className="text-[11px] font-semibold text-slate-400 block">
-                        Target Device
-                      </span>
-                      <div className="flex justify-between items-baseline">
-                        <h4 className="text-sm font-semibold text-white font-heading">
-                          {result.targetDeviceName}
-                        </h4>
-                        <span className="text-xs font-semibold text-purple-300 font-heading">
-                          {formatCurrency(result.targetDeviceRetailPrice)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center text-xs mt-1.5 pt-1.5 border-t border-slate-700/40">
-                        <span className="text-slate-400 text-[11px]">Selected Condition:</span>
-                        <span
-                          className={`font-semibold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider ${
-                            result.targetConditionType === 'Brand New'
-                              ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/60'
-                              : 'bg-purple-950/80 text-purple-300 border border-purple-800/60'
-                          }`}
-                        >
-                          {result.targetConditionType || 'Brand New'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Net Balance Highlight Box */}
-                    <div className="p-5 rounded-2xl bg-gradient-to-tr from-purple-900 via-purple-800 to-indigo-900 border border-purple-400/30 text-center space-y-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-purple-200 block">
-                        {result.isUpgrade
-                          ? "Estimated Balance to Pay"
-                          : "Estimated Cash Back to Receive"}
-                      </span>
-                      <div className="flex items-center justify-center gap-2 text-2xl sm:text-3xl font-semibold text-white font-heading">
-                        {result.isUpgrade ? (
-                          <ArrowUpRight className="w-7 h-7 text-emerald-400" />
-                        ) : (
-                          <ArrowDownRight className="w-7 h-7 text-amber-400" />
-                        )}
-                        <span>{formatCurrency(result.netDifference)}</span>
-                      </div>
-                      <p className="text-[11px] text-purple-200 font-normal">
-                        {result.isUpgrade
-                          ? "You only pay the difference to lock in your upgrade."
-                          : "You receive this estimated cash refund when swapping to a lower device."}
-                      </p>
-                    </div>
-
-                    {/* Disclaimer */}
-                    <div className="p-3 rounded-xl bg-slate-800/90 border border-amber-500/30 text-slate-300 flex items-start gap-2.5">
-                      <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                      <p className="text-[11px] leading-snug font-normal text-slate-300">
-                        <strong className="text-amber-400 font-medium">Disclaimer:</strong> The result you see here is just an estimation, the balance could be higher or lower.
-                      </p>
-                    </div>
-
-                    {/* Action Button */}
-                    <Button
-                      variant="gradient"
-                      size="lg"
-                      className="w-full justify-center"
-                      onClick={() => setIsSuccessModalOpen(true)}
-                    >
-                      Continue with Swap
-                    </Button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                    Continue with Swap
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

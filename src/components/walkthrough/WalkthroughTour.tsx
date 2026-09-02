@@ -15,7 +15,7 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'welcome',
     targetId: 'hero',
-    title: 'Welcome to TWD Devices',
+    title: 'Welcome to Imart Devices',
     description: 'We bring Computer Village right to your fingertips! Browse genuine UK Used & Brand New iPhones, Samsung Galaxys, Pixels, JBL speakers, and Laptops.',
     icon: <Smartphone className="w-5 h-5 text-purple-400" />,
     position: 'bottom',

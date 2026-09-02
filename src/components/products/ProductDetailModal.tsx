@@ -97,7 +97,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 href={`https://wa.me/2348136344061?text=${encodeURIComponent(
                   `Hi, I want to purchase ${product.name} (${product.storage || ''} - ${
                     product.conditionType || product.condition || 'Verified'
-                  }) for ${formatCurrency(product.price || 0)} from TWD Devices.`
+                  }) for ${formatCurrency(product.price || 0)} from Imart Devices.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

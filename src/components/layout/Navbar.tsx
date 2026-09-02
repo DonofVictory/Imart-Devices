@@ -66,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div>
               <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white font-heading block">
-                TWD
+                Imart
                 <span className="text-purple-600 dark:text-purple-400">
                   {" "}
                   Devices

@@ -41,7 +41,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed font-normal">
               Shop phones and gadgets without the Computer Village stress.
               Explore available devices, see transparent prices, and estimate
-              your next device upgrade conveniently with TWD Devices.
+              your next device upgrade conveniently with Imart Devices.
             </p>
 
             {/* Action Buttons */}
@@ -90,7 +90,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-inner">
                 <img
                   src="/images/hero_smartphones.png"
-                  alt="TWD Devices Premium Flagship Smartphones"
+                  alt="Imart Devices Premium Flagship Smartphones"
                   className="w-full h-full object-cover rounded-2xl transform group-hover:scale-105 transition-transform duration-700"
                 />
               </div>

@@ -134,6 +134,6 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     targetDeviceRetailPrice: targetPrice,
     isUpgrade,
     netDifference: Math.abs(diff),
-    calculationId: `TWD-SWAP-${Math.floor(100000 + Math.random() * 900000)}`,
+    calculationId: `IMART-SWAP-${Math.floor(100000 + Math.random() * 900000)}`,
   };
 }

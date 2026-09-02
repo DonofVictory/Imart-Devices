@@ -104,7 +104,7 @@ function AppContent() {
             {/* 3. DEVICE SWAP BANNER CTA */}
             <SwapCTA onSwapClick={() => handleNavigate('swap')} />
 
-            {/* 4. WHY TWD DEVICES TRUST SECTION */}
+            {/* 4. WHY IMART DEVICES TRUST SECTION */}
             <TrustSection />
           </>
         )}
