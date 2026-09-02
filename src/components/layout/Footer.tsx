@@ -38,7 +38,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 { name: 'Home', id: 'hero' },
                 { name: 'Devices', id: 'devices' },
                 { name: 'Swap Estimator', id: 'swap' },
-                { name: 'Coming Soon', id: 'coming-soon' },
                 { name: 'Contact Us', id: 'contact' },
               ].map((link) => (
                 <li key={link.id}>

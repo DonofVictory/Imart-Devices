@@ -58,7 +58,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
   const currentStep = TOUR_STEPS[currentStepIndex];
 
-  // Trigger page navigation if step target requires changing page view (e.g. swap page)
+  // Trigger page navigation if step target requires changing page view
   useEffect(() => {
     if (isOpen && currentStep && onNavigate) {
       onNavigate(currentStep.targetId);
@@ -70,14 +70,12 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
     const el = document.getElementById(currentStep.targetId);
     if (el) {
-      // Smoothly scroll target into view
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-      // Update position after a brief delay for scroll animation
       setTimeout(() => {
         const rect = el.getBoundingClientRect();
         setTargetRect(rect);
-      }, 400);
+      }, 350);
     } else {
       setTargetRect(null);
     }
@@ -118,69 +116,60 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-hidden pointer-events-auto">
+      <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
         
-        {/* Semi-transparent dark overlay */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-slate-950/70 backdrop-blur-[3px] transition-opacity duration-300"
-          onClick={handleComplete}
-        />
-
-        {/* Spotlight cutout border effect around target element if found */}
+        {/* Spotlight Ring Highlight around target element on the actual page */}
         {targetRect && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{
               opacity: 1,
               scale: 1,
-              top: targetRect.top - 8 + window.scrollY,
-              left: targetRect.left - 8,
-              width: targetRect.width + 16,
-              height: targetRect.height + 16,
+              top: targetRect.top - 6,
+              left: targetRect.left - 6,
+              width: targetRect.width + 12,
+              height: targetRect.height + 12,
             }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="absolute rounded-3xl border-2 border-purple-500 shadow-[0_0_40px_rgba(168,85,247,0.35)] pointer-events-none z-50"
+            transition={{ type: 'spring', damping: 24, stiffness: 220 }}
+            className="fixed rounded-2xl border-2 border-purple-500/90 ring-4 ring-purple-500/30 shadow-[0_0_40px_rgba(168,85,247,0.45)] pointer-events-none z-50"
           />
         )}
 
-        {/* Floating Tooltip Card */}
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+        {/* Floating Coachmark Popover Card */}
+        <div className="fixed bottom-6 right-6 left-6 sm:left-auto sm:w-[420px] z-50 pointer-events-auto">
           <motion.div
             key={currentStep.id}
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ duration: 0.25 }}
-            className="w-full max-w-md bg-slate-900 text-white rounded-3xl p-6 border border-purple-500/40 shadow-2xl pointer-events-auto relative overflow-hidden"
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ duration: 0.3 }}
+            className="bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-xl text-white rounded-3xl p-6 border border-purple-500/50 shadow-2xl relative overflow-hidden"
           >
-            {/* Ambient Purple Glow */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-purple-600/20 rounded-full blur-2xl pointer-events-none" />
+            {/* Glowing Ambient Corner */}
+            <div className="absolute top-0 right-0 w-36 h-36 bg-purple-600/25 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Header / Step Counter */}
-            <div className="flex items-center justify-between mb-4">
+            {/* Coachmark Header */}
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-purple-950 text-purple-400 border border-purple-800 flex items-center justify-center">
                   {currentStep.icon}
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-purple-400 font-heading">
-                  Step {currentStepIndex + 1} of {TOUR_STEPS.length}
+                <span className="text-xs font-medium uppercase tracking-wider text-purple-400 font-heading">
+                  Spotlight {currentStepIndex + 1} of {TOUR_STEPS.length}
                 </span>
               </div>
               <button
                 onClick={handleComplete}
-                className="w-7 h-7 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
-                title="Skip Tour"
+                className="w-7 h-7 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+                title="Dismiss Guide"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Content */}
-            <div className="space-y-2 mb-6">
-              <h3 className="text-xl font-semibold text-white font-heading">
+            {/* Coachmark Title & Description */}
+            <div className="space-y-1.5 mb-5">
+              <h3 className="text-lg font-medium text-white font-heading">
                 {currentStep.title}
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed font-normal">
@@ -188,8 +177,8 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
               </p>
             </div>
 
-            {/* Progress Dots & Navigation Buttons */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+            {/* Navigation & Progress Controls */}
+            <div className="flex items-center justify-between pt-3 border-t border-slate-800">
               
               {/* Progress Dots */}
               <div className="flex items-center gap-1.5">
@@ -206,7 +195,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
                 ))}
               </div>
 
-              {/* Prev / Next Controls */}
+              {/* Action Buttons */}
               <div className="flex items-center gap-2">
                 {currentStepIndex > 0 && (
                   <button
@@ -220,11 +209,11 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
                 <button
                   onClick={handleNext}
-                  className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition-all shadow-md shadow-purple-600/30 flex items-center gap-1"
+                  className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium transition-all shadow-md shadow-purple-600/30 flex items-center gap-1"
                 >
                   {currentStepIndex === TOUR_STEPS.length - 1 ? (
                     <>
-                      <span>Got It!</span>
+                      <span>Finish</span>
                       <Check className="w-3.5 h-3.5" />
                     </>
                   ) : (

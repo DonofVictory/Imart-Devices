@@ -37,7 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     { name: "Home", id: "hero" },
     { name: "Devices", id: "devices" },
     { name: "Swap Estimator", id: "swap" },
-    { name: "Coming Soon", id: "coming-soon" },
     { name: "Contact Us", id: "contact" },
   ];
 

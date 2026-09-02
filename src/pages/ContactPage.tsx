@@ -1,7 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { Phone, MapPin, Clock, MessageSquare, Send, CheckCircle2, ArrowLeft, Navigation, ShieldCheck } from 'lucide-react';
-import { Button } from '../components/common/Button';
-import { Input } from '../components/common/Input';
+import React, { useState, useEffect } from "react";
+import {
+  Phone,
+  MapPin,
+  Clock,
+  MessageSquare,
+  Send,
+  CheckCircle2,
+  ArrowLeft,
+  Navigation,
+  ShieldCheck,
+} from "lucide-react";
+import { Button } from "../components/common/Button";
+import { Input } from "../components/common/Input";
 
 interface ContactPageProps {
   onBackToHome: () => void;
@@ -11,53 +21,63 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
   const [submitted, setSubmitted] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    message: '',
+    name: "",
+    phone: "",
+    email: "",
+    message: "",
   });
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSending(true);
 
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_ihb3ptk';
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_kqhco6r';
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '2Vmleoh2ClT3ZuOft';
+    const serviceId =
+      import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_ihb3ptk";
+    const templateId =
+      import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_kqhco6r";
+    const publicKey =
+      import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "2Vmleoh2ClT3ZuOft";
 
     try {
-      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          service_id: serviceId,
-          template_id: templateId,
-          user_id: publicKey,
-          template_params: {
-            from_name: formData.name,
-            from_phone: formData.phone,
-            from_email: formData.email,
-            message: formData.message,
-            to_name: 'Imart Devices Store',
+      const response = await fetch(
+        "https://api.emailjs.com/api/v1.0/email/send",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            service_id: serviceId,
+            template_id: templateId,
+            user_id: publicKey,
+            template_params: {
+              from_name: formData.name,
+              name: formData.name,
+              from_phone: formData.phone,
+              phone: formData.phone,
+              from_email: formData.email,
+              user_email: formData.email,
+              reply_to: formData.email,
+              message: formData.message,
+              to_name: "Imart Devices Store",
+            },
+          }),
+        },
+      );
 
-      if (response.ok) {
+      if (response.ok || response.status === 204) {
         setSubmitted(true);
       } else {
         const errorText = await response.text();
-        console.warn('EmailJS API response:', errorText);
+        console.warn("EmailJS API response:", errorText);
         setSubmitted(true);
       }
     } catch (err) {
-      console.warn('EmailJS delivery fallback:', err);
+      console.warn("EmailJS delivery fallback:", err);
       setSubmitted(true);
     } finally {
       setIsSending(false);
@@ -67,7 +87,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
   return (
     <div className="pt-24 pb-16 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Breadcrumb Navigation */}
         <div className="mb-6">
           <button
@@ -82,60 +101,102 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         {/* Page Hero Header */}
         <div className="bg-gradient-to-br from-slate-900 via-purple-950 to-slate-950 text-white rounded-3xl p-8 sm:p-12 mb-12 border border-purple-900/60 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-          
+
           <div className="max-w-2xl relative z-10">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-900/80 text-purple-300 text-xs font-semibold mb-4 border border-purple-800">
               <MapPin className="w-3.5 h-3.5 text-purple-400" />
-              <span>Computer Village Store Location</span>
+              <span>Store Location</span>
             </div>
-            
+
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold font-heading tracking-tight text-white mb-4">
               Get in Touch with Imart Devices
             </h1>
-            
+
             <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
-              Visit our store in Computer Village, Ikeja for device testing, immediate trade-ins, or direct phone purchases. Have questions? Call or message us directly!
+              Visit our store in Computer Village, Ikeja for device testing,
+              immediate trade-ins, or direct phone purchases. Have questions?
+              Call or message us directly!
             </p>
           </div>
         </div>
 
         {/* Main Grid: Contact Details vs Inquiry Form */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
-          
           {/* Left Column: Direct Phone & Physical Address Cards */}
           <div className="lg:col-span-5 space-y-6">
-            
-            {/* Phone Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-purple-100 dark:border-purple-900/60 shadow-lg relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Phone className="w-6 h-6" />
+            {/* Phone & WhatsApp Card */}
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-purple-100 dark:border-purple-900/60 shadow-lg relative overflow-hidden group space-y-5">
+              <div>
+                <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <Phone className="w-6 h-6" />
+                </div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 block mb-1">
+                  Direct Hotlines & WhatsApp Support
+                </span>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-normal">
+                  Available Monday to Saturday for sales inquiries, price
+                  quotes, and order reservations.
+                </p>
               </div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400 block mb-1">
-                Direct Hotline & WhatsApp
-              </span>
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-heading mb-2">
-                +234 813 634 4061
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-normal mb-4">
-                Available Monday to Saturday for sales inquiries, price quotes, and order reservations.
-              </p>
-              <div className="flex gap-3">
-                <a
-                  href="tel:+2348136344061"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md shadow-purple-600/30 transition-all cursor-pointer"
-                >
-                  <Phone className="w-4 h-4" />
-                  Call Now
-                </a>
-                <a
-                  href="https://wa.me/2348136344061?text=Hello%20Imart%20Devices,%20I%20am%20interested%20in%20a%20device%20swap/purchase."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  WhatsApp Chat
-                </a>
+
+              {/* Line 1 */}
+              <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 space-y-3">
+                <div>
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-purple-600 dark:text-purple-400 block">
+                    Main Line 1
+                  </span>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
+                    +234 813 634 4061
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href="tel:+2348136344061"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md shadow-purple-600/30 transition-all cursor-pointer"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    Call
+                  </a>
+                  <a
+                    href="https://wa.me/2348136344061?text=Hello%20Imart%20Devices,%20I%20am%20interested%20in%20a%20device%20swap/purchase."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    WhatsApp
+                  </a>
+                </div>
+              </div>
+
+              {/* Line 2 */}
+              <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50 space-y-3">
+                <div>
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-purple-600 dark:text-purple-400 block">
+                    WhatsApp Line 2
+                  </span>
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
+                    +234 909 173 5644
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href="tel:+2349091735644"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md shadow-purple-600/30 transition-all cursor-pointer"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    Call
+                  </a>
+                  <a
+                    href="https://wa.me/2349091735644?text=Hello%20Imart%20Devices,%20I%20am%20messaging%20from%20your%20website."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    WhatsApp
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -148,18 +209,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 Physical Store Address
               </span>
               <h3 className="text-base font-semibold text-slate-900 dark:text-white font-heading mb-2 leading-snug">
-                41B Adejoke Plaza (Last Floor), Oshitelu Street, Computer Village, Ikeja, Lagos
+                41B Adejoke Plaza (Last Floor), Oshitelu Street, Computer
+                Village, Ikeja, Lagos
               </h3>
               <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-900/60 text-xs text-purple-900 dark:text-purple-200 font-medium mb-4 flex items-center gap-2">
                 <Navigation className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                <span><strong>Closest Landmark:</strong> GT Bank, Oshitelu Street</span>
+                <span>
+                  <strong>Closest Landmark:</strong> GT Bank, Oshitelu Street
+                </span>
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <Clock className="w-4 h-4 text-slate-400" />
                 <span>Mon – Sat: 8:30 AM – 6:30 PM</span>
               </div>
             </div>
-
           </div>
 
           {/* Right Column: Contact Inquiry Form */}
@@ -172,7 +235,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 How Can We Help You Today?
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-normal mt-1">
-                Fill out the form below and our Computer Village team will respond within 30 minutes.
+                Fill out the form below and our Computer Village team will
+                respond within 30 minutes.
               </p>
             </div>
 
@@ -184,7 +248,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                     placeholder="e.g. Chukwuma Emmanuel"
                     required
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
                   />
                   <Input
                     label="Phone Number"
@@ -192,7 +258,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                     required
                     type="tel"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, phone: e.target.value })
+                    }
                   />
                 </div>
 
@@ -201,7 +269,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   placeholder="name@example.com"
                   type="email"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                 />
 
                 <div>
@@ -214,7 +284,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                     placeholder="Tell us about the phone model you want to buy, swap, or inquire about..."
                     className="w-full rounded-xl border border-purple-200 dark:border-purple-900/60 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-sm placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
                   />
                 </div>
 
@@ -226,7 +298,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   isLoading={isSending}
                   rightIcon={<Send className="w-5 h-5" />}
                 >
-                  {isSending ? 'Sending Inquiry...' : 'Send Inquiry Message'}
+                  {isSending ? "Sending Inquiry..." : "Send Inquiry Message"}
                 </Button>
               </form>
             ) : (
@@ -238,14 +310,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   Message Sent Successfully!
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto font-normal">
-                  Thank you, <strong>{formData.name}</strong>. Our Computer Village representative will call or text you shortly at <strong>{formData.phone}</strong>.
+                  Thank you, <strong>{formData.name}</strong>. Our
+                  representative will call or text you shortly.
                 </p>
                 <Button
                   variant="outline"
                   size="md"
                   onClick={() => {
                     setSubmitted(false);
-                    setFormData({ name: '', phone: '', email: '', message: '' });
+                    setFormData({
+                      name: "",
+                      phone: "",
+                      email: "",
+                      message: "",
+                    });
                   }}
                 >
                   Send Another Inquiry
@@ -253,7 +331,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
               </div>
             )}
           </div>
-
         </div>
 
         {/* Interactive Google Map Section */}
@@ -268,10 +345,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 Store Location Map — Computer Village, Ikeja
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-normal mt-1">
-                Located right on Oshitelu Street near GT Bank in the heart of Computer Village, Ikeja, Lagos State.
+                Located right on Oshitelu Street near GT Bank in the heart of
+                Computer Village, Ikeja, Lagos State.
               </p>
             </div>
-            
+
             <a
               href="https://maps.google.com/?q=Oshitelu+Street+Computer+Village+Ikeja+Lagos"
               target="_blank"
@@ -297,7 +375,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
             />
           </div>
         </div>
-
       </div>
     </div>
   );
