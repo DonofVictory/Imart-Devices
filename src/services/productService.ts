@@ -43,46 +43,70 @@ export async function getProductById(id: string): Promise<Product | null> {
 }
 
 /**
- * Encapsulated calculation abstraction for device trade-in valuations.
- * Accepts user input and produces trade-in estimate breakdown.
+ * 3-Tier Trade-in Valuation Algorithm:
+ * 1. Find store product price matching the user's current device model & storage capacity.
+ * 2. ALL FINE (35% OFF): Excellent condition, Flawless glass, Battery >85%, Biometrics 100% working.
+ * 3. BAD (55% OFF): Needs Repair, Cracked glass, Battery service required, or Face ID/Sensors not working.
+ * 4. AVERAGE GOOD (45% OFF): Good/Fair condition, micro scratches, or battery below 85%.
+ * 5. Calculate required balance to swap to target device.
  */
 export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<SwapEstimateResult> {
-  // Simulate processing time
-  await new Promise((res) => setTimeout(res, 800));
+  // Simulate network processing time
+  await new Promise((res) => setTimeout(res, 400));
 
-  // Realistic mock pricing matrix based on device tier and condition factor
-  let baseTradeValuation = 450000;
+  // 1. Lookup matching original store price for current device
+  let matchedProduct = MOCK_PRODUCTS.find((p) => {
+    const matchesModel = p.model.toLowerCase() === input.currentDevice.toLowerCase() ||
+                         p.name.toLowerCase().includes(input.currentDevice.toLowerCase());
+    const matchesStorage = input.currentStorage ? p.storage === input.currentStorage : true;
+    return matchesModel && matchesStorage;
+  });
 
-  if (input.currentDevice.includes('16 Pro Max')) baseTradeValuation = 1450000;
-  else if (input.currentDevice.includes('16 Pro')) baseTradeValuation = 1200000;
-  else if (input.currentDevice.includes('15 Pro Max')) baseTradeValuation = 950000;
-  else if (input.currentDevice.includes('15 Pro')) baseTradeValuation = 800000;
-  else if (input.currentDevice.includes('14 Pro Max')) baseTradeValuation = 720000;
-  else if (input.currentDevice.includes('14 Pro')) baseTradeValuation = 600000;
-  else if (input.currentDevice.includes('13 Pro Max')) baseTradeValuation = 550000;
-  else if (input.currentDevice.includes('13')) baseTradeValuation = 420000;
-  else if (input.currentDevice.includes('12')) baseTradeValuation = 320000;
-  else if (input.currentDevice.includes('11')) baseTradeValuation = 240000;
-  else if (input.currentDevice.includes('S24 Ultra')) baseTradeValuation = 1100000;
-  else if (input.currentDevice.includes('S23 Ultra')) baseTradeValuation = 700000;
-  else if (input.currentDevice.includes('S22')) baseTradeValuation = 380000;
+  if (!matchedProduct) {
+    matchedProduct = MOCK_PRODUCTS.find((p) =>
+      p.name.toLowerCase().includes(input.currentDevice.toLowerCase()) ||
+      p.model.toLowerCase().includes(input.currentDevice.toLowerCase())
+    );
+  }
 
-  // Condition modifier
-  let conditionMultiplier = 1.0;
-  if (input.currentCondition === 'Excellent') conditionMultiplier = 1.1;
-  else if (input.currentCondition === 'Good') conditionMultiplier = 1.0;
-  else if (input.currentCondition === 'Fair') conditionMultiplier = 0.82;
-  else if (input.currentCondition === 'Needs Repair') conditionMultiplier = 0.65;
+  // Fallback to TARGET_DEVICES list if not found in MOCK_PRODUCTS catalog
+  let originalPrice = matchedProduct?.price || 0;
+  if (!originalPrice) {
+    const targetMatch = TARGET_DEVICES.find((t) =>
+      t.name.toLowerCase().includes(input.currentDevice.toLowerCase())
+    );
+    originalPrice = targetMatch?.price || 350000; // sensible fallback if completely unknown
+  }
 
-  // Storage bonus
-  let storageBonus = 0;
-  if (input.currentStorage === '256GB') storageBonus = 30000;
-  else if (input.currentStorage === '512GB') storageBonus = 75000;
-  else if (input.currentStorage === '1TB') storageBonus = 120000;
+  // 2. Determine 3-Tier Condition Rating
+  const isAllFine =
+    input.currentCondition === 'Excellent' &&
+    (!input.screenCondition || input.screenCondition === 'Flawless') &&
+    (!input.batteryHealth || input.batteryHealth === 'Above 85%') &&
+    (!input.biometricsStatus || input.biometricsStatus === 'Working 100%');
 
-  const finalTradeValuation = Math.round(baseTradeValuation * conditionMultiplier + storageBonus);
+  const isBad =
+    input.currentCondition === 'Needs Repair' ||
+    input.screenCondition === 'Cracked Glass' ||
+    input.screenCondition === 'Cracked / Damaged' ||
+    input.batteryHealth === 'Service Required' ||
+    input.biometricsStatus === 'Not Working';
 
-  // Target device pricing
+  // 3. Discount Percentage:
+  // - All Fine = 35% OFF (65% retained)
+  // - Bad = 55% OFF (45% retained)
+  // - Average Good = 45% OFF (55% retained)
+  let discountRate = 0.45; // Average Good default
+  if (isAllFine) {
+    discountRate = 0.35;
+  } else if (isBad) {
+    discountRate = 0.55;
+  }
+
+  const valuationPercentage = 1 - discountRate;
+  const finalTradeValuation = Math.round(originalPrice * valuationPercentage);
+
+  // 4. Target device price lookup (Brand New vs UK Used)
   const targetItem = TARGET_DEVICES.find((t) => {
     const isNameMatch = t.name === input.targetDevice || t.name.includes(input.targetDevice);
     if (!isNameMatch) return false;
@@ -95,7 +119,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const targetPrice = targetItem ? targetItem.price : 1250000;
   const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
 
-  // Difference: upgrade requires positive balance payment, downgrade returns cash
+  // 5. Balance payment or cashback calculation
   const diff = targetPrice - finalTradeValuation;
   const isUpgrade = diff >= 0;
 

@@ -1,8 +1,81 @@
 import type { ProductBrand, ProductCondition, ConditionType } from '../types/product';
+import { MOCK_PRODUCTS } from './mockProducts';
 
 export const BRANDS: ProductBrand[] = ['Apple', 'Samsung', 'Google', 'Other'];
 
 export const STORAGE_OPTIONS = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
+
+export function getAvailableStorageOptionsForDevice(deviceName: string): string[] {
+  if (!deviceName) return ['128GB', '256GB', '512GB'];
+
+  const name = deviceName.toLowerCase();
+  const matchingSet = new Set<string>();
+
+  // Check mock products catalog
+  MOCK_PRODUCTS.forEach((p) => {
+    if (
+      p.model.toLowerCase() === name ||
+      p.name.toLowerCase().includes(name) ||
+      name.includes(p.model.toLowerCase())
+    ) {
+      if (p.storage) matchingSet.add(p.storage);
+    }
+  });
+
+  // Check target devices catalog
+  TARGET_DEVICES.forEach((t) => {
+    if (t.name.toLowerCase().includes(name) || name.includes(t.name.toLowerCase())) {
+      if (t.storage) matchingSet.add(t.storage);
+    }
+  });
+
+  if (matchingSet.size > 0) {
+    const list = Array.from(matchingSet);
+    const order = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
+    return list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  }
+
+  // Model tier rules
+  // 1. Pro Max & Pro Models 14/15/16/17 and Air
+  if (
+    name.includes('17') ||
+    name.includes('16') ||
+    name.includes('15') ||
+    name.includes('14 pro') ||
+    name.includes('14 max') ||
+    name.includes('air')
+  ) {
+    return ['128GB', '256GB', '512GB', '1TB'];
+  }
+
+  // 2. Standard 14/13/12/11 & Samsung S23/S22/S21/Pixels
+  if (
+    name.includes('14') ||
+    name.includes('13') ||
+    name.includes('12') ||
+    name.includes('11 pro') ||
+    name.includes('s23') ||
+    name.includes('s22') ||
+    name.includes('pixel')
+  ) {
+    return ['64GB', '128GB', '256GB', '512GB'];
+  }
+
+  // 3. iPhone 11 standard, XR, 8, 7, SE
+  if (
+    name.includes('11') ||
+    name.includes('xr') ||
+    name.includes('8') ||
+    name.includes('7') ||
+    name.includes('se') ||
+    name.includes('s20') ||
+    name.includes('s10')
+  ) {
+    return ['32GB', '64GB', '128GB', '256GB'];
+  }
+
+  return ['64GB', '128GB', '256GB', '512GB'];
+}
 
 export const CONDITION_OPTIONS: { label: ProductCondition; description: string }[] = [
   { label: 'Excellent', description: 'Flawless condition, zero body scratches, original screen & good battery health' },

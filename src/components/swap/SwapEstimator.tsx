@@ -15,10 +15,10 @@ import { swapSchema } from "../../utils/validationSchemas";
 import type { SwapFormData } from "../../utils/validationSchemas";
 import {
   BRANDS,
-  STORAGE_OPTIONS,
   CONDITION_OPTIONS,
   DEVICE_MODELS_BY_BRAND,
   TARGET_DEVICES,
+  getAvailableStorageOptionsForDevice,
 } from "../../data/swapOptions";
 import { useSwapEstimator } from "../../hooks/useSwapEstimator";
 import { formatCurrency } from "../../utils/currencyFormatter";
@@ -57,8 +57,19 @@ export const SwapEstimator: React.FC = () => {
   });
 
   const selectedCurrentBrand = watch("currentBrand");
+  const selectedCurrentDevice = watch("currentDevice");
+  const selectedCurrentStorage = watch("currentStorage");
   const selectedTargetBrand = watch("targetBrand");
   const selectedTargetCondition = watch("targetConditionType") || "Brand New";
+
+  const availableStorageOptions = getAvailableStorageOptionsForDevice(selectedCurrentDevice);
+
+  // Automatically update selected currentStorage if invalid for selected currentDevice
+  React.useEffect(() => {
+    if (availableStorageOptions.length > 0 && !availableStorageOptions.includes(selectedCurrentStorage)) {
+      setValue("currentStorage", availableStorageOptions[0]);
+    }
+  }, [selectedCurrentDevice, availableStorageOptions, selectedCurrentStorage, setValue]);
 
   const currentDeviceOptions = (
     DEVICE_MODELS_BY_BRAND[selectedCurrentBrand as ProductBrand] || []
@@ -161,7 +172,7 @@ export const SwapEstimator: React.FC = () => {
                     render={({ field }) => (
                       <Select
                         label="Storage Capacity"
-                        options={STORAGE_OPTIONS.map((s) => ({
+                        options={availableStorageOptions.map((s) => ({
                           label: s,
                           value: s,
                         }))}
@@ -537,6 +548,14 @@ export const SwapEstimator: React.FC = () => {
                         {result.isUpgrade
                           ? "You only pay the difference to lock in your upgrade."
                           : "You receive this estimated cash refund when swapping to a lower device."}
+                      </p>
+                    </div>
+
+                    {/* Disclaimer */}
+                    <div className="p-3 rounded-xl bg-slate-800/90 border border-amber-500/30 text-slate-300 flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      <p className="text-[11px] leading-snug font-normal text-slate-300">
+                        <strong className="text-amber-400 font-medium">Disclaimer:</strong> The result you see here is just an estimation, the balance could be higher or lower.
                       </p>
                     </div>
 
