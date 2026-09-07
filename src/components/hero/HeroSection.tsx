@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, RefreshCw, ShoppingBag } from "lucide-react";
 import { Button } from "../common/Button";
@@ -8,10 +8,50 @@ interface HeroSectionProps {
   onSwap: () => void;
 }
 
+const DYNAMIC_PHRASES = [
+  "Get Your Swap Price",
+  "Trade In Your Phone",
+  "Upgrade to the latest iPhone",
+  "Swap UK-Used Tech",
+  "Get Instant Valuation",
+];
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onExplore,
   onSwap,
 }) => {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [currentText, setCurrentText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const fullPhrase = DYNAMIC_PHRASES[phraseIndex];
+
+    let timer: ReturnType<typeof setTimeout>;
+
+    if (!isDeleting && currentText === fullPhrase) {
+      // Pause at full phrase
+      timer = setTimeout(() => {
+        setIsDeleting(true);
+      }, 2200);
+    } else if (isDeleting && currentText === "") {
+      // Move to next phrase
+      setIsDeleting(false);
+      setPhraseIndex((prev) => (prev + 1) % DYNAMIC_PHRASES.length);
+    } else {
+      // Typing or deleting next character
+      const speed = isDeleting ? 45 : 85;
+      timer = setTimeout(() => {
+        const nextChar = isDeleting
+          ? fullPhrase.substring(0, currentText.length - 1)
+          : fullPhrase.substring(0, currentText.length + 1);
+        setCurrentText(nextChar);
+      }, speed);
+    }
+
+    return () => clearTimeout(timer);
+  }, [currentText, isDeleting, phraseIndex]);
+
   return (
     <section
       id="hero"
@@ -30,24 +70,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="lg:col-span-7 flex flex-col gap-6 text-center lg:text-left"
           >
             {/* Pill Tag */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/80 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 text-xs font-medium self-center lg:self-start shadow-sm">
-              <span>Computer Village Delivered to Your Screen</span>
-            </div>
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.1, duration: 0.4 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/80 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 text-xs font-medium self-center lg:self-start shadow-sm"
+            >
+              <span className="animate-pulse">Computer Village Delivered to Your Screen</span>
+            </motion.div>
 
-            {/* Main Headline (Without font-bold or font-semibold) */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium text-slate-900 dark:text-white leading-[1.15] tracking-tight font-heading">
+            {/* Main Headline with Typewriter Animation */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium text-slate-900 dark:text-white leading-[1.2] tracking-tight font-heading min-h-[120px] sm:min-h-[135px] lg:min-h-[150px]">
               Window Shop or{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 dark:from-purple-400 dark:via-purple-300 dark:to-indigo-400">
-                Get Your Price
+              <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 dark:from-purple-400 dark:via-purple-300 dark:to-indigo-400 font-semibold">
+                {currentText}
+                {/* Blinking Cursor */}
+                <motion.span
+                  animate={{ opacity: [1, 0, 1] }}
+                  transition={{ repeat: Infinity, duration: 0.75, ease: "easeInOut" }}
+                  className="inline-block w-[3px] h-[0.8em] bg-purple-600 dark:bg-purple-400 ml-1 rounded-full align-baseline shadow-sm shadow-purple-500"
+                />
               </span>{" "}
               in Seconds
             </h1>
 
-            {/* Feature Cards Grid (Without font-bold) */}
+            {/* Feature Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-1">
               {/* Option 1 */}
-              <div className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-purple-100 dark:border-purple-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+              <motion.div
+                whileHover={{ y: -3 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-purple-100 dark:border-purple-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <RefreshCw className="w-5 h-5" />
                 </div>
                 <div>
@@ -58,11 +113,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     Get price + swap estimate instantly.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Option 2 */}
-              <div className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-purple-100 dark:border-purple-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <motion.div
+                whileHover={{ y: -3 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-purple-100 dark:border-purple-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
+              >
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
@@ -73,7 +132,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     Explore like you're in Computer Village — from your couch.
                   </p>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* Action Buttons */}
@@ -129,3 +188,4 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     </section>
   );
 };
+
