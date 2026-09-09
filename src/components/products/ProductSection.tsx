@@ -137,18 +137,23 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
         {/* 1. FILTERED SEARCH / CATEGORY GRID VIEW */}
         {!loading && !error && isFiltered && (
           <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-heading">
-                Search & Filter Results ({products.length} Found)
-              </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40">
+              <div>
+                <span className="text-xs uppercase tracking-wider text-rose-900 dark:text-rose-400 font-medium">
+                  {selectedCategory !== 'all' ? `Category: ${selectedCategory.toUpperCase()}` : 'Search Results'}
+                </span>
+                <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white font-heading mt-0.5">
+                  Showing {products.length} {selectedCategory !== 'all' ? `${selectedCategory.toUpperCase()} Devices` : 'Matching Devices'}
+                </h3>
+              </div>
               <button
                 onClick={() => {
                   onSearchChange('');
                   onCategoryChange('all');
                 }}
-                className="text-xs font-semibold text-rose-900 dark:text-rose-400 hover:underline"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer self-start sm:self-auto"
               >
-                Clear Search & Filters
+                <span>Show All Categories (All Devices)</span>
               </button>
             </div>
 

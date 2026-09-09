@@ -27,7 +27,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
         return (
           <button
             key={cat.id}
-            onClick={() => onCategoryChange(cat.id)}
+            onClick={() => onCategoryChange(selectedCategory === cat.id && cat.id !== 'all' ? 'all' : cat.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
               isActive
                 ? 'bg-rose-900 text-white dark:bg-rose-900'
