@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80">
+  <defs>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#991B3D" />
+      <stop offset="100%" stop-color="#6B0926" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Burgundy Icon Box -->
+  <g transform="translate(10, 15)">
+    <rect width="50" height="50" rx="14" fill="url(#brandGrad)" filter="drop-shadow(0 4px 12px rgba(122, 12, 46, 0.35))" />
+    <g transform="translate(13, 13) scale(1)" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" fill="none" stroke-width="2.2"/>
+      <circle cx="10" cy="20.5" r="1.5" fill="#FFFFFF" stroke="none" />
+      <circle cx="18" cy="20.5" r="1.5" fill="#FFFFFF" stroke="none" />
+      <line x1="8.5" y1="9.5" x2="19.5" y2="9.5" stroke-width="1.8"/>
+      <line x1="8.5" y1="13" x2="19.5" y2="13" stroke-width="1.8"/>
+    </g>
+  </g>
+
+  <!-- Brand Typography -->
+  <g transform="translate(72, 44)">
+    <text font-family="system-ui, -apple-system, 'Plus Jakarta Sans', sans-serif" font-size="28" font-weight="800" fill="#0F172A" letter-spacing="-0.5">
+      iMart<tspan fill="#7A0C2E" font-weight="700"> devices.</tspan>
+    </text>
+  </g>
+  <g transform="translate(73, 59)">
+    <text font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#64748B" letter-spacing="0.5">
+      ...gadgets you can trust...
+    </text>
+  </g>
+</svg>

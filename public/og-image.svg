@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0914" />
+      <stop offset="50%" stop-color="#120A16" />
+      <stop offset="100%" stop-color="#08070E" />
+    </linearGradient>
+
+    <!-- Burgundy Brand Gradient -->
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BE185D" />
+      <stop offset="35%" stop-color="#991B3D" />
+      <stop offset="100%" stop-color="#6B0926" />
+    </linearGradient>
+
+    <!-- Radial Glows -->
+    <radialGradient id="burgundyGlow" cx="20%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#991B3D" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#991B3D" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="accentGlow" cx="80%" cy="70%" r="50%">
+      <stop offset="0%" stop-color="#E11D48" stop-opacity="0.20" />
+      <stop offset="100%" stop-color="#E11D48" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Card Background -->
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02" />
+    </linearGradient>
+    
+    <!-- Text Gradient -->
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#FDA4AF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="1200" height="630" fill="url(#bgGrad)" />
+  <rect width="1200" height="630" fill="url(#burgundyGlow)" />
+  <rect width="1200" height="630" fill="url(#accentGlow)" />
+
+  <!-- Grid overlay -->
+  <g opacity="0.06" stroke="#FFFFFF" stroke-width="1">
+    <line x1="100" y1="0" x2="100" y2="630" />
+    <line x1="200" y1="0" x2="200" y2="630" />
+    <line x1="300" y1="0" x2="300" y2="630" />
+    <line x1="400" y1="0" x2="400" y2="630" />
+    <line x1="500" y1="0" x2="500" y2="630" />
+    <line x1="600" y1="0" x2="600" y2="630" />
+    <line x1="700" y1="0" x2="700" y2="630" />
+    <line x1="800" y1="0" x2="800" y2="630" />
+    <line x1="900" y1="0" x2="900" y2="630" />
+    <line x1="1000" y1="0" x2="1000" y2="630" />
+    <line x1="1100" y1="0" x2="1100" y2="630" />
+    
+    <line x1="0" y1="100" x2="1200" y2="100" />
+    <line x1="0" y1="200" x2="1200" y2="200" />
+    <line x1="0" y1="300" x2="1200" y2="300" />
+    <line x1="0" y1="400" x2="1200" y2="400" />
+    <line x1="0" y1="500" x2="1200" y2="500" />
+    <line x1="0" y1="600" x2="1200" y2="600" />
+  </g>
+
+  <!-- Outer Border Frame -->
+  <rect x="24" y="24" width="1152" height="582" rx="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5" />
+
+  <!-- Brand Header Container -->
+  <g transform="translate(80, 75)">
+    <!-- Brand Icon Box -->
+    <rect width="72" height="72" rx="20" fill="url(#brandGrad)" filter="drop-shadow(0 8px 24px rgba(180, 20, 70, 0.45))" />
+    <g transform="translate(18, 18) scale(1.5)" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" fill="none" stroke-width="2.2"/>
+      <circle cx="10" cy="20.5" r="1.5" fill="#FFFFFF" stroke="none" />
+      <circle cx="18" cy="20.5" r="1.5" fill="#FFFFFF" stroke="none" />
+      <line x1="8.5" y1="9.5" x2="19.5" y2="9.5" stroke-width="1.8"/>
+      <line x1="8.5" y1="13" x2="19.5" y2="13" stroke-width="1.8"/>
+    </g>
+
+    <!-- Typography -->
+    <g transform="translate(92, 42)">
+      <text font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF" letter-spacing="-1">
+        iMart<tspan fill="#FDA4AF" font-weight="700"> devices.</tspan>
+      </text>
+      <text y="24" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="400" font-style="italic" fill="#94A3B8" letter-spacing="0.5">
+        ...gadgets you can trust...
+      </text>
+    </g>
+  </g>
+
+  <!-- Pill Tag -->
+  <g transform="translate(80, 200)">
+    <rect width="360" height="38" rx="19" fill="#991B3D" fill-opacity="0.25" stroke="#991B3D" stroke-opacity="0.6" stroke-width="1" />
+    <circle cx="20" cy="19" r="4" fill="#FDA4AF" />
+    <text x="34" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#FDA4AF">
+      COMPUTER VILLAGE DELIVERED TO YOU
+    </text>
+  </g>
+
+  <!-- Main Headline -->
+  <g transform="translate(80, 290)">
+    <text font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" fill="url(#textGrad)" letter-spacing="-1.5" line-height="1.15">
+      Window Shop, Buy &amp; Swap
+    </text>
+    <text y="62" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="800" fill="#FFFFFF" letter-spacing="-1.5">
+      Phones in <tspan fill="#FDA4AF">Seconds.</tspan>
+    </text>
+  </g>
+
+  <!-- Subtitle -->
+  <g transform="translate(80, 410)">
+    <text font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="400" fill="#94A3B8">
+      Explore Brand New &amp; UK-Used iPhones, Samsung Galaxy, and Google Pixel devices.
+    </text>
+    <text y="28" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="400" fill="#94A3B8">
+      Instant price calculator, doorstep trade-in verification, and warranty guaranteed.
+    </text>
+  </g>
+
+  <!-- Feature Pills Footer -->
+  <g transform="translate(80, 500)">
+    <!-- Badge 1 -->
+    <rect x="0" y="0" width="230" height="52" rx="16" fill="url(#cardGrad)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+    <text x="24" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">
+      ⚡ Instant Valuation
+    </text>
+
+    <!-- Badge 2 -->
+    <rect x="245" y="0" width="240" height="52" rx="16" fill="url(#cardGrad)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+    <text x="269" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">
+      🛡️ 100% Tested Devices
+    </text>
+
+    <!-- Badge 3 -->
+    <rect x="500" y="0" width="230" height="52" rx="16" fill="url(#cardGrad)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+    <text x="524" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">
+      🔄 Transparent Swaps
+    </text>
+
+    <!-- Badge 4 -->
+    <rect x="745" y="0" width="210" height="52" rx="16" fill="url(#cardGrad)" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1" />
+    <text x="769" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#FFFFFF">
+      📍 Lagos, Nigeria
+    </text>
+  </g>
+
+  <!-- Right Visual Element / Graphic Motif -->
+  <g transform="translate(930, 200)">
+    <!-- Glow behind phone mockup shape -->
+    <circle cx="80" cy="100" r="160" fill="#991B3D" fill-opacity="0.25" filter="blur(40px)" />
+    
+    <!-- Stylized Device Silhouette -->
+    <rect x="0" y="0" width="160" height="280" rx="28" fill="#181122" stroke="#FDA4AF" stroke-opacity="0.3" stroke-width="2" />
+    <!-- Screen -->
+    <rect x="8" y="8" width="144" height="264" rx="22" fill="#0E0A16" />
+    <!-- Dynamic Island -->
+    <rect x="55" y="16" width="50" height="12" rx="6" fill="#000000" />
+    
+    <!-- Mini Logo inside phone screen -->
+    <g transform="translate(56, 100)">
+      <rect width="48" height="48" rx="12" fill="url(#brandGrad)" />
+      <g transform="translate(12, 12)" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" fill="none" stroke-width="2.2"/>
+        <circle cx="10" cy="20.5" r="1.5" fill="#FFFFFF" stroke="none" />
+        <circle cx="18" cy="20.5" r="1.5" fill="#FFFFFF" stroke="none" />
+      </g>
+    </g>
+    <text x="80" y="175" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#FDA4AF">
+      iMart Devices
+    </text>
+    <text x="80" y="195" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" font-style="italic" fill="#64748B">
+      Trusted Gadgets
+    </text>
+  </g>
+</svg>

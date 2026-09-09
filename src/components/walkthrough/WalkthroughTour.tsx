@@ -67,6 +67,14 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
   const currentStep = TOUR_STEPS[currentStepIndex];
 
+  useEffect(() => {
+    if (isOpen && currentStep && onNavigate) {
+      if (currentStep.targetId.includes('swap')) {
+        onNavigate('swap');
+      }
+    }
+  }, [isOpen, currentStep, onNavigate]);
+
   const updateTargetRect = useCallback(() => {
     if (!isOpen || !currentStep) return;
 
