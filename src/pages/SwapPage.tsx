@@ -30,7 +30,7 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Page Hero Header */}
-        <div className="bg-rose-50/70 dark:bg-rose-950/50 rounded-3xl p-6 sm:p-12 mb-10 border border-rose-100 dark:border-rose-900 shadow-sm dark:shadow-2xl relative overflow-hidden">
+        <div className="bg-rose-50/70 dark:bg-rose-950/50 rounded-3xl p-6 sm:p-12 mb-10 border border-rose-100 dark:border-rose-900 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500/5 dark:bg-rose-600/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="max-w-2xl relative z-10">
@@ -50,7 +50,7 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
         <SwapEstimator />
 
         {/* Swap Process FAQ Accordion Section */}
-        <div className="mt-16 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-xl">
+        <div className="mt-16 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800">
           <FaqAccordion
             title="Frequently Asked Swap Questions"
             subtitle="Clear answers about how device evaluations, physical store inspections, and cash-difference balances work."

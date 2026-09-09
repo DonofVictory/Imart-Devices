@@ -94,7 +94,7 @@ export const SwapEstimator: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-xl">
+    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold font-heading text-slate-900 dark:text-white">
@@ -128,7 +128,7 @@ export const SwapEstimator: React.FC = () => {
             className="pt-8 space-y-8"
           >
             {/* Top Highlight Banner */}
-            <div className="p-6 sm:p-8 rounded-2xl border text-white relative overflow-hidden shadow-xl bg-[#7B1123] dark:bg-[#4A0812] border-[#91182B] dark:border-[#5C0D1A]">
+            <div className="p-6 sm:p-8 rounded-2xl border text-white relative overflow-hidden bg-[#7B1123] dark:bg-[#4A0812] border-[#91182B] dark:border-[#5C0D1A]">
               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div>
                   <h3 className="text-xl sm:text-2xl font-bold font-heading text-white mt-1">
@@ -148,7 +148,7 @@ export const SwapEstimator: React.FC = () => {
                     <Button
                       variant="primary"
                       size="lg"
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-950/40"
+                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
                       leftIcon={<MessageSquare className="w-5 h-5" />}
                       rightIcon={<ArrowRight className="w-5 h-5" />}
                     >
@@ -237,7 +237,7 @@ export const SwapEstimator: React.FC = () => {
                     type="button"
                     onClick={() => handleBrandChange(brand)}
                     className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${currentBrand === brand
-                      ? 'bg-rose-900 text-white shadow-md shadow-rose-950/20'
+                      ? 'bg-rose-900 text-white'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                       }`}
                   >

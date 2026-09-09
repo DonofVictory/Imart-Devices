@@ -62,34 +62,34 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="flex items-center gap-3 mb-8">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-normal text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Products</span>
           </button>
           <span className="text-xs text-slate-400">/</span>
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <span className="text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             {product.brand}
           </span>
           <span className="text-xs text-slate-400">/</span>
-          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[200px] sm:max-w-none">
+          <span className="text-xs font-normal text-slate-800 dark:text-slate-200 truncate max-w-[200px] sm:max-w-none">
             {product.name}
           </span>
         </div>
 
         {/* Main Product Showcase Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-xl mb-14">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 mb-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Left Column: Image & Assurance Badges (5 cols) */}
             <div className="lg:col-span-5 flex flex-col gap-6">
               {/* Image Container */}
-              <div className="relative w-full h-80 sm:h-96 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/80 dark:to-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-6 flex items-center justify-center overflow-hidden group shadow-inner">
+              <div className="relative w-full h-80 sm:h-96 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/80 dark:to-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-6 flex items-center justify-center overflow-hidden group">
                 <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
-                  <Badge variant={isBrandNew ? 'rose' : 'secondary'} size="sm">
+                  <Badge variant={isBrandNew ? 'rose' : 'secondary'} size="sm" className="font-normal">
                     {product.conditionType || product.condition || 'UK Used'}
                   </Badge>
                   {product.badge && (
-                    <Badge variant="warning" size="sm">
+                    <Badge variant="warning" size="sm" className="font-normal">
                       {product.badge}
                     </Badge>
                   )}
@@ -98,7 +98,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xl"
+                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
 
@@ -107,10 +107,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="flex items-start gap-3">
                   <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-xs font-normal text-slate-900 dark:text-white">
                       100% Verified Authentic Hardware
                     </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                       Clean IMEI, non-blacklisted, and fully factory unlocked.
                     </p>
                   </div>
@@ -119,10 +119,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="flex items-start gap-3">
                   <Truck className="w-5 h-5 text-rose-800 dark:text-rose-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-xs font-normal text-slate-900 dark:text-white">
                       Fast Lagos Delivery &amp; Nationwide Waybill
                     </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                       Same-day doorstep delivery within Lagos and secured interstate dispatch.
                     </p>
                   </div>
@@ -131,10 +131,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                    <h4 className="text-xs font-normal text-slate-900 dark:text-white">
                       In-Store Inspection &amp; Pickup
                     </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
                       41B Adejoke Plaza, Oshitelu St, Computer Village, Ikeja, Lagos.
                     </p>
                   </div>
@@ -145,7 +145,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {/* Right Column: Device Title, Specs, Highlights & Direct Action (7 cols) */}
             <div className="lg:col-span-7 flex flex-col justify-between h-full space-y-6">
               <div>
-                <div className="flex items-center gap-2 text-xs font-semibold text-rose-900 dark:text-rose-400 mb-2 uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-normal text-rose-900 dark:text-rose-400 mb-2 uppercase tracking-wider">
                   <span>{product.brand}</span>
                   {product.storage && (
                     <>
@@ -157,22 +157,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <span>{product.category}</span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-heading text-slate-900 dark:text-white leading-tight">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal font-heading text-slate-900 dark:text-white leading-tight">
                   {product.name}
                 </h1>
 
                 {/* Price Section */}
                 <div className="mt-4 p-4 rounded-2xl bg-rose-50/60 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <span className="text-[11px] font-semibold text-rose-950/70 dark:text-rose-300 uppercase tracking-wider block">
+                    <span className="text-[11px] font-normal text-rose-950/70 dark:text-rose-300 uppercase tracking-wider block">
                       Store Offer Price
                     </span>
-                    <div className="text-2xl sm:text-3xl font-extrabold font-heading text-rose-950 dark:text-rose-200">
+                    <div className="text-2xl sm:text-3xl font-normal font-heading text-rose-950 dark:text-rose-200">
                       {product.price ? formatCurrency(product.price) : 'Contact for Price'}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-normal">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       In Stock &amp; Ready for Delivery
                     </span>
@@ -187,63 +187,63 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               {/* Technical Specifications Grid */}
               <div className="border-t border-b border-slate-100 dark:border-slate-800 py-6">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
+                <h3 className="text-xs font-normal uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
                   <Cpu className="w-4 h-4 text-rose-900 dark:text-rose-400" />
                   <span>Device Specifications</span>
                 </h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
                       Storage
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
                       {product.storage || 'Standard Capacity'}
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
                       Condition
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
                       {product.conditionType || product.condition || 'UK Used Grade A+'}
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
                       Battery Health
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200 flex items-center gap-1">
                       <BatteryCharging className="w-3.5 h-3.5 text-emerald-500" />
                       {isBrandNew ? '100% Factory' : '85% – 100% Tested'}
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
                       SIM &amp; Network
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
                       {product.category === 'samsung' ? 'Physical SIM + eSIM' : 'Factory Unlocked / eSIM'}
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
                       Warranty
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
                       {isBrandNew ? '1 Year Warranty' : 'Testing Warranty Included'}
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">
+                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
                       Brand Origin
                     </span>
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
                       Original {product.brand}
                     </span>
                   </div>
@@ -253,7 +253,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {/* Highlights List */}
               {product.highlights && product.highlights.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
+                  <h3 className="text-xs font-normal uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-rose-900 dark:text-rose-400" />
                     <span>Key Features &amp; Performance Highlights</span>
                   </h3>
@@ -261,7 +261,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     {product.highlights.map((highlight, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 font-medium"
+                        className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 font-normal"
                       >
                         <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
                         <span>{highlight}</span>
@@ -275,10 +275,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-3">
                 <Package className="w-5 h-5 text-slate-500 shrink-0" />
                 <div className="text-xs">
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="font-normal text-slate-900 dark:text-white">
                     What's in the Box:
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 ml-1.5">
+                  <span className="text-slate-600 dark:text-slate-400 ml-1.5 font-normal">
                     {product.name} Device, Fast-Charging Cable, Official Purchase Invoice &amp; Testing Warranty Card.
                   </span>
                 </div>
@@ -295,27 +295,28 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <Button
                     variant="primary"
                     size="lg"
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 shadow-lg shadow-emerald-950/20"
+                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-normal py-3.5"
                     leftIcon={<MessageSquare className="w-5 h-5" />}
                   >
-                    Place Order</Button>
+                    Place Order
+                  </Button>
                 </a>
 
                 <Button
                   variant="outline"
                   size="lg"
-                  className="flex-1 font-bold py-3.5 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                  className="flex-1 font-normal py-3.5 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                   leftIcon={<RefreshCw className="w-5 h-5" />}
                   onClick={() => onSwapThisDevice(product)}
                 >
-                  Swap / Trade-In For This Phone
+                  Swap
                 </Button>
 
                 <a href="tel:08136344061" className="sm:w-auto">
                   <Button
                     variant="secondary"
                     size="lg"
-                    className="w-full sm:w-auto py-3.5"
+                    className="w-full sm:w-auto py-3.5 font-normal"
                     leftIcon={<Phone className="w-4 h-4" />}
                   >
                     Call Store
@@ -331,10 +332,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <div>
             <div className="flex items-center justify-between mb-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-rose-900 dark:text-rose-400 block mb-0.5">
+                <span className="text-xs font-normal uppercase tracking-wider text-rose-900 dark:text-rose-400 block mb-0.5">
                   More Options
                 </span>
-                <h3 className="text-2xl font-bold font-heading text-slate-900 dark:text-white">
+                <h3 className="text-2xl font-normal font-heading text-slate-900 dark:text-white">
                   You Might Also Like
                 </h3>
               </div>

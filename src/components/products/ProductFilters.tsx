@@ -30,7 +30,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
             onClick={() => onCategoryChange(cat.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
               isActive
-                ? 'bg-rose-900 text-white shadow-md shadow-rose-900/20 dark:bg-rose-900'
+                ? 'bg-rose-900 text-white dark:bg-rose-900'
                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-800 dark:hover:border-rose-800'
             }`}
           >

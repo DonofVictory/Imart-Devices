@@ -10,9 +10,7 @@ interface HeroSectionProps {
 
 const DYNAMIC_PHRASES = [
   "Get Your Swap Price",
-  "Trade In Your Phone",
-  "Upgrade to the latest iPhone",
-  "Swap UK-Used Tech",
+  "Swap UK-Used Gadgets",
   "Get Instant Valuation",
 ];
 
@@ -76,7 +74,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.4 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-100/80 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-950/60 text-rose-950 dark:text-rose-300 text-xs font-medium self-center lg:self-start shadow-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-100/80 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-950/60 text-rose-950 dark:text-rose-300 text-xs font-medium self-center lg:self-start"
             >
               <span className="animate-pulse">Computer Village Delivered to Your Screen</span>
             </motion.div>
@@ -90,7 +88,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <motion.span
                   animate={{ opacity: [1, 0, 1] }}
                   transition={{ repeat: Infinity, duration: 0.75, ease: "easeInOut" }}
-                  className="inline-block w-[3px] h-[0.8em] bg-rose-900 dark:bg-rose-400 ml-1 rounded-full align-baseline shadow-sm shadow-rose-800"
+                  className="inline-block w-[3px] h-[0.8em] bg-rose-900 dark:bg-rose-400 ml-1 rounded-full align-baseline"
                 />
               </span>{" "}
               in Seconds
@@ -102,7 +100,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ type: "spring", stiffness: 300 }}
-                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
+                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md text-left flex items-start gap-3 group"
               >
                 <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <RefreshCw className="w-5 h-5" />
@@ -121,7 +119,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ type: "spring", stiffness: 300 }}
-                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
+                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md text-left flex items-start gap-3 group"
               >
                 <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <ShoppingBag className="w-5 h-5" />
@@ -144,7 +142,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 size="lg"
                 leftIcon={<RefreshCw className="w-5 h-5" />}
                 onClick={onSwap}
-                className="w-full sm:w-auto font-medium shadow-lg shadow-rose-800/20"
+                className="w-full sm:w-auto font-medium"
               >
                 Get Swap Estimate
               </Button>
@@ -171,12 +169,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               animate={{ y: [0, -12, 0] }}
               transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-              className="relative w-full max-w-md aspect-[4/5] rounded-3xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl shadow-2xl flex items-center justify-center overflow-hidden group"
+              className="relative w-full max-w-md aspect-[4/5] rounded-3xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl flex items-center justify-center overflow-hidden group"
             >
               <div className="absolute -top-12 -right-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-inner">
+              <div className="relative w-full h-full rounded-2xl overflow-hidden">
                 <img
                   src="/images/hero_smartphones.png"
                   alt="iMart devices. Flagship Devices"

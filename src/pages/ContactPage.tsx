@@ -37,7 +37,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Header */}
-        <div className="bg-rose-50/70 dark:bg-rose-950/50 text-white rounded-3xl p-6 sm:p-12 mb-10  dark:border-rose-900 shadow-lg relative overflow-hidden">
+        <div className="bg-rose-50/70 dark:bg-rose-950/50 text-white rounded-3xl p-6 sm:p-12 mb-10 border border-rose-100 dark:border-rose-900 relative overflow-hidden">
           <div className="max-w-2xl relative z-10">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight mb-4 text-slate-900 dark:text-white">
               Get in Touch with iMart Devices
@@ -53,7 +53,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
           {/* Info cards Column: 1. Store Location, 2. Open Hours, 3. WhatsApp & Calls */}
           <div className="space-y-4">
             {/* 1. Store Location */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <MapPin className="w-5 h-5" />
               </div>
@@ -70,7 +70,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
             </div>
 
             {/* 2. Opening Hours */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <Clock className="w-5 h-5" />
               </div>
@@ -84,7 +84,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
             </div>
 
             {/* 3. Chat on WhatsApp & Call Support */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <MessageSquare className="w-5 h-5" />
@@ -114,7 +114,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                     href="https://wa.me/2349091735644?text=Hello%20iMart%20Devices%2C%20I%20would%20like%20to%20make%20an%20inquiry."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-sm"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Chat on WhatsApp</span>
@@ -136,14 +136,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                       href="https://wa.me/2348136344061?text=Hello%20iMart%20Devices%2C%20I%20would%20like%20to%20inquire%20about%20a%20device%20swap."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors shadow-sm text-center"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors text-center"
                     >
                       <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                       <span>WhatsApp</span>
                     </a>
                     <a
                       href="tel:08136344061"
-                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-semibold transition-colors shadow-sm text-center"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-semibold transition-colors text-center"
                     >
                       <Phone className="w-3.5 h-3.5 shrink-0" />
                       <span>Call Line</span>
@@ -155,7 +155,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-2 p-6 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl">
+          <div className="lg:col-span-2 p-6 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             {sent ? (
               <div className="text-center py-8">
                 <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -261,7 +261,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Interactive Google Map Section */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-300 text-xs font-semibold mb-2">
@@ -280,14 +280,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
               href="https://maps.google.com/?q=Oshitelu+Street+Computer+Village+Ikeja+Lagos"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-950 hover:bg-slate-800 dark:hover:bg-rose-900 text-white text-xs font-semibold transition-all shrink-0 shadow-md"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-950 hover:bg-slate-800 dark:hover:bg-rose-900 text-white text-xs font-semibold transition-all shrink-0"
             >
               <span>Open in Google Maps</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-inner">
+          <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
             <iframe
               title="iMart Devices Store Location Map"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.4144186532457!2d3.3389!3d6.5954!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b9228d716264d%3A0x2863959bc3be9a29!2sOshitelu%20St%2C%20Computer%20Village%2C%20Ikeja%20101233%2C%20Lagos!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng"

@@ -65,14 +65,14 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
           <div className="hidden sm:flex items-center gap-1 bg-rose-50/60 dark:bg-slate-900/60 p-1 rounded-xl border border-rose-100 dark:border-rose-900/40">
             <button
               onClick={() => scroll('left')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-900 dark:hover:text-rose-400 transition-all cursor-pointer shadow-sm"
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-900 dark:hover:text-rose-400 transition-all cursor-pointer"
               title="Scroll left"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-900 dark:hover:text-rose-400 transition-all cursor-pointer shadow-sm"
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-900 dark:hover:text-rose-400 transition-all cursor-pointer"
               title="Scroll right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -82,7 +82,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
           {/* View All Link (Jumia & Apple Style) */}
           <button
             onClick={onViewAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900 text-xs font-semibold border border-rose-200/60 dark:border-rose-950 transition-all cursor-pointer shadow-sm group"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900 text-xs font-semibold border border-rose-200/60 dark:border-rose-950 transition-all cursor-pointer group"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

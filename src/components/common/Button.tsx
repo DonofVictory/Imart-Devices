@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary:
-        'bg-rose-900 hover:bg-rose-800 text-white shadow-md hover:shadow-lg shadow-rose-950/20 focus:ring-rose-800 dark:bg-rose-800 dark:hover:bg-rose-700',
+        'bg-rose-900 hover:bg-rose-800 text-white focus:ring-rose-800 dark:bg-rose-800 dark:hover:bg-rose-700',
       secondary:
         'bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 focus:ring-slate-400',
       outline:
@@ -46,9 +46,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ghost:
         'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 focus:ring-slate-400',
       gradient:
-        'bg-gradient-to-r from-rose-900 via-rose-800 to-rose-700 hover:from-rose-850 hover:to-rose-600 text-white shadow-lg shadow-rose-950/25 focus:ring-rose-800',
+        'bg-gradient-to-r from-rose-900 via-rose-800 to-rose-700 hover:from-rose-850 hover:to-rose-600 text-white focus:ring-rose-800',
       danger:
-        'bg-red-600 hover:bg-red-700 text-white shadow-md focus:ring-red-500',
+        'bg-red-600 hover:bg-red-700 text-white focus:ring-red-500',
     };
 
     return (

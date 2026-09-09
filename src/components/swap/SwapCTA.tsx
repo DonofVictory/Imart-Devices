@@ -14,7 +14,7 @@ export const SwapCTA: React.FC<SwapCTAProps> = ({ onSwapClick }) => {
         <motion.div
           whileHover={{ scale: 1.01 }}
           transition={{ duration: 0.2 }}
-          className="relative rounded-3xl bg-rose-950 dark:bg-rose-950 text-white p-8 sm:p-12 overflow-hidden shadow-2xl shadow-rose-900/20 flex flex-col md:flex-row items-center justify-between gap-8 border border-rose-900 dark:border-rose-950"
+          className="relative rounded-3xl bg-rose-950 dark:bg-rose-950 text-white p-8 sm:p-12 overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 border border-rose-900 dark:border-rose-950"
         >
           {/* Background Decorative Circles */}
           <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-2xl pointer-events-none" />
@@ -37,7 +37,7 @@ export const SwapCTA: React.FC<SwapCTAProps> = ({ onSwapClick }) => {
               leftIcon={<RefreshCw className="w-5 h-5 text-rose-950" />}
               rightIcon={<ArrowRight className="w-5 h-5 text-rose-950" />}
               onClick={onSwapClick}
-              className="bg-white text-rose-950 hover:bg-rose-50 shadow-xl font-semibold px-8 py-4 text-base"
+              className="bg-white text-rose-950 hover:bg-rose-50 font-semibold px-8 py-4 text-base"
             >
               Get a Swap Estimate
             </Button>

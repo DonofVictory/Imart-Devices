@@ -49,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? "bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 dark:border-slate-800/80 py-3"
+          ? "bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 py-3"
           : "bg-transparent py-4"
       }`}
     >
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {isActive && (
                     <motion.div
                       layoutId="activeTabIndicator"
-                      className="absolute inset-0 bg-white dark:bg-slate-900 rounded-full shadow-sm"
+                      className="absolute inset-0 bg-white dark:bg-slate-900 rounded-full"
                       transition={{ type: "spring", duration: 0.3 }}
                     />
                   )}

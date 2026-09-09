@@ -176,7 +176,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
               height: targetRect.height + 8,
             }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed rounded-full border-2 border-rose-500/90 ring-4 ring-rose-500/30 shadow-[0_0_25px_rgba(244,63,94,0.5)] pointer-events-none z-50 animate-pulse"
+            className="fixed rounded-full border-2 border-rose-500/90 ring-4 ring-rose-500/30 pointer-events-none z-50 animate-pulse"
           />
         )}
 
@@ -192,7 +192,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
             left: `${tooltipLeft}px`,
             width: `${tooltipWidth}px`,
           }}
-          className="fixed z-50 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl p-5 border border-rose-200 dark:border-rose-900 shadow-2xl pointer-events-auto"
+          className="fixed z-50 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl p-5 border border-rose-200 dark:border-rose-900 pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Pointing Arrow pointing directly UP to the navbar item */}
@@ -248,7 +248,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
             {/* Next / Got It Button */}
             <button
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-white text-xs font-normal transition-all shadow-md shadow-rose-950/20 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-white text-xs font-normal transition-all cursor-pointer"
             >
               {currentStepIndex === TOUR_STEPS.length - 1 ? (
                 <>

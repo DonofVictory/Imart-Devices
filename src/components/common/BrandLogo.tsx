@@ -37,7 +37,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <div className={`flex items-center gap-2.5 ${className}`}>
       {/* Burgundy Icon Box with Shopping Cart */}
       <div
-        className={`${iconSizes[size]} rounded-xl bg-[#7A0C2E] flex items-center justify-center text-white shadow-md shadow-[#7A0C2E]/25 shrink-0`}
+        className={`${iconSizes[size]} rounded-xl bg-[#7A0C2E] flex items-center justify-center text-white shrink-0`}
       >
         <svg
           viewBox="0 0 24 24"

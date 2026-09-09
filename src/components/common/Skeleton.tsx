@@ -14,7 +14,7 @@ export const Skeleton: React.FC<{ className?: string }> = ({ className }) => {
 
 export const ProductSkeletonCard: React.FC = () => {
   return (
-    <div className="rounded-2xl border border-rose-100 dark:border-rose-900/40 p-4 bg-white dark:bg-slate-900 flex flex-col gap-4 shadow-sm">
+    <div className="rounded-2xl border border-rose-100 dark:border-rose-900/40 p-4 bg-white dark:bg-slate-900 flex flex-col gap-4">
       <Skeleton className="h-48 w-full rounded-xl" />
       <div className="flex justify-between items-center">
         <Skeleton className="h-4 w-20" />

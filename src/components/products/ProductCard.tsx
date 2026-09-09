@@ -32,7 +32,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.2 }}
-      className={`group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-xl hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
+      className={`group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
     >
       {/* Top Badges */}
       <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
@@ -73,7 +73,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         />
 
         <div className="absolute inset-0 bg-slate-950/20 dark:bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-          <span className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 text-xs font-normal text-slate-900 dark:text-white shadow-md flex items-center gap-1.5">
+          <span className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 text-xs font-normal text-slate-900 dark:text-white flex items-center gap-1.5">
             <Eye className="w-3.5 h-3.5" />
             View Specs
           </span>
