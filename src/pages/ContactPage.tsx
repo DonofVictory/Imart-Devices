@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone } from 'lucide-react';
 import { Button } from '../components/common/Button';
 
 interface ContactPageProps {
@@ -52,6 +52,92 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Info cards */}
           <div className="space-y-4">
+            {/* Chat on WhatsApp Card */}
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white">
+                    Chat on WhatsApp
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Fastest response for devices &amp; pricing
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 mt-4">
+                {/* Line 1: 09091735644 */}
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      Orders &amp; Sales
+                    </span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      09091735644
+                    </span>
+                  </div>
+                  <a
+                    href="https://wa.me/2349091735644?text=Hello%20iMart%20Devices%2C%20I%20would%20like%20to%20make%20an%20inquiry."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-sm"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Chat on WhatsApp</span>
+                  </a>
+                </div>
+
+                {/* Line 2: 08136344061 */}
+                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      Sales &amp; Trade-In
+                    </span>
+                    <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      08136344061
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href="https://wa.me/2348136344061?text=Hello%20iMart%20Devices%2C%20I%20would%20like%20to%20inquire%20about%20a%20device%20swap."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors shadow-sm text-center"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                      <span>WhatsApp</span>
+                    </a>
+                    <a
+                      href="tel:08136344061"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-semibold transition-colors shadow-sm text-center"
+                    >
+                      <Phone className="w-3.5 h-3.5 shrink-0" />
+                      <span>Call Line</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Direct Call Notice Card */}
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/80 text-rose-900 dark:text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
+                <Phone className="w-4 h-4" />
+              </div>
+              <div className="text-xs">
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Direct Phone Call Line
+                </span>
+                <p className="text-slate-600 dark:text-slate-400 mt-0.5">
+                  Strictly for calls: <a href="tel:08136344061" className="font-bold text-rose-900 dark:text-rose-300 underline">08136344061</a> (Both lines active on WhatsApp).
+                </p>
+              </div>
+            </div>
+
+            {/* Store Location */}
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <MapPin className="w-5 h-5" />
@@ -64,6 +150,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
               </p>
             </div>
 
+            {/* Opening Hours */}
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <Clock className="w-5 h-5" />
@@ -75,31 +162,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 Mon – Sat: 9:00 AM – 7:00 PM<br />
                 Sunday: Closed (Online Orders Active)
               </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-950 to-slate-900 text-white border border-emerald-800 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-emerald-800/60 text-emerald-300 flex items-center justify-center mb-4">
-                <MessageSquare className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold font-heading text-white">
-                Instant WhatsApp Support
-              </h3>
-              <p className="text-xs text-emerald-200 mt-1 mb-4">
-                Get immediate real-time response from our device sales specialists.
-              </p>
-              <a
-                href="https://wa.me/2348000000000"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white"
-                >
-                  Chat with Sales Rep
-                </Button>
-              </a>
             </div>
           </div>
 

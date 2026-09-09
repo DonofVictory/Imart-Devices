@@ -28,7 +28,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const generateOrderUrl = () => {
     const text = `Hello iMart Devices, I am interested in purchasing:%0A%0A📱 *Device:* ${product.name}%0A🏷️ *Price:* ${product.price ? formatCurrency(product.price) : 'N/A'}%0A📦 *Condition:* ${product.conditionType || product.condition || 'UK Used'}%0A💾 *Storage:* ${product.storage || 'Standard'}%0A%0AIs this currently available at your store?`;
-    return `https://wa.me/2348000000000?text=${text}`;
+    return `https://wa.me/2349091735644?text=${text}`;
   };
 
   return (

@@ -90,7 +90,7 @@ export const SwapEstimator: React.FC = () => {
   const generateWhatsAppUrl = () => {
     if (!result) return '#';
     const message = `Hello iMart Devices, I would like to lock in a Swap Trade-In Deal!%0A%0A🔄 *My Device:* ${result.currentDeviceName} (${result.currentDeviceStorage}, ${result.currentDeviceCondition})%0A🎯 *Desired Device:* ${result.targetDeviceName}%0A⚡ *${result.isUpgrade ? 'Estimated Balance to Top-Up' : 'Estimated Cash Back to Me'}:* ${formatCurrency(result.netDifference)}%0A%0APlease let me know the nearest inspection store location!`;
-    return `https://wa.me/2348000000000?text=${message}`;
+    return `https://wa.me/2349091735644?text=${message}`;
   };
 
   return (
