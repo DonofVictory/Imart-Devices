@@ -58,7 +58,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden"
     >
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[500px] max-w-full h-[240px] sm:h-[400px] bg-purple-500/10 dark:bg-purple-600/15 blur-2xl sm:blur-[100px] rounded-full pointer-events-none overflow-hidden" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[500px] max-w-full h-[240px] sm:h-[400px] bg-rose-800/10 dark:bg-rose-900/15 blur-2xl sm:blur-[100px] rounded-full pointer-events-none overflow-hidden" />
 
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -74,7 +74,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.4 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/80 dark:bg-purple-950/60 border border-purple-200/80 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 text-xs font-medium self-center lg:self-start shadow-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-100/80 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-950/60 text-rose-950 dark:text-rose-300 text-xs font-medium self-center lg:self-start shadow-sm"
             >
               <span className="animate-pulse">Computer Village Delivered to Your Screen</span>
             </motion.div>
@@ -82,13 +82,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Main Headline with Typewriter Animation */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium text-slate-900 dark:text-white leading-[1.2] tracking-tight font-heading min-h-[120px] sm:min-h-[135px] lg:min-h-[150px]">
               Window Shop or{" "}
-              <span className="relative inline-block text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 dark:from-purple-400 dark:via-purple-300 dark:to-indigo-400 font-semibold">
+              <span className="relative inline-block text-rose-900 dark:text-rose-400 font-semibold">
                 {currentText}
                 {/* Blinking Cursor */}
                 <motion.span
                   animate={{ opacity: [1, 0, 1] }}
                   transition={{ repeat: Infinity, duration: 0.75, ease: "easeInOut" }}
-                  className="inline-block w-[3px] h-[0.8em] bg-purple-600 dark:bg-purple-400 ml-1 rounded-full align-baseline shadow-sm shadow-purple-500"
+                  className="inline-block w-[3px] h-[0.8em] bg-rose-900 dark:bg-rose-400 ml-1 rounded-full align-baseline shadow-sm shadow-rose-800"
                 />
               </span>{" "}
               in Seconds
@@ -100,13 +100,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ type: "spring", stiffness: 300 }}
-                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-purple-100 dark:border-purple-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
+                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
               >
-                <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <RefreshCw className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-purple-600 dark:text-purple-400 font-medium block">
+                  <span className="text-xs text-rose-900 dark:text-rose-400 font-medium block">
                     Know what you want?
                   </span>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-snug mt-0.5">
@@ -119,13 +119,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <motion.div
                 whileHover={{ y: -3 }}
                 transition={{ type: "spring", stiffness: 300 }}
-                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-purple-100 dark:border-purple-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
+                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md shadow-sm text-left flex items-start gap-3 group"
               >
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-indigo-600 dark:text-indigo-400 font-medium block">
+                  <span className="text-xs text-rose-900 dark:text-rose-400 font-medium block">
                     Just browsing?
                   </span>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-normal leading-snug mt-0.5">
@@ -138,11 +138,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center gap-4 pt-1 justify-center lg:justify-start">
               <Button
-                variant="gradient"
+                variant="primary"
                 size="lg"
                 leftIcon={<RefreshCw className="w-5 h-5" />}
                 onClick={onSwap}
-                className="w-full sm:w-auto font-medium shadow-lg shadow-purple-500/20"
+                className="w-full sm:w-auto font-medium shadow-lg shadow-rose-800/20"
               >
                 Get Swap Estimate
               </Button>
@@ -169,15 +169,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               animate={{ y: [0, -12, 0] }}
               transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-              className="relative w-full max-w-md aspect-[4/5] rounded-3xl p-3 bg-gradient-to-b from-purple-500/20 via-purple-600/10 to-transparent border border-purple-200/60 dark:border-purple-900/50 backdrop-blur-xl shadow-2xl flex items-center justify-center overflow-hidden group"
+              className="relative w-full max-w-md aspect-[4/5] rounded-3xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl shadow-2xl flex items-center justify-center overflow-hidden group"
             >
-              <div className="absolute -top-12 -right-12 w-48 h-48 bg-purple-600/30 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-indigo-600/30 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -top-12 -right-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
 
               <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-inner">
                 <img
                   src="/images/hero_smartphones.png"
-                  alt="Imart Devices Flagship Devices"
+                  alt="iMart devices. Flagship Devices"
                   className="w-full h-full object-cover rounded-2xl transform group-hover:scale-105 transition-transform duration-700"
                 />
               </div>

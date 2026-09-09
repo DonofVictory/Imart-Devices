@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { HeroSection } from './components/hero/HeroSection';
@@ -22,6 +22,17 @@ function AppContent() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
   const [isTourOpen, setIsTourOpen] = useState(false);
+
+  // Auto-launch walkthrough tour for first-time visitors
+  useEffect(() => {
+    const hasSeenTour = localStorage.getItem('iMart_walkthrough_seen');
+    if (!hasSeenTour) {
+      const timer = setTimeout(() => {
+        setIsTourOpen(true);
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   const {
     products,
@@ -79,8 +90,8 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden relative bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 font-sans selection:bg-purple-500 selection:text-white transition-colors duration-300">
-      
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden relative bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 font-sans selection:bg-rose-800 selection:text-white transition-colors duration-300">
+
       {/* Responsive Navigation Header */}
       <Navbar
         onNavigate={handleNavigate}

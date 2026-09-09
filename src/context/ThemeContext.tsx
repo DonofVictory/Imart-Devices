@@ -13,7 +13,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     // 1. Check stored theme in localStorage if user explicitly toggled
-    const saved = localStorage.getItem('twd_theme') as Theme | null;
+    const saved = localStorage.getItem('iMart_theme') as Theme | null;
     if (saved && (saved === 'light' || saved === 'dark')) {
       return saved;
     }
@@ -28,7 +28,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem('twd_theme', theme);
+    localStorage.setItem('iMart_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

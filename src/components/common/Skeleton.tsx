@@ -5,7 +5,7 @@ export const Skeleton: React.FC<{ className?: string }> = ({ className }) => {
   return (
     <div
       className={clsx(
-        'animate-pulse rounded-xl bg-purple-100/60 dark:bg-purple-950/40',
+        'animate-pulse rounded-xl bg-rose-100/60 dark:bg-rose-950/40',
         className
       )}
     />
@@ -14,7 +14,7 @@ export const Skeleton: React.FC<{ className?: string }> = ({ className }) => {
 
 export const ProductSkeletonCard: React.FC = () => {
   return (
-    <div className="rounded-2xl border border-purple-100 dark:border-purple-900/40 p-4 bg-white dark:bg-slate-900 flex flex-col gap-4 shadow-sm">
+    <div className="rounded-2xl border border-rose-100 dark:border-rose-900/40 p-4 bg-white dark:bg-slate-900 flex flex-col gap-4 shadow-sm">
       <Skeleton className="h-48 w-full rounded-xl" />
       <div className="flex justify-between items-center">
         <Skeleton className="h-4 w-20" />

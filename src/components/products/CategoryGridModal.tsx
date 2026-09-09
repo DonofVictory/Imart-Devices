@@ -51,7 +51,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
       <div className="space-y-6">
         
         {/* Header Description & Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-purple-50/60 dark:bg-slate-900/60 p-4 rounded-2xl border border-purple-100 dark:border-purple-900/40">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-rose-50/60 dark:bg-slate-900/60 p-4 rounded-2xl border border-rose-100 dark:border-rose-900/40">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
               All {title} ({filteredProducts.length})
@@ -73,7 +73,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
                 placeholder="Search model or storage..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-white dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
               />
               {searchQuery && (
                 <button
@@ -90,7 +90,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="appearance-none bg-white dark:bg-slate-950 border border-purple-200/80 dark:border-purple-900/60 text-xs font-semibold text-slate-700 dark:text-slate-300 py-1.5 pl-3 pr-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+                className="appearance-none bg-white dark:bg-slate-950 border border-rose-200/80 dark:border-rose-900/60 text-xs font-semibold text-slate-700 dark:text-slate-300 py-1.5 pl-3 pr-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
               >
                 <option value="default">Default Sort</option>
                 <option value="price-low">Price: Low to High</option>
@@ -103,11 +103,12 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
 
         {/* Product Grid Layout */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-h-[65vh] overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-h-[65vh] overflow-y-auto pr-1 items-stretch">
             {filteredProducts.map((product) => (
-              <div key={product.id} className="w-full">
+              <div key={product.id} className="w-full h-full flex">
                 <ProductCard
                   product={product}
+                  className="w-full h-full"
                   onSelectProduct={(p) => {
                     onSelectProduct(p);
                     onClose();

@@ -14,7 +14,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   return (
     <div className="relative w-full">
-      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-purple-500">
+      <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-rose-800">
         <Search className="w-4 h-4" />
       </div>
       <input
@@ -22,7 +22,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-11 pr-10 py-3 rounded-2xl border border-purple-200 dark:border-purple-900/60 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-sm transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
+        className="w-full pl-11 pr-10 py-3 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 shadow-sm transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
       />
       {value && (
         <button

@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Bell, CheckCircle2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, Bell, CheckCircle, Mail, Phone } from 'lucide-react';
 import type { Product } from '../../types/product';
-import { notifySchema } from '../../utils/validationSchemas';
-import type { NotifyFormData } from '../../utils/validationSchemas';
-import { Modal } from './Modal';
-import { Input } from './Input';
 import { Button } from './Button';
 
 interface NotifyModalProps {
@@ -15,106 +10,131 @@ interface NotifyModalProps {
   product: Product | null;
 }
 
-export const NotifyModal: React.FC<NotifyModalProps> = ({
-  isOpen,
-  onClose,
-  product,
-}) => {
+export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, product }) => {
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<NotifyFormData>({
-    resolver: zodResolver(notifySchema),
-    defaultValues: {
-      email: '',
-      phone: '',
-      productName: product?.name || '',
-    },
-  });
+  if (!isOpen || !product) return null;
 
-  const onSubmit = async (_data: NotifyFormData) => {
-    // Simulate notification registration
-    await new Promise((res) => setTimeout(res, 600));
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email && !phone) return;
     setSubmitted(true);
   };
 
   const handleClose = () => {
     setSubmitted(false);
-    reset();
+    setEmail('');
+    setPhone('');
     onClose();
   };
 
-  if (!product) return null;
-
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Priority Arrival Alert">
-      {!submitted ? (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-900/60">
-            <div className="w-10 h-10 rounded-lg bg-purple-600 text-white flex items-center justify-center font-semibold">
-              <Bell className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-white font-heading">
-                {product.name}
-              </h4>
-              <p className="text-xs text-purple-600 dark:text-purple-300 font-medium">
-                Status: Coming Soon
-              </p>
-            </div>
-          </div>
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {/* Backdrop */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={handleClose}
+          className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm"
+        />
 
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            Be the first to know when this item lands at Imart Devices. We will alert you immediately prices and stock become available.
-          </p>
-
-          <Input
-            label="Email Address"
-            placeholder="you@example.com"
-            error={errors.email?.message}
-            {...register('email')}
-          />
-
-          <Input
-            label="Phone Number (Optional)"
-            placeholder="08012345678"
-            error={errors.phone?.message}
-            {...register('phone')}
-          />
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            className="w-full justify-center"
-            isLoading={isSubmitting}
-            leftIcon={<Bell className="w-4 h-4" />}
+        {/* Modal Window */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 z-10"
+        >
+          <button
+            onClick={handleClose}
+            className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
           >
-            Notify Me When Available
-          </Button>
-        </form>
-      ) : (
-        <div className="text-center py-6 space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <h4 className="text-base font-bold text-slate-900 dark:text-white font-heading">
-              You’re on the VIP list!
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              We’ve reserved your notification request for <span className="font-semibold text-purple-600 dark:text-purple-400">{product.name}</span>.
-            </p>
-          </div>
-          <Button variant="secondary" size="md" className="w-full justify-center" onClick={handleClose}>
-            Done
-          </Button>
-        </div>
-      )}
-    </Modal>
+            <X className="w-4 h-4" />
+          </button>
+
+          {submitted ? (
+            <div className="text-center py-6">
+              <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
+                You're on the priority list!
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
+                We will notify you immediately once <span className="font-semibold text-slate-700 dark:text-slate-200">{product.name}</span> is restocked.
+              </p>
+              <div className="mt-6">
+                <Button variant="secondary" size="sm" onClick={handleClose}>
+                  Done
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
+                <Bell className="w-6 h-6" />
+              </div>
+
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
+                Get Restock Alert
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Enter your contact info to be notified when <span className="font-semibold text-slate-700 dark:text-slate-200">{product.name}</span> becomes available.
+              </p>
+
+              <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                    Phone / WhatsApp (Optional)
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+234 800 000 0000"
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="md"
+                    className="w-full"
+                    disabled={!email && !phone}
+                  >
+                    Notify Me When Available
+                  </Button>
+                </div>
+              </form>
+            </div>
+          )}
+        </motion.div>
+      </div>
+    </AnimatePresence>
   );
 };

@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Smartphone,
   Menu,
   X,
   ArrowRight,
   RefreshCw,
   HelpCircle,
 } from "lucide-react";
+import { BrandLogo } from "../common/BrandLogo";
 import { ThemeToggle } from "../common/ThemeToggle";
 import { Button } from "../common/Button";
 
@@ -49,43 +49,34 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? "bg-white/80 dark:bg-slate-950/80 backdrop-blur-md shadow-sm border-b border-purple-100 dark:border-purple-950/60 py-3"
-          : "bg-transparent py-5"
+          ? "bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-sm border-b border-slate-200/80 dark:border-slate-800/80 py-3"
+          : "bg-transparent py-4"
       }`}
     >
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Brand Logo */}
           <button
+            id="nav-brand-logo"
             onClick={() => handleNavClick("hero")}
-            className="flex items-center gap-2.5 text-left group cursor-pointer"
+            className="text-left group cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform">
-              <Smartphone className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white font-heading block">
-                Imart
-                <span className="text-purple-600 dark:text-purple-400">
-                  {" "}
-                  Devices
-                </span>
-              </span>
-            </div>
+            <BrandLogo size="md" />
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-purple-50/60 dark:bg-purple-950/40 p-1.5 rounded-full border border-purple-200/50 dark:border-purple-900/40">
+          <nav className="hidden md:flex items-center gap-1 bg-rose-50/60 dark:bg-rose-950/40 p-1.5 rounded-full border border-rose-200/50 dark:border-rose-900/40">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
                 <button
                   key={link.id}
+                  id={`nav-link-${link.id}`}
                   onClick={() => handleNavClick(link.id)}
                   className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer relative ${
                     isActive
-                      ? "text-purple-700 dark:text-purple-200 font-semibold"
-                      : "text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300"
+                      ? "text-rose-950 dark:text-rose-200 font-semibold"
+                      : "text-slate-600 dark:text-slate-300 hover:text-rose-900 dark:hover:text-rose-300"
                   }`}
                 >
                   {isActive && (
@@ -105,31 +96,37 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="hidden md:flex items-center gap-3">
             {onStartTour && (
               <button
+                id="nav-tour-btn"
                 onClick={onStartTour}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-100/60 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900 border border-purple-200/80 dark:border-purple-800 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-950 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-200/80 dark:border-rose-950 transition-colors cursor-pointer"
                 title="Quick Website Tour"
               >
-                <HelpCircle className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <HelpCircle className="w-4 h-4 text-rose-900 dark:text-rose-400" />
                 <span>Quick Tour</span>
               </button>
             )}
-            <ThemeToggle />
-            <Button
-              variant="gradient"
-              size="md"
-              leftIcon={<RefreshCw className="w-4 h-4" />}
-              onClick={() => handleNavClick("swap")}
-            >
-              Get a Swap Estimate
-            </Button>
+            <div id="nav-theme-toggle">
+              <ThemeToggle />
+            </div>
+            <div id="nav-swap-btn">
+              <Button
+                variant="gradient"
+                size="md"
+                leftIcon={<RefreshCw className="w-4 h-4" />}
+                onClick={() => handleNavClick("swap")}
+              >
+                Get a Swap Estimate
+              </Button>
+            </div>
           </div>
 
           {/* Mobile Menu & Theme Toggle */}
           <div className="flex md:hidden items-center gap-2">
             {onStartTour && (
               <button
+                id="nav-tour-mobile-btn"
                 onClick={onStartTour}
-                className="p-2 rounded-xl text-purple-600 dark:text-purple-400 hover:bg-purple-100 dark:hover:bg-purple-950/60 transition-colors"
+                className="p-2 rounded-xl text-rose-900 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
                 title="Quick Website Tour"
               >
                 <HelpCircle className="w-5 h-5" />
@@ -137,8 +134,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
             <ThemeToggle />
             <button
+              id="mobile-nav-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-purple-100 dark:hover:bg-purple-950/60 transition-colors"
+              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
@@ -158,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-purple-100 dark:border-purple-900/60 px-4 pt-4 pb-6 overflow-hidden"
+            className="md:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-rose-100 dark:border-rose-900/60 px-4 pt-4 pb-6 overflow-hidden"
           >
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
@@ -167,8 +165,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => handleNavClick(link.id)}
                   className={`text-left px-4 py-3 rounded-xl text-base font-medium transition-colors ${
                     activeSection === link.id
-                      ? "bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 font-bold"
-                      : "text-slate-700 dark:text-slate-200 hover:bg-purple-50 dark:hover:bg-purple-950/30"
+                      ? "bg-rose-100 dark:bg-rose-950/80 text-rose-950 dark:text-rose-300 font-bold"
+                      : "text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                   }`}
                 >
                   {link.name}

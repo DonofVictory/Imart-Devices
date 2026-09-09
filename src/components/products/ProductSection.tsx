@@ -61,20 +61,20 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   const isFiltered = searchQuery.trim().length > 0 || selectedCategory !== 'all';
 
   return (
-    <section id="devices" className="py-16 md:py-24">
+    <section id="devices" className="py-8 md:py-16">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-purple-600 dark:text-purple-400 block mb-1">
+            <span className="text-xs font-bold uppercase tracking-widest text-rose-900 dark:text-rose-400 block mb-1">
               Store Catalogue
             </span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white font-heading tracking-tight">
               Explore Our Device Showcase
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-lg">
-              Browse Brand New & UK Used iPhones, Samsung Galaxys, Google Pixels, JBL Speakers, iPads, and Laptops. Transparent prices with direct WhatsApp ordering.
+              Browse Brand New & UK Used iPhones, Samsung Galaxys, Google Pixels, JBL Speakers, iPads, and Laptops. Transparent prices with direct WhatsApp order placement.
             </p>
           </div>
 
@@ -94,8 +94,8 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 
         {/* Error State */}
         {error && (
-          <div className="my-10 p-8 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-center flex flex-col items-center gap-3">
-            <p className="text-sm font-semibold text-red-600 dark:text-red-400">{error}</p>
+          <div className="my-10 p-8 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-center flex flex-col items-center gap-3">
+            <p className="text-sm font-semibold text-rose-900 dark:text-rose-400">{error}</p>
             <Button variant="outline" size="sm" onClick={onRetry} leftIcon={<RefreshCcw className="w-4 h-4" />}>
               Try Again
             </Button>
@@ -113,8 +113,8 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 
         {/* Empty State */}
         {!loading && !error && products.length === 0 && (
-          <div className="my-12 p-12 rounded-3xl bg-white dark:bg-slate-900 border border-purple-100 dark:border-purple-900/60 text-center flex flex-col items-center justify-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+          <div className="my-12 p-12 rounded-3xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center">
               <Smartphone className="w-8 h-8" />
             </div>
             <div>
@@ -150,20 +150,22 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                   onSearchChange('');
                   onCategoryChange('all');
                 }}
-                className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline"
+                className="text-xs font-semibold text-rose-900 dark:text-rose-400 hover:underline"
               >
                 Clear Search & Filters
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-stretch">
               {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onSelectProduct={onSelectProduct}
-                  onNotifyMe={onNotifyMe}
-                />
+                <div key={product.id} className="w-full h-full flex">
+                  <ProductCard
+                    product={product}
+                    onSelectProduct={onSelectProduct}
+                    onNotifyMe={onNotifyMe}
+                    className="w-full h-full"
+                  />
+                </div>
               ))}
             </div>
           </div>
@@ -172,7 +174,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
         {/* 2. CATEGORIZED HORIZONTAL CAROUSEL SECTIONS VIEW (DEFAULT HOMEPAGE VIEW) */}
         {!loading && !error && !isFiltered && (
           <div className="space-y-6">
-            
+
             {/* Section 1: Brand New iPhones & iPads */}
             {brandNewIphones.length > 0 && (
               <ProductCarousel

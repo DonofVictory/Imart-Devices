@@ -37,11 +37,11 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
     <div className="mb-14 relative">
       
       {/* Section Header with Title, Badge, and View All CTA */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3 border-b border-purple-100 dark:border-purple-950/60 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3 border-b border-rose-100 dark:border-rose-950/60 pb-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             {badge && (
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-950">
                 {badge}
               </span>
             )}
@@ -62,17 +62,17 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
         {/* View All Button & Horizontal Carousel Arrow Controls */}
         <div className="flex items-center gap-3 self-end sm:self-auto">
           {/* Scroll Nav Buttons */}
-          <div className="hidden sm:flex items-center gap-1 bg-purple-50/60 dark:bg-slate-900/60 p-1 rounded-xl border border-purple-100 dark:border-purple-900/40">
+          <div className="hidden sm:flex items-center gap-1 bg-rose-50/60 dark:bg-slate-900/60 p-1 rounded-xl border border-rose-100 dark:border-rose-900/40">
             <button
               onClick={() => scroll('left')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-600 dark:hover:text-purple-400 transition-all cursor-pointer shadow-sm"
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-900 dark:hover:text-rose-400 transition-all cursor-pointer shadow-sm"
               title="Scroll left"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-purple-600 dark:hover:text-purple-400 transition-all cursor-pointer shadow-sm"
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 hover:text-rose-900 dark:hover:text-rose-400 transition-all cursor-pointer shadow-sm"
               title="Scroll right"
             >
               <ChevronRight className="w-4 h-4" />
@@ -82,7 +82,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
           {/* View All Link (Jumia & Apple Style) */}
           <button
             onClick={onViewAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 text-xs font-semibold border border-purple-200/60 dark:border-purple-800 transition-all cursor-pointer shadow-sm group"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-950 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900 text-xs font-semibold border border-rose-200/60 dark:border-rose-950 transition-all cursor-pointer shadow-sm group"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -93,16 +93,16 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
       {/* Horizontal Carousel Scroll Track */}
       <div
         ref={scrollContainerRef}
-        className="flex gap-4 sm:gap-5 overflow-x-auto scrollbar-none scroll-smooth pb-4 pt-1 px-1 max-w-full"
+        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scrollbar-none scroll-smooth pb-4 pt-1 px-1 max-w-full"
         style={{ scrollSnapType: 'x mandatory' }}
       >
         {products.map((product) => (
-          <div key={product.id} className="scroll-snap-align-start shrink-0">
+          <div key={product.id} className="scroll-snap-align-start shrink-0 flex self-stretch">
             <ProductCard
               product={product}
               onSelectProduct={onSelectProduct}
               onNotifyMe={onNotifyMe}
-              className="w-[260px] sm:w-80 shrink-0"
+              className="w-[260px] sm:w-80 shrink-0 h-full flex flex-col"
             />
           </div>
         ))}
