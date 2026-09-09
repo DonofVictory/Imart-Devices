@@ -37,12 +37,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Header */}
-        <div className="bg-slate-900 dark:bg-rose-950 text-white rounded-3xl p-6 sm:p-12 mb-10 border border-slate-800 dark:border-rose-900 shadow-2xl relative overflow-hidden">
+        <div className="bg-rose-50/70 dark:bg-rose-950/50 text-white rounded-3xl p-6 sm:p-12 mb-10  dark:border-rose-900 shadow-lg relative overflow-hidden">
           <div className="max-w-2xl relative z-10">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight mb-4">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight mb-4 text-slate-900 dark:text-white">
               Get in Touch with iMart Devices
             </h1>
-            <p className="text-sm sm:text-base text-rose-200 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed">
               Have questions about an iPhone model, want to verify stock in real-time, or need custom assistance with a device swap? We are here to help.
             </p>
           </div>
