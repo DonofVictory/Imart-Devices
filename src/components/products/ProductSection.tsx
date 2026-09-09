@@ -270,15 +270,15 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
             {laptops.length > 0 && (
               <ProductCarousel
                 title="MacBooks & Workstation Laptops"
-                subtitle="High-Performance Apple M-Series and Windows Workstations"
+                subtitle="Apple MacBook Pro & MacBook Air M-Series"
                 badge="Laptops"
                 products={laptops}
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
                   onViewAllCollection?.({
-                    title: 'Laptops & Workstations',
-                    subtitle: 'MacBooks, Dell XPS, and Premium Laptops',
+                    title: 'Laptops & MacBooks',
+                    subtitle: 'Apple MacBook Pro & MacBook Air M2 / M3 Series',
                     products: laptops,
                   })
                 }
