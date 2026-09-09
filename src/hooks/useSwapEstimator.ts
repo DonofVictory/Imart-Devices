@@ -16,7 +16,7 @@ export function useSwapEstimator() {
       const res = await calculateSwapEstimate(input);
       setResult(res);
       setState('result');
-    } catch (err) {
+    } catch {
       setErrorMessage('Unable to calculate estimate right now. Please verify your selected options and try again.');
       setState('error');
     }

@@ -61,7 +61,8 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
   // Always reset to first step whenever tour opens
   useEffect(() => {
     if (isOpen) {
-      setCurrentStepIndex(0);
+      const timer = setTimeout(() => setCurrentStepIndex(0), 0);
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -96,12 +97,13 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
   useEffect(() => {
     if (isOpen) {
-      updateTargetRect();
-      const timer = setTimeout(updateTargetRect, 80);
+      const initialTimer = setTimeout(updateTargetRect, 0);
+      const settleTimer = setTimeout(updateTargetRect, 80);
       window.addEventListener('resize', updateTargetRect);
       window.addEventListener('scroll', updateTargetRect);
       return () => {
-        clearTimeout(timer);
+        clearTimeout(initialTimer);
+        clearTimeout(settleTimer);
         window.removeEventListener('resize', updateTargetRect);
         window.removeEventListener('scroll', updateTargetRect);
       };

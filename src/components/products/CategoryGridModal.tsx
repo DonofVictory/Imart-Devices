@@ -89,7 +89,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
             <div className="relative shrink-0">
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as 'default' | 'price-low' | 'price-high')}
                 className="appearance-none bg-white dark:bg-slate-950 border border-rose-200/80 dark:border-rose-900/60 text-xs font-semibold text-slate-700 dark:text-slate-300 py-1.5 pl-3 pr-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
               >
                 <option value="default">Default Sort</option>

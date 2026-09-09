@@ -85,7 +85,7 @@ function AppContent() {
     setNotifyProduct(product);
   };
 
-  const handleSwapThisDevice = (_product: Product) => {
+  const handleSwapThisDevice = () => {
     handleNavigate('swap');
   };
 

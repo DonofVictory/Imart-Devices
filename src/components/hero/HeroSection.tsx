@@ -35,9 +35,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         setIsDeleting(true);
       }, 2200);
     } else if (isDeleting && currentText === "") {
-      // Move to next phrase
-      setIsDeleting(false);
-      setPhraseIndex((prev) => (prev + 1) % DYNAMIC_PHRASES.length);
+      // Move to next phrase with brief pause
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % DYNAMIC_PHRASES.length);
+      }, 400);
     } else {
       // Typing or deleting next character
       const speed = isDeleting ? 45 : 85;

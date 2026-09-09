@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { getProducts } from '../services/productService';
 import type { Product, ProductCategory } from '../types/product';
 
@@ -9,21 +9,38 @@ export function useProducts(initialCategory: ProductCategory | 'all' = 'all') {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
       const data = await getProducts({ category, search });
       setProducts(data);
-    } catch (err) {
+    } catch {
       setError('We couldn’t load the devices. Please check your internet and try again.');
     } finally {
       setLoading(false);
     }
-  };
+  }, [category, search]);
 
   useEffect(() => {
-    fetchProducts();
+    let ignore = false;
+    getProducts({ category, search })
+      .then((data) => {
+        if (!ignore) {
+          setProducts(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!ignore) {
+          setError('We couldn’t load the devices. Please check your internet and try again.');
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [category, search]);
 
   return {
