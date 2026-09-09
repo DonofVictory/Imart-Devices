@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink } from 'lucide-react';
 import { Button } from '../components/common/Button';
 
 interface ContactPageProps {
@@ -49,10 +49,41 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Info cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          {/* Info cards Column: 1. Store Location, 2. Open Hours, 3. WhatsApp & Calls */}
           <div className="space-y-4">
-            {/* Chat on WhatsApp Card */}
+            {/* 1. Store Location */}
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white mb-1">
+                Physical Store Address
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                41B Adejoke Plaza (Last Floor), Oshitelu Street, Computer Village, Ikeja, Lagos.
+              </p>
+              <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-[11px] text-rose-900 dark:text-rose-200 font-medium flex items-center gap-2">
+                <Navigation className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400 shrink-0" />
+                <span><strong>Landmark:</strong> GT Bank, Oshitelu Street</span>
+              </div>
+            </div>
+
+            {/* 2. Opening Hours */}
+            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
+                <Clock className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white mb-1">
+                Opening Hours
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <strong className="text-slate-800 dark:text-slate-200">Mon – Sat:</strong> 8:30 AM – 7:00 PM<br />
+                <strong className="text-slate-800 dark:text-slate-200">Sunday:</strong> Closed (Online WhatsApp Orders Active)
+              </p>
+            </div>
+
+            {/* 3. Chat on WhatsApp & Call Support */}
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -120,48 +151,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* Direct Call Notice Card */}
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/80 text-rose-900 dark:text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
-                <Phone className="w-4 h-4" />
-              </div>
-              <div className="text-xs">
-                <span className="font-bold text-slate-900 dark:text-white block">
-                  Direct Phone Call Line
-                </span>
-                <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-                  Strictly for calls: <a href="tel:08136344061" className="font-bold text-rose-900 dark:text-rose-300 underline">08136344061</a> (Both lines active on WhatsApp).
-                </p>
-              </div>
-            </div>
-
-            {/* Store Location */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white">
-                Store Location
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Lagos, Nigeria • Physical store inspection and pickup available.
-              </p>
-            </div>
-
-            {/* Opening Hours */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
-                <Clock className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white">
-                Opening Hours
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Mon – Sat: 9:00 AM – 7:00 PM<br />
-                Sunday: Closed (Online Orders Active)
-              </p>
             </div>
           </div>
 
@@ -268,6 +257,48 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 </form>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Interactive Google Map Section */}
+        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-300 text-xs font-semibold mb-2">
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Visit Our Physical Store</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 dark:text-white">
+                Store Location Map — Computer Village, Ikeja
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                41B Adejoke Plaza (Last Floor), Oshitelu Street, near GT Bank in the heart of Computer Village, Ikeja, Lagos.
+              </p>
+            </div>
+
+            <a
+              href="https://maps.google.com/?q=Oshitelu+Street+Computer+Village+Ikeja+Lagos"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-950 hover:bg-slate-800 dark:hover:bg-rose-900 text-white text-xs font-semibold transition-all shrink-0 shadow-md"
+            >
+              <span>Open in Google Maps</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-inner">
+            <iframe
+              title="iMart Devices Store Location Map"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.4144186532457!2d3.3389!3d6.5954!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b9228d716264d%3A0x2863959bc3be9a29!2sOshitelu%20St%2C%20Computer%20Village%2C%20Ikeja%20101233%2C%20Lagos!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng"
+              width="100%"
+              height="400"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-[380px] sm:h-[420px]"
+            />
           </div>
         </div>
       </div>
