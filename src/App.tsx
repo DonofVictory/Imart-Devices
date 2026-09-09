@@ -6,20 +6,26 @@ import { ProductSection } from './components/products/ProductSection';
 import { SwapCTA } from './components/swap/SwapCTA';
 import { TrustSection } from './components/trust/TrustSection';
 import { Footer } from './components/layout/Footer';
-import { ProductDetailModal } from './components/products/ProductDetailModal';
 import { NotifyModal } from './components/common/NotifyModal';
 import { WalkthroughTour } from './components/walkthrough/WalkthroughTour';
 import { ContactPage } from './pages/ContactPage';
 import { SwapPage } from './pages/SwapPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
+import { CategoryCollectionPage } from './pages/CategoryCollectionPage';
 import { useProducts } from './hooks/useProducts';
 import type { Product } from './types/product';
 
-type Page = 'home' | 'contact' | 'swap';
+type Page = 'home' | 'contact' | 'swap' | 'product-detail' | 'category-collection';
 
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const [activeSection, setActiveSection] = useState('hero');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedCollection, setSelectedCollection] = useState<{
+    title: string;
+    subtitle?: string;
+    products: Product[];
+  } | null>(null);
   const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
   const [isTourOpen, setIsTourOpen] = useState(false);
 
@@ -79,6 +85,18 @@ function AppContent() {
 
   const handleSelectProduct = (product: Product) => {
     setSelectedProduct(product);
+    setCurrentPage('product-detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleViewAllCollection = (collection: {
+    title: string;
+    subtitle?: string;
+    products: Product[];
+  }) => {
+    setSelectedCollection(collection);
+    setCurrentPage('category-collection');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNotifyMe = (product: Product) => {
@@ -121,6 +139,7 @@ function AppContent() {
               onSelectProduct={handleSelectProduct}
               onNotifyMe={handleNotifyMe}
               onRetry={refetch}
+              onViewAllCollection={handleViewAllCollection}
             />
 
             {/* 3. DEVICE SWAP BANNER CTA */}
@@ -138,25 +157,41 @@ function AppContent() {
         {currentPage === 'contact' && (
           <ContactPage onBackToHome={() => handleNavigate('hero')} />
         )}
+
+        {currentPage === 'product-detail' && selectedProduct && (
+          <ProductDetailPage
+            product={selectedProduct}
+            allProducts={products}
+            onBack={() => handleNavigate('devices')}
+            onSelectProduct={handleSelectProduct}
+            onSwapThisDevice={handleSwapThisDevice}
+            onNotifyMe={handleNotifyMe}
+          />
+        )}
+
+        {currentPage === 'category-collection' && selectedCollection && (
+          <CategoryCollectionPage
+            title={selectedCollection.title}
+            subtitle={selectedCollection.subtitle}
+            products={selectedCollection.products}
+            onBackToHome={() => handleNavigate('devices')}
+            onSelectProduct={handleSelectProduct}
+            onNotifyMe={handleNotifyMe}
+          />
+        )}
       </main>
 
       {/* Footer */}
       <Footer onNavigate={handleNavigate} />
 
-      {/* Modals & Tour */}
-      <ProductDetailModal
-        isOpen={Boolean(selectedProduct)}
-        onClose={() => setSelectedProduct(null)}
-        product={selectedProduct}
-        onSwapThisDevice={handleSwapThisDevice}
-      />
-
+      {/* Out of Stock Notify Modal */}
       <NotifyModal
         isOpen={Boolean(notifyProduct)}
         onClose={() => setNotifyProduct(null)}
         product={notifyProduct}
       />
 
+      {/* Walkthrough Tour */}
       <WalkthroughTour
         isOpen={isTourOpen}
         onClose={() => setIsTourOpen(false)}
@@ -173,3 +208,4 @@ export default function App() {
     </ThemeProvider>
   );
 }
+

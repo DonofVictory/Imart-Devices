@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { Product, ProductCategory } from '../../types/product';
 import { ProductCard } from './ProductCard';
 import { ProductFilters } from './ProductFilters';
 import { SearchBar } from './SearchBar';
 import { ProductCarousel } from './ProductCarousel';
-import { CategoryGridModal } from './CategoryGridModal';
 import { ProductSkeletonCard } from '../common/Skeleton';
 import { Smartphone, RefreshCcw } from 'lucide-react';
 import { Button } from '../common/Button';
@@ -20,6 +19,7 @@ interface ProductSectionProps {
   onSelectProduct: (product: Product) => void;
   onNotifyMe: (product: Product) => void;
   onRetry: () => void;
+  onViewAllCollection?: (collection: { title: string; subtitle?: string; products: Product[] }) => void;
 }
 
 export const ProductSection: React.FC<ProductSectionProps> = ({
@@ -33,12 +33,8 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   onSelectProduct,
   onNotifyMe,
   onRetry,
+  onViewAllCollection,
 }) => {
-  const [activeModalSection, setActiveModalSection] = useState<{
-    title: string;
-    subtitle?: string;
-    products: Product[];
-  } | null>(null);
 
   // Grouping helpers
   const ukUsedIphones = products.filter(
@@ -185,7 +181,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
-                  setActiveModalSection({
+                  onViewAllCollection?.({
                     title: 'Brand New Non-Active iPhones & iPads',
                     subtitle: 'Factory Sealed Pack iPhones & iPads',
                     products: brandNewIphones,
@@ -204,9 +200,9 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
-                  setActiveModalSection({
+                  onViewAllCollection?.({
                     title: 'UK Used iPhones',
-                    subtitle: 'Grade A+ & Grade A Direct UK Imports with Good BH',
+                    subtitle: 'Grade A+ & Grade A Direct UK Imports with Good Battery Health',
                     products: ukUsedIphones,
                   })
                 }
@@ -223,7 +219,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
-                  setActiveModalSection({
+                  onViewAllCollection?.({
                     title: 'Samsung Galaxy Series',
                     subtitle: 'Physical SIM + eSIM Samsung Models',
                     products: samsungDevices,
@@ -242,7 +238,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
-                  setActiveModalSection({
+                  onViewAllCollection?.({
                     title: 'Google Pixel Devices',
                     subtitle: 'Pixel 9, Pixel 8, and Pixel 7 Series',
                     products: pixels,
@@ -261,7 +257,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
-                  setActiveModalSection({
+                  onViewAllCollection?.({
                     title: 'Speakers, iPads & Audio Accessories',
                     subtitle: 'Brand New JBL Speakers, Onyx Studio & iPads',
                     products: accessories,
@@ -280,7 +276,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 onSelectProduct={onSelectProduct}
                 onNotifyMe={onNotifyMe}
                 onViewAll={() =>
-                  setActiveModalSection({
+                  onViewAllCollection?.({
                     title: 'Laptops & Workstations',
                     subtitle: 'MacBooks, Dell XPS, and Premium Laptops',
                     products: laptops,
@@ -293,19 +289,6 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
         )}
 
       </div>
-
-      {/* Category Grid Modal for View All / See More */}
-      {activeModalSection && (
-        <CategoryGridModal
-          isOpen={Boolean(activeModalSection)}
-          onClose={() => setActiveModalSection(null)}
-          title={activeModalSection.title}
-          subtitle={activeModalSection.subtitle}
-          products={activeModalSection.products}
-          onSelectProduct={onSelectProduct}
-          onNotifyMe={onNotifyMe}
-        />
-      )}
     </section>
   );
 };
