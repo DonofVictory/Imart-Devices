@@ -55,7 +55,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section
       id="hero"
-      className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden"
+      className="relative pt-32 pb-10 md:pt-40 md:pb-16 overflow-hidden"
     >
       {/* Background Ambient Glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[500px] max-w-full h-[240px] sm:h-[400px] bg-rose-800/10 dark:bg-rose-900/15 blur-2xl sm:blur-[100px] rounded-full pointer-events-none overflow-hidden" />

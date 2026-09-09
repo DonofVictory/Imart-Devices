@@ -285,39 +285,41 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
 
               {/* Action Buttons Block */}
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
                 <a
                   href={orderWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1"
+                  className="w-full flex"
                 >
                   <Button
                     variant="primary"
                     size="lg"
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-normal py-3.5"
-                    leftIcon={<MessageSquare className="w-5 h-5" />}
+                    className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white font-normal justify-center px-3"
+                    leftIcon={<MessageSquare className="w-4 h-4 shrink-0" />}
                   >
                     Place Order
                   </Button>
                 </a>
 
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="flex-1 font-normal py-3.5 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                  leftIcon={<RefreshCw className="w-5 h-5" />}
-                  onClick={() => onSwapThisDevice(product)}
-                >
-                  Swap
-                </Button>
+                <div className="w-full flex">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full h-12 font-normal justify-center px-3 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    leftIcon={<RefreshCw className="w-4 h-4 shrink-0" />}
+                    onClick={() => onSwapThisDevice(product)}
+                  >
+                    Swap
+                  </Button>
+                </div>
 
-                <a href="tel:08136344061" className="sm:w-auto">
+                <a href="tel:08136344061" className="w-full flex">
                   <Button
                     variant="secondary"
                     size="lg"
-                    className="w-full sm:w-auto py-3.5 font-normal"
-                    leftIcon={<Phone className="w-4 h-4" />}
+                    className="w-full h-12 font-normal justify-center px-3"
+                    leftIcon={<Phone className="w-4 h-4 shrink-0" />}
                   >
                     Call Store
                   </Button>

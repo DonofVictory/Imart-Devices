@@ -5,6 +5,7 @@ import {
   CheckCircle,
   RefreshCw,
   MessageSquare,
+  Phone,
 } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';
@@ -124,35 +125,48 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             )}
 
             {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 w-full">
               <a
                 href={generateOrderUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1"
+                className="w-full flex"
               >
                 <Button
                   variant="primary"
                   size="md"
-                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-normal"
-                  leftIcon={<MessageSquare className="w-4 h-4" />}
+                  className="w-full h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-normal justify-center px-3"
+                  leftIcon={<MessageSquare className="w-4 h-4 shrink-0" />}
                 >
-                  Order via WhatsApp
+                  Place Order
                 </Button>
               </a>
 
-              <Button
-                variant="outline"
-                size="md"
-                className="flex-1 font-normal"
-                leftIcon={<RefreshCw className="w-4 h-4" />}
-                onClick={() => {
-                  onClose();
-                  onSwapThisDevice(product);
-                }}
-              >
-                Swap
-              </Button>
+              <div className="w-full flex">
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="w-full h-11 font-normal justify-center px-3 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                  leftIcon={<RefreshCw className="w-4 h-4 shrink-0" />}
+                  onClick={() => {
+                    onClose();
+                    onSwapThisDevice(product);
+                  }}
+                >
+                  Swap
+                </Button>
+              </div>
+
+              <a href="tel:08136344061" className="w-full flex">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="w-full h-11 font-normal justify-center px-3"
+                  leftIcon={<Phone className="w-4 h-4 shrink-0" />}
+                >
+                  Call Store
+                </Button>
+              </a>
             </div>
           </div>
         </motion.div>
