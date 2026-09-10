@@ -12,6 +12,7 @@ import {
   BatteryCharging,
   Cpu,
   Smartphone,
+  Laptop,
 } from 'lucide-react';
 import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
@@ -213,22 +214,57 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
                     <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      Battery Health
+                      {product.category === 'laptop' ? 'Battery Performance' : 'Battery Health'}
                     </span>
                     <span className="text-xs font-normal text-slate-800 dark:text-slate-200 flex items-center gap-1">
                       <BatteryCharging className="w-3.5 h-3.5 text-emerald-500" />
-                      {isBrandNew ? '100% Factory' : '85% – 100% Tested'}
+                      {product.category === 'laptop'
+                        ? 'All-Day Battery / Tested'
+                        : isBrandNew
+                        ? '100% Factory'
+                        : '85% – 100% Tested'}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      SIM &amp; Network
-                    </span>
-                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                      {product.category === 'samsung' ? 'Physical SIM + eSIM' : 'Factory Unlocked / eSIM'}
-                    </span>
-                  </div>
+                  {/* SIM & Network - Only for iPhones */}
+                  {product.category === 'iphone' ? (
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                      <span className="text-[10px] uppercase font-normal text-slate-400 block">
+                        SIM &amp; Network
+                      </span>
+                      <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
+                        {product.name.includes('Physical')
+                          ? 'Physical SIM + eSIM'
+                          : product.badge?.includes('eSIM')
+                          ? 'eSIM Unlocked'
+                          : 'Factory Unlocked / eSIM'}
+                      </span>
+                    </div>
+                  ) : product.category === 'laptop' ? (
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                      <span className="text-[10px] uppercase font-normal text-slate-400 block">
+                        Processor / Chip
+                      </span>
+                      <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
+                        {product.model.includes('M3')
+                          ? 'Apple M3 3nm Chip'
+                          : product.model.includes('M2')
+                          ? 'Apple M2 Silicon'
+                          : 'High-Performance CPU'}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                      <span className="text-[10px] uppercase font-normal text-slate-400 block">
+                        Connectivity
+                      </span>
+                      <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
+                        {product.category === 'accessories'
+                          ? 'Bluetooth Wireless'
+                          : '5G / Dual Connectivity'}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
                     <span className="text-[10px] uppercase font-normal text-slate-400 block">
@@ -254,7 +290,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               {product.highlights && product.highlights.length > 0 && (
                 <div>
                   <h3 className="text-xs font-normal uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-rose-900 dark:text-rose-400" />
+                    {product.category === 'laptop' ? (
+                      <Laptop className="w-4 h-4 text-rose-900 dark:text-rose-400" />
+                    ) : (
+                      <Smartphone className="w-4 h-4 text-rose-900 dark:text-rose-400" />
+                    )}
                     <span>Key Features &amp; Performance Highlights</span>
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
