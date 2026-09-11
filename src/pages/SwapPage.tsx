@@ -12,7 +12,16 @@ interface SwapPageProps {
 
 export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Scroll directly to the swap estimator module for immediate access, especially on mobile devices
+    const timer = setTimeout(() => {
+      const estimatorEl = document.getElementById('swap-estimator');
+      if (estimatorEl) {
+        estimatorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 80);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -46,8 +55,10 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
           </div>
         </div>
 
-        {/* Dedicated Swap Estimator Module */}
-        <SwapEstimator />
+        {/* Dedicated Swap Estimator Module with scroll target */}
+        <div id="swap-estimator" className="scroll-mt-24 sm:scroll-mt-28">
+          <SwapEstimator />
+        </div>
 
         {/* Swap Process FAQ Accordion Section */}
         <div className="mt-16 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800">

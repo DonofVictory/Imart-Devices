@@ -70,7 +70,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   }
 
   // Fallback to TARGET_DEVICES list if not found in MOCK_PRODUCTS catalog
-  let originalPrice = matchedProduct?.price || 0;
+  let originalPrice = typeof matchedProduct?.price === 'number' ? matchedProduct.price : 0;
   if (!originalPrice) {
     const targetMatch = TARGET_DEVICES.find((t) =>
       t.name.toLowerCase().includes(input.currentDevice.toLowerCase())
@@ -119,8 +119,17 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const targetPrice = targetItem ? targetItem.price : 1250000;
   const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
 
-  // 5. Balance payment or cashback calculation
-  const diff = targetPrice - finalTradeValuation;
+  // 5. Additional charges for replaced screen or battery (+30k to estimated balance each)
+  let additionalBalance = 0;
+  if (input.screenChanged === 'Yes') {
+    additionalBalance += 30000;
+  }
+  if (input.batteryChanged === 'Yes') {
+    additionalBalance += 30000;
+  }
+
+  // 6. Balance payment or cashback calculation
+  const diff = (targetPrice - finalTradeValuation) + additionalBalance;
   const isUpgrade = diff >= 0;
 
   return {
@@ -134,6 +143,8 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     targetDeviceRetailPrice: targetPrice,
     isUpgrade,
     netDifference: Math.abs(diff),
+    screenChanged: input.screenChanged,
+    batteryChanged: input.batteryChanged,
     calculationId: `IMART-SWAP-${Math.floor(100000 + Math.random() * 900000)}`,
   };
 }

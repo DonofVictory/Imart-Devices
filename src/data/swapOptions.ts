@@ -1,7 +1,7 @@
 import type { ProductBrand, ProductCondition, ConditionType } from '../types/product';
 import { MOCK_PRODUCTS } from './mockProducts';
 
-export const BRANDS: ProductBrand[] = ['Apple', 'Samsung', 'Google', 'Other'];
+export const BRANDS: ProductBrand[] = ['Apple', 'Samsung', 'Google'];
 
 export const STORAGE_OPTIONS = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
 
@@ -86,6 +86,10 @@ export const CONDITION_OPTIONS: { label: ProductCondition; description: string }
 
 export const DEVICE_MODELS_BY_BRAND: Record<ProductBrand, string[]> = {
   Apple: [
+    'iPhone 18 Pro Max',
+    'iPhone 18 Pro',
+    'iPhone 18 Plus',
+    'iPhone 18',
     'iPhone 17 Pro Max',
     'iPhone 17 Pro',
     'iPhone 17',

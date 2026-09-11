@@ -108,7 +108,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               Price
             </span>
             <span className="text-base sm:text-lg font-normal text-slate-900 dark:text-white font-heading">
-              {product.price ? formatCurrency(product.price) : 'Contact for Price'}
+              {formatCurrency(product.price)}
             </span>
           </div>
 

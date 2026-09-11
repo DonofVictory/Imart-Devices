@@ -17,7 +17,7 @@ export interface Product {
   storage?: string;
   condition?: ProductCondition;
   conditionType?: ConditionType;
-  price?: number; // In Naira (₦)
+  price?: number | string; // In Naira (₦) or 'TBD'
   status: ProductStatus;
   image: string;
   description: string;
@@ -27,15 +27,17 @@ export interface Product {
 }
 
 export interface SwapEstimateInput {
-  currentBrand: ProductBrand;
+  currentBrand: ProductBrand | '';
   currentDevice: string;
   currentStorage: string;
-  currentCondition: ProductCondition;
+  currentCondition: ProductCondition | '';
   screenCondition?: string;
   batteryHealth?: string;
   biometricsStatus?: string;
+  screenChanged?: 'Yes' | 'No' | '';
+  batteryChanged?: 'Yes' | 'No' | '';
 
-  targetBrand: ProductBrand;
+  targetBrand: ProductBrand | '';
   targetDevice: string;
   targetStorage: string;
   targetConditionType?: ConditionType;
@@ -44,7 +46,7 @@ export interface SwapEstimateInput {
 export interface SwapEstimateResult {
   currentDeviceName: string;
   currentDeviceStorage: string;
-  currentDeviceCondition: ProductCondition;
+  currentDeviceCondition: ProductCondition | string;
   estimatedTradeValue: number;
 
   targetDeviceName: string;
@@ -54,6 +56,8 @@ export interface SwapEstimateResult {
 
   isUpgrade: boolean;
   netDifference: number; // positive = amount user pays, negative = cash back to user
+  screenChanged?: string;
+  batteryChanged?: string;
   calculationId: string;
 }
 

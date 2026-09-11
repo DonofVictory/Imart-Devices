@@ -68,7 +68,14 @@ function AppContent() {
     } else if (target === 'swap') {
       setCurrentPage('swap');
       setActiveSection('swap');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        const estimatorEl = document.getElementById('swap-estimator');
+        if (estimatorEl) {
+          estimatorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 80);
     } else {
       if (currentPage !== 'home') {
         setCurrentPage('home');

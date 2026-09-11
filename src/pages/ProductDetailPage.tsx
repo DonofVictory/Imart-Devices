@@ -169,7 +169,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       Store Offer Price
                     </span>
                     <div className="text-2xl sm:text-3xl font-normal font-heading text-rose-950 dark:text-rose-200">
-                      {product.price ? formatCurrency(product.price) : 'Contact for Price'}
+                      {formatCurrency(product.price)}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

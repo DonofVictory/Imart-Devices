@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   TrendingUp,
   ArrowDownUp,
+  Wrench,
 } from 'lucide-react';
 import {
   BRANDS,
@@ -25,52 +26,113 @@ import { Badge } from '../common/Badge';
 import type { ProductBrand, ProductCondition } from '../../types/product';
 
 export const SwapEstimator: React.FC = () => {
-  const { state, result, errorMessage, runEstimate, resetEstimator } = useSwapEstimator();
+  const { state, result, errorMessage, runEstimate, resetEstimator: baseResetEstimator } = useSwapEstimator();
 
-  // Current Device State
-  const [currentBrand, setCurrentBrand] = useState<ProductBrand>('Apple');
-  const [currentDevice, setCurrentDevice] = useState<string>(
-    DEVICE_MODELS_BY_BRAND['Apple'][12] || 'iPhone 14 Pro Max'
-  );
-  const [currentStorage, setCurrentStorage] = useState<string>('128GB');
-  const [currentCondition, setCurrentCondition] = useState<ProductCondition>('Good');
-  const [screenCondition, setScreenCondition] = useState<string>('Flawless');
-  const [batteryHealth, setBatteryHealth] = useState<string>('Above 85%');
-  const [biometricsStatus, setBiometricsStatus] = useState<string>('Working 100%');
+  // Current Device State - Default to empty placeholder state
+  const [currentBrand, setCurrentBrand] = useState<ProductBrand | ''>('');
+  const [currentDevice, setCurrentDevice] = useState<string>('');
+  const [currentStorage, setCurrentStorage] = useState<string>('');
+  const [currentCondition, setCurrentCondition] = useState<ProductCondition | ''>('');
+  const [screenCondition, setScreenCondition] = useState<string>('');
+  const [batteryHealth, setBatteryHealth] = useState<string>('');
+  const [biometricsStatus, setBiometricsStatus] = useState<string>('');
 
-  // Target Device State
-  const [selectedTargetIndex, setSelectedTargetIndex] = useState<number>(0);
+  // Replaced parts questions
+  const [screenChanged, setScreenChanged] = useState<'Yes' | 'No' | ''>('');
+  const [batteryChanged, setBatteryChanged] = useState<'Yes' | 'No' | ''>('');
 
+  // Target Device State - Default to placeholder index (-1)
+  const [selectedTargetIndex, setSelectedTargetIndex] = useState<number>(-1);
+
+  // Local validation error message
+  const [validationError, setValidationError] = useState<string | null>(null);
+
+  const currentBrandId = useId();
   const currentDeviceId = useId();
   const currentStorageId = useId();
   const currentConditionId = useId();
+  const screenChangedId = useId();
+  const batteryChangedId = useId();
   const targetDeviceId = useId();
 
   // Storage options based on chosen current device
-  const availableStorages = getAvailableStorageOptionsForDevice(currentDevice);
+  const availableStorages = currentDevice ? getAvailableStorageOptionsForDevice(currentDevice) : [];
 
-  const selectedTarget: TargetDeviceOption =
-    TARGET_DEVICES[selectedTargetIndex] || TARGET_DEVICES[0];
+  const selectedTarget: TargetDeviceOption | undefined =
+    selectedTargetIndex >= 0 ? TARGET_DEVICES[selectedTargetIndex] : undefined;
 
   const handleBrandChange = (brand: ProductBrand) => {
     setCurrentBrand(brand);
-    const availableModels = DEVICE_MODELS_BY_BRAND[brand] || [];
-    const firstModel = availableModels[0] || '';
-    setCurrentDevice(firstModel);
-    const storages = getAvailableStorageOptionsForDevice(firstModel);
-    setCurrentStorage(storages[0] || '128GB');
+    setCurrentDevice('');
+    setCurrentStorage('');
+    setValidationError(null);
   };
 
   const handleDeviceChange = (device: string) => {
     setCurrentDevice(device);
-    const storages = getAvailableStorageOptionsForDevice(device);
-    if (!storages.includes(currentStorage)) {
-      setCurrentStorage(storages[0] || '128GB');
-    }
+    setCurrentStorage('');
+    setValidationError(null);
+  };
+
+  const handleReset = () => {
+    setCurrentBrand('');
+    setCurrentDevice('');
+    setCurrentStorage('');
+    setCurrentCondition('');
+    setScreenCondition('');
+    setBatteryHealth('');
+    setBiometricsStatus('');
+    setScreenChanged('');
+    setBatteryChanged('');
+    setSelectedTargetIndex(-1);
+    setValidationError(null);
+    baseResetEstimator();
   };
 
   const handleCalculate = () => {
-    if (!currentDevice || !selectedTarget) return;
+    // Validate all required inputs
+    if (!currentBrand) {
+      setValidationError('Please select your current device brand.');
+      return;
+    }
+    if (!currentDevice) {
+      setValidationError('Please select your current device model.');
+      return;
+    }
+    if (!currentStorage) {
+      setValidationError('Please select the storage capacity of your device.');
+      return;
+    }
+    if (!currentCondition) {
+      setValidationError('Please select your device overall condition.');
+      return;
+    }
+    if (!screenCondition) {
+      setValidationError('Please select your screen / glass condition.');
+      return;
+    }
+    if (!batteryHealth) {
+      setValidationError('Please select your battery health condition.');
+      return;
+    }
+    if (!biometricsStatus) {
+      setValidationError('Please select your Face ID / Biometrics status.');
+      return;
+    }
+    if (!screenChanged) {
+      setValidationError('Please answer: "Has your screen been changed?" (Yes or No).');
+      return;
+    }
+    if (!batteryChanged) {
+      setValidationError('Please answer: "Has your battery been changed?" (Yes or No).');
+      return;
+    }
+    if (!selectedTarget) {
+      setValidationError('Please select your dream target upgrade device.');
+      return;
+    }
+
+    setValidationError(null);
 
     runEstimate({
       currentBrand,
@@ -80,6 +142,8 @@ export const SwapEstimator: React.FC = () => {
       screenCondition,
       batteryHealth,
       biometricsStatus,
+      screenChanged,
+      batteryChanged,
       targetBrand: selectedTarget.brand,
       targetDevice: selectedTarget.name,
       targetStorage: selectedTarget.storage,
@@ -89,19 +153,21 @@ export const SwapEstimator: React.FC = () => {
 
   const generateWhatsAppUrl = () => {
     if (!result) return '#';
-    const message = `Hello iMart Devices, I would like to lock in a Swap Trade-In Deal!%0A%0A🔄 *My Device:* ${result.currentDeviceName} (${result.currentDeviceStorage}, ${result.currentDeviceCondition})%0A🎯 *Desired Device:* ${result.targetDeviceName}%0A⚡ *${result.isUpgrade ? 'Estimated Balance to Top-Up' : 'Estimated Cash Back to Me'}:* ${formatCurrency(result.netDifference)}%0A%0APlease let me know the nearest inspection store location!`;
+    const screenInfo = result.screenChanged === 'Yes' ? '%0A🛠️ *Screen Changed:* Yes' : '%0A🛠️ *Screen Changed:* No (Original)';
+    const batteryInfo = result.batteryChanged === 'Yes' ? '%0A🔋 *Battery Changed:* Yes' : '%0A🔋 *Battery Changed:* No (Original)';
+    const message = `Hello iMart Devices, I would like to lock in a Swap Trade-In Deal!%0A%0A🔄 *My Device:* ${result.currentDeviceName} (${result.currentDeviceStorage}, ${result.currentDeviceCondition})${screenInfo}${batteryInfo}%0A🎯 *Desired Device:* ${result.targetDeviceName}%0A⚡ *${result.isUpgrade ? 'Estimated Balance to Top-Up' : 'Estimated Cash Back to Me'}:* ${formatCurrency(result.netDifference)}%0A%0APlease let me know the nearest inspection store location!`;
     return `https://wa.me/2349091735644?text=${message}`;
   };
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800">
+    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold font-heading text-slate-900 dark:text-white">
             Device Swap Estimator
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Fill in your current phone details and pick your dream upgrade.
+            Select your current phone specs, tell us about its condition, and pick your dream upgrade.
           </p>
         </div>
 
@@ -109,7 +175,7 @@ export const SwapEstimator: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={resetEstimator}
+            onClick={handleReset}
             leftIcon={<RotateCcw className="w-4 h-4" />}
           >
             Start New Calculation
@@ -170,10 +236,26 @@ export const SwapEstimator: React.FC = () => {
                 <h4 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
                   {result.currentDeviceName}
                 </h4>
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
                   <span>{result.currentDeviceStorage}</span>
                   <span>•</span>
                   <span>{result.currentDeviceCondition} Condition</span>
+                </div>
+
+                {/* Replacement status badges */}
+                <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-600 dark:text-slate-400">Screen Replaced:</span>
+                    <span className={`font-semibold ${result.screenChanged === 'Yes' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      {result.screenChanged === 'Yes' ? 'Yes' : 'No (Original)'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-600 dark:text-slate-400">Battery Replaced:</span>
+                    <span className={`font-semibold ${result.batteryChanged === 'Yes' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                      {result.batteryChanged === 'Yes' ? 'Yes' : 'No (Original)'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -204,7 +286,7 @@ export const SwapEstimator: React.FC = () => {
                 <ShieldCheck className="w-4 h-4 text-rose-800 dark:text-rose-400 shrink-0" />
                 <span>Final swap valuation is confirmed following a quick physical check and diagnostic inspection at our store.</span>
               </div>
-              <Button variant="ghost" size="sm" onClick={resetEstimator}>
+              <Button variant="ghost" size="sm" onClick={handleReset}>
                 Recalculate
               </Button>
             </div>
@@ -230,53 +312,71 @@ export const SwapEstimator: React.FC = () => {
               </div>
 
               {/* Brand Pills */}
-              <div className="flex flex-wrap gap-2 mb-6">
-                {BRANDS.map((brand) => (
-                  <button
-                    key={brand}
-                    type="button"
-                    onClick={() => handleBrandChange(brand)}
-                    className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${currentBrand === brand
-                      ? 'bg-rose-900 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              <div className="mb-6">
+                <label htmlFor={currentBrandId} className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
+                  Select Device Brand <span className="text-rose-600">*</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {BRANDS.map((brand) => (
+                    <button
+                      key={brand}
+                      type="button"
+                      onClick={() => handleBrandChange(brand)}
+                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                        currentBrand === brand
+                          ? 'bg-rose-900 text-white shadow-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                       }`}
-                  >
-                    {brand}
-                  </button>
-                ))}
+                    >
+                      {brand}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
                 {/* Model Selector */}
                 <div>
                   <label htmlFor={currentDeviceId} className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-                    Select Model
+                    Select Model <span className="text-rose-600">*</span>
                   </label>
                   <select
                     id={currentDeviceId}
                     value={currentDevice}
                     onChange={(e) => handleDeviceChange(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                    disabled={!currentBrand}
+                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {(DEVICE_MODELS_BY_BRAND[currentBrand] || []).map((model) => (
-                      <option key={model} value={model}>
-                        {model}
-                      </option>
-                    ))}
+                    <option value="" disabled>
+                      {currentBrand ? '-- Select Device Model --' : '-- Select Brand First --'}
+                    </option>
+                    {currentBrand &&
+                      (DEVICE_MODELS_BY_BRAND[currentBrand] || []).map((model) => (
+                        <option key={model} value={model}>
+                          {model}
+                        </option>
+                      ))}
                   </select>
                 </div>
 
                 {/* Storage Selector */}
                 <div>
                   <label htmlFor={currentStorageId} className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5">
-                    Storage Capacity
+                    Storage Capacity <span className="text-rose-600">*</span>
                   </label>
                   <select
                     id={currentStorageId}
                     value={currentStorage}
-                    onChange={(e) => setCurrentStorage(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                    onChange={(e) => {
+                      setCurrentStorage(e.target.value);
+                      setValidationError(null);
+                    }}
+                    disabled={!currentDevice}
+                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
+                    <option value="" disabled>
+                      {currentDevice ? '-- Select Storage Capacity --' : '-- Select Model First --'}
+                    </option>
                     {availableStorages.map((storage) => (
                       <option key={storage} value={storage}>
                         {storage}
@@ -292,14 +392,20 @@ export const SwapEstimator: React.FC = () => {
                   htmlFor={currentConditionId}
                   className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5"
                 >
-                  Current Device Overall Condition
+                  Current Device Overall Condition <span className="text-rose-600">*</span>
                 </label>
                 <select
                   id={currentConditionId}
                   value={currentCondition}
-                  onChange={(e) => setCurrentCondition(e.target.value as ProductCondition)}
+                  onChange={(e) => {
+                    setCurrentCondition(e.target.value as ProductCondition);
+                    setValidationError(null);
+                  }}
                   className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
                 >
+                  <option value="" disabled>
+                    -- Select Overall Condition --
+                  </option>
                   {CONDITION_OPTIONS.map((cond) => (
                     <option key={cond.label} value={cond.label}>
                       {cond.label} — {cond.description}
@@ -308,17 +414,23 @@ export const SwapEstimator: React.FC = () => {
                 </select>
               </div>
 
-              {/* Detailed Specs Accordion / Quick Selects */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {/* Detailed Specs Quick Selects */}
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <div>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
-                    Screen / Glass
+                    Screen / Glass Condition <span className="text-rose-600">*</span>
                   </span>
                   <select
                     value={screenCondition}
-                    onChange={(e) => setScreenCondition(e.target.value)}
+                    onChange={(e) => {
+                      setScreenCondition(e.target.value);
+                      setValidationError(null);
+                    }}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
                   >
+                    <option value="" disabled>
+                      -- Select Screen Condition --
+                    </option>
                     <option value="Flawless">Flawless (No Scratches)</option>
                     <option value="Minor Scratches">Minor Hairline Scratches</option>
                     <option value="Cracked Glass">Cracked / Broken Glass</option>
@@ -327,13 +439,19 @@ export const SwapEstimator: React.FC = () => {
 
                 <div>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
-                    Battery Health
+                    Battery Health <span className="text-rose-600">*</span>
                   </span>
                   <select
                     value={batteryHealth}
-                    onChange={(e) => setBatteryHealth(e.target.value)}
+                    onChange={(e) => {
+                      setBatteryHealth(e.target.value);
+                      setValidationError(null);
+                    }}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
                   >
+                    <option value="" disabled>
+                      -- Select Battery Health --
+                    </option>
                     <option value="Above 85%">Above 85% (Healthy)</option>
                     <option value="80% - 85%">80% - 85% (Moderate)</option>
                     <option value="Service Required">Below 80% / Service Required</option>
@@ -342,16 +460,84 @@ export const SwapEstimator: React.FC = () => {
 
                 <div>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
-                    Face ID / Biometrics
+                    Face ID / Biometrics <span className="text-rose-600">*</span>
                   </span>
                   <select
                     value={biometricsStatus}
-                    onChange={(e) => setBiometricsStatus(e.target.value)}
+                    onChange={(e) => {
+                      setBiometricsStatus(e.target.value);
+                      setValidationError(null);
+                    }}
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
                   >
+                    <option value="" disabled>
+                      -- Select Biometrics Status --
+                    </option>
                     <option value="Working 100%">100% Fully Working</option>
                     <option value="Not Working">Not Working / Faulty</option>
                   </select>
+                </div>
+              </div>
+
+              {/* REPLACED PARTS INSPECTION SECTION */}
+              <div className="p-5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50">
+                <div className="flex items-center gap-2 mb-3">
+                  <Wrench className="w-4 h-4 text-rose-800 dark:text-rose-400" />
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+                    Hardware Replacement Verification
+                  </h4>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {/* Screen Changed Question */}
+                  <div>
+                    <label
+                      htmlFor={screenChangedId}
+                      className="text-xs font-semibold text-slate-800 dark:text-slate-200 block mb-1.5"
+                    >
+                      Has your screen been changed? <span className="text-rose-600">*</span>
+                    </label>
+                    <select
+                      id={screenChangedId}
+                      value={screenChanged}
+                      onChange={(e) => {
+                        setScreenChanged(e.target.value as 'Yes' | 'No');
+                        setValidationError(null);
+                      }}
+                      className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                    >
+                      <option value="" disabled>
+                        -- Select (Yes / No) --
+                      </option>
+                      <option value="No">No (Original Factory Screen)</option>
+                      <option value="Yes">Yes (Screen Changed / Replaced)</option>
+                    </select>
+                  </div>
+
+                  {/* Battery Changed Question */}
+                  <div>
+                    <label
+                      htmlFor={batteryChangedId}
+                      className="text-xs font-semibold text-slate-800 dark:text-slate-200 block mb-1.5"
+                    >
+                      Has your battery been changed? <span className="text-rose-600">*</span>
+                    </label>
+                    <select
+                      id={batteryChangedId}
+                      value={batteryChanged}
+                      onChange={(e) => {
+                        setBatteryChanged(e.target.value as 'Yes' | 'No');
+                        setValidationError(null);
+                      }}
+                      className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                    >
+                      <option value="" disabled>
+                        -- Select (Yes / No) --
+                      </option>
+                      <option value="No">No (Original Factory Battery)</option>
+                      <option value="Yes">Yes (Battery Changed / Replaced)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -363,7 +549,7 @@ export const SwapEstimator: React.FC = () => {
                   2
                 </div>
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-heading">
-                  Select your target device
+                  Select your target upgrade device
                 </h3>
               </div>
 
@@ -372,14 +558,20 @@ export const SwapEstimator: React.FC = () => {
                   htmlFor={targetDeviceId}
                   className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5"
                 >
-                  Choose Upgrade Phone
+                  Choose Upgrade Phone <span className="text-rose-600">*</span>
                 </label>
                 <select
                   id={targetDeviceId}
                   value={selectedTargetIndex}
-                  onChange={(e) => setSelectedTargetIndex(Number(e.target.value))}
+                  onChange={(e) => {
+                    setSelectedTargetIndex(Number(e.target.value));
+                    setValidationError(null);
+                  }}
                   className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
                 >
+                  <option value={-1} disabled>
+                    -- Select Target Upgrade Device --
+                  </option>
                   {TARGET_DEVICES.map((target, idx) => (
                     <option key={`${target.name}-${target.conditionType}-${idx}`} value={idx}>
                       {target.name} ({target.conditionType})
@@ -389,11 +581,11 @@ export const SwapEstimator: React.FC = () => {
               </div>
             </div>
 
-            {/* Error Message */}
-            {errorMessage && (
+            {/* Error Message (Validation or Server) */}
+            {(validationError || errorMessage) && (
               <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMessage}</span>
+                <span>{validationError || errorMessage}</span>
               </div>
             )}
 
@@ -417,3 +609,4 @@ export const SwapEstimator: React.FC = () => {
     </div>
   );
 };
+

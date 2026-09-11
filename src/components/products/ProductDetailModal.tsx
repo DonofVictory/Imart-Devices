@@ -97,7 +97,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     Store Price
                   </span>
                   <div className="text-2xl sm:text-3xl font-normal text-slate-900 dark:text-white font-heading">
-                    {product.price ? formatCurrency(product.price) : 'Price on Request'}
+                    {formatCurrency(product.price)}
                   </div>
                 </div>
 

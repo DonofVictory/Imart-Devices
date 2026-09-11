@@ -37,11 +37,12 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
       );
     })
     .sort((a, b) => {
+      const getNum = (p: typeof a) => (typeof p.price === 'number' ? p.price : 0);
       if (sortBy === 'price-low') {
-        return (a.price || 0) - (b.price || 0);
+        return getNum(a) - getNum(b);
       }
       if (sortBy === 'price-high') {
-        return (b.price || 0) - (a.price || 0);
+        return getNum(b) - getNum(a);
       }
       return 0;
     });
