@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import type { Product, ProductCategory } from '../../types/product';
 import { ProductCard } from './ProductCard';
 import { ProductFilters } from './ProductFilters';

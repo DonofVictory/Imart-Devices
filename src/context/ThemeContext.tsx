@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 type Theme = 'light' | 'dark';
@@ -11,24 +13,28 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    // 1. Check stored theme in localStorage if user explicitly toggled
-    const saved = localStorage.getItem('iMart_theme') as Theme | null;
-    if (saved && (saved === 'light' || saved === 'dark')) {
-      return saved;
+  const [theme, setThemeState] = useState<Theme>('light');
+
+  // Load initial theme from localStorage on client mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('iMart_theme') as Theme | null;
+      if (saved === 'light' || saved === 'dark') {
+        setThemeState(saved);
+      }
     }
-    // Default to light mode across all devices
-    return 'light';
-  });
+  }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    if (typeof window !== 'undefined') {
+      const root = document.documentElement;
+      if (theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      localStorage.setItem('iMart_theme', theme);
     }
-    localStorage.setItem('iMart_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

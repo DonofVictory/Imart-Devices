@@ -1,4 +1,6 @@
-import React, { useEffect } from 'react';
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   CheckCircle,
@@ -13,12 +15,14 @@ import {
   Cpu,
   Smartphone,
   Laptop,
+  Share2,
 } from 'lucide-react';
 import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { ProductCard } from '../components/products/ProductCard';
+import { ShareModal } from '../components/common/ShareModal';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -37,6 +41,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onSwapThisDevice,
   onNotifyMe,
 }) => {
+  const [isShareOpen, setIsShareOpen] = useState(false);
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product]);
@@ -59,23 +65,34 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   return (
     <div className="pt-24 pb-20 min-h-screen w-full bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        {/* Navigation Breadcrumb & Back Button */}
-        <div className="flex items-center gap-3 mb-8">
+        {/* Navigation Breadcrumb & Back Button & Share */}
+        <div className="flex items-center justify-between gap-3 mb-8">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onBack}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-normal text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Products</span>
+            </button>
+            <span className="text-xs text-slate-400">/</span>
+            <span className="text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              {product.brand}
+            </span>
+            <span className="text-xs text-slate-400 hidden sm:inline">/</span>
+            <span className="text-xs font-normal text-slate-800 dark:text-slate-200 truncate max-w-[160px] sm:max-w-none hidden sm:inline">
+              {product.name}
+            </span>
+          </div>
+
           <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-normal text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
+            onClick={() => setIsShareOpen(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-900 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-800 transition-all cursor-pointer shadow-sm"
+            title="Share Device Link & Preview"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Products</span>
+            <Share2 className="w-4 h-4 text-rose-800 dark:text-rose-400" />
+            <span>Share Device</span>
           </button>
-          <span className="text-xs text-slate-400">/</span>
-          <span className="text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            {product.brand}
-          </span>
-          <span className="text-xs text-slate-400">/</span>
-          <span className="text-xs font-normal text-slate-800 dark:text-slate-200 truncate max-w-[200px] sm:max-w-none">
-            {product.name}
-          </span>
         </div>
 
         {/* Main Product Showcase Card */}
@@ -397,6 +414,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
           </div>
         )}
+      {/* Share Product Modal */}
+      <ShareModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        product={product}
+      />
       </div>
     </div>
   );

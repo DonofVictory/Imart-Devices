@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import type { ProductCategory } from '../../types/product';
 import { Smartphone, Laptop, Speaker } from 'lucide-react';

@@ -1,10 +1,13 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Bell, Eye } from 'lucide-react';
+import { ShoppingCart, Bell, Eye, Share2 } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
+import { ShareModal } from '../common/ShareModal';
 
 interface ProductCardProps {
   product: Product;
@@ -19,6 +22,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onNotifyMe,
   className = '',
 }) => {
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const isAvailable = product.status === 'available';
   const isComingSoon = product.status === 'coming-soon';
   const isOutOfStock = product.status === 'out-of-stock';
@@ -29,36 +33,50 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : 'secondary';
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.2 }}
-      className={`group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
-    >
-      {/* Top Badges */}
-      <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
-        <Badge variant={conditionBadgeVariant} size="sm" className="font-normal">
-          {product.conditionType || product.condition || 'UK Used'}
-        </Badge>
+    <>
+      <motion.div
+        whileHover={{ y: -4 }}
+        transition={{ duration: 0.2 }}
+        className={`group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
+      >
+        {/* Top Badges & Share button */}
+        <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
+          <Badge variant={conditionBadgeVariant} size="sm" className="font-normal">
+            {product.conditionType || product.condition || 'UK Used'}
+          </Badge>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {product.badge && (
-            <span className="text-[10px] font-normal uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-300">
-              {product.badge}
-            </span>
-          )}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {product.badge && (
+              <span className="text-[10px] font-normal uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-300">
+                {product.badge}
+              </span>
+            )}
 
-          {isComingSoon && (
-            <Badge variant="warning" size="sm" className="font-normal">
-              Coming Soon
-            </Badge>
-          )}
-          {isOutOfStock && (
-            <Badge variant="neutral" size="sm" className="font-normal">
-              Sold Out
-            </Badge>
-          )}
+            {isComingSoon && (
+              <Badge variant="warning" size="sm" className="font-normal">
+                Coming Soon
+              </Badge>
+            )}
+            {isOutOfStock && (
+              <Badge variant="neutral" size="sm" className="font-normal">
+                Sold Out
+              </Badge>
+            )}
+
+            {/* Quick Share Button */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsShareOpen(true);
+              }}
+              className="p-1 rounded-lg text-slate-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              title="Share device link"
+              aria-label="Share device link"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
-      </div>
 
       {/* Product Image Container */}
       <div
@@ -138,5 +156,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
     </motion.div>
+
+    <ShareModal
+      isOpen={isShareOpen}
+      onClose={() => setIsShareOpen(false)}
+      product={product}
+    />
+  </>
   );
 };

@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink } from 'lucide-react';
 import { Button } from '../components/common/Button';

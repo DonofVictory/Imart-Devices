@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { BrandLogo } from '../common/BrandLogo';
 import { Phone, Mail, MapPin, MessageSquare, ShieldCheck, Heart } from 'lucide-react';
@@ -84,7 +86,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-rose-400 shrink-0" />
-                <span>support@iMart-devices.com</span>
+                <span>support@imart-devices.tech</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-rose-400 shrink-0" />

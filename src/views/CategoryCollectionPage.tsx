@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Search, ArrowUpDown, Filter, X } from 'lucide-react';
 import type { Product } from '../types/product';

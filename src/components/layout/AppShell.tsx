@@ -1,0 +1,98 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Navbar } from './Navbar';
+import { Footer } from './Footer';
+import { NotifyModal } from '../common/NotifyModal';
+import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
+import type { Product } from '../../types/product';
+
+interface AppShellProps {
+  children: React.ReactNode;
+}
+
+export function AppShell({ children }: AppShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [activeSection, setActiveSection] = useState('hero');
+  const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
+  const [isTourOpen, setIsTourOpen] = useState(false);
+
+  // Auto-launch walkthrough tour for first-time visitors
+  useEffect(() => {
+    const hasSeenTour = localStorage.getItem('iMart_walkthrough_seen');
+    if (!hasSeenTour) {
+      const timer = setTimeout(() => {
+        setIsTourOpen(true);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  // Update active section based on current route
+  useEffect(() => {
+    if (pathname === '/swap') {
+      setActiveSection('swap');
+    } else if (pathname === '/contact') {
+      setActiveSection('contact');
+    } else if (pathname === '/') {
+      setActiveSection('hero');
+    }
+  }, [pathname]);
+
+  const handleNavigate = (target: string) => {
+    if (target === 'contact') {
+      router.push('/contact');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (target === 'swap') {
+      router.push('/swap');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (target === 'hero' || target === 'devices') {
+      if (pathname === '/') {
+        const element = document.getElementById(target);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        router.push(`/#${target}`);
+      }
+      setActiveSection(target);
+    } else {
+      router.push(`/#${target}`);
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden relative bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 font-sans selection:bg-rose-800 selection:text-white transition-colors duration-300">
+      {/* Responsive Navigation Header */}
+      <Navbar
+        onNavigate={handleNavigate}
+        activeSection={activeSection}
+        onStartTour={() => setIsTourOpen(true)}
+      />
+
+      {/* Main Page Content */}
+      <main className="min-h-screen">{children}</main>
+
+      {/* Global Footer */}
+      <Footer onNavigate={handleNavigate} />
+
+      {/* Out of Stock Notify Modal */}
+      <NotifyModal
+        isOpen={Boolean(notifyProduct)}
+        onClose={() => setNotifyProduct(null)}
+        product={notifyProduct}
+      />
+
+      {/* Walkthrough Tour */}
+      <WalkthroughTour
+        isOpen={isTourOpen}
+        onClose={() => setIsTourOpen(false)}
+        onNavigate={handleNavigate}
+      />
+    </div>
+  );
+}
