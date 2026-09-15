@@ -142,7 +142,6 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             </div>
           </div>
 
-          {/* Share Action Buttons */}
           <div className="grid grid-cols-2 gap-2.5 mb-4">
             <a
               href={whatsappUrl}
@@ -176,8 +175,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <button
               onClick={handleCopyLink}
               className={`absolute right-1 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${copied
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-rose-900 hover:bg-rose-800 text-white'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-rose-900 hover:bg-rose-800 text-white'
                 }`}
             >
               {copied ? (
