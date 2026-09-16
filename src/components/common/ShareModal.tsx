@@ -29,12 +29,10 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!isOpen || !product) return null;
 
-  const origin =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : 'https://imart-devices.tech';
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://imart-devices.tech';
 
-  const productUrl = `${origin}/products/${product.id}`;
+  const productUrl = `${siteUrl}/products/${product.id}`;
   const priceDisplay = formatCurrency(product.price);
   const shareTitle = `${product.name} (${product.storage || 'Standard'}) - ${priceDisplay} at iMart Devices`;
   const shareText = `Check out the ${product.name} (${product.storage || 'Standard'}) on iMart Devices for ${priceDisplay}! Available with warranty.`;
