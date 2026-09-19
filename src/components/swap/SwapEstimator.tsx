@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useId } from 'react';
+import React, { useState, useId, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Smartphone,
@@ -29,6 +29,7 @@ import type { ProductBrand, ProductCondition } from '../../types/product';
 
 export const SwapEstimator: React.FC = () => {
   const { state, result, errorMessage, runEstimate, resetEstimator: baseResetEstimator } = useSwapEstimator();
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Current Device State - Default to empty placeholder state
   const [currentBrand, setCurrentBrand] = useState<ProductBrand | ''>('');
@@ -58,6 +59,22 @@ export const SwapEstimator: React.FC = () => {
   const batteryChangedId = useId();
   const targetBrandId = useId();
   const targetDeviceId = useId();
+
+  // Automatically scroll the estimator into view when result is calculated
+  useEffect(() => {
+    if (state === 'result' && containerRef.current) {
+      const timer = setTimeout(() => {
+        const headerOffset = 85;
+        const elementPosition = containerRef.current?.getBoundingClientRect().top ?? 0;
+        const offsetPosition = elementPosition + window.scrollY - headerOffset;
+        window.scrollTo({
+          top: Math.max(0, offsetPosition),
+          behavior: 'smooth',
+        });
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [state]);
 
   // Storage options based on chosen current device
   const availableStorages = currentDevice ? getAvailableStorageOptionsForDevice(currentDevice) : [];
@@ -171,7 +188,11 @@ export const SwapEstimator: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div
+      ref={containerRef}
+      id="swap-estimator-card"
+      className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm scroll-mt-24"
+    >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold font-heading text-slate-900 dark:text-white">

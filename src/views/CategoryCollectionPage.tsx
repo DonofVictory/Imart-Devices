@@ -222,10 +222,10 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
               <div>
                 <div className="flex items-center gap-2 mb-6">
                   <div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
+                    <h3 className="text-xl font-medium text-slate-900 dark:text-white font-heading">
                       You Might Also Like
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-normal text-slate-500 dark:text-slate-400">
                       Popular options from this catalogue
                     </p>
                   </div>

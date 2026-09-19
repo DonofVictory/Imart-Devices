@@ -19,10 +19,13 @@ import {
 } from 'lucide-react';
 import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
+import { addRecentlyViewed } from '../utils/recentlyViewedUtils';
+import { getSmartRecommendations } from '../utils/recommendationUtils';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { ProductCard } from '../components/products/ProductCard';
 import { ShareModal } from '../components/common/ShareModal';
+import { RecentlyViewedSection } from '../components/home/RecentlyViewedSection';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -42,10 +45,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onNotifyMe,
 }) => {
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [smartRecommendations, setSmartRecommendations] = useState<Product[]>([]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [product]);
+    if (product?.id) {
+      addRecentlyViewed(product.id);
+      // Generate smart suggestions based on viewed product & user history
+      const recommendations = getSmartRecommendations(allProducts, product, 4);
+      setSmartRecommendations(recommendations);
+    }
+  }, [product, allProducts]);
 
   const isBrandNew =
     product.conditionType === 'Brand New' || product.condition === 'Brand New';
@@ -56,11 +66,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     }%0A%0AIs this currently available at your store?`;
 
   const orderWhatsAppUrl = `https://wa.me/2349091735644?text=${orderMessage}`;
-
-  // Find related products
-  const relatedProducts = allProducts
-    .filter((p) => p.id !== product.id && (p.category === product.category || p.brand === product.brand))
-    .slice(0, 4);
 
   return (
     <div className="pt-24 pb-20 min-h-screen w-full bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 transition-colors">
@@ -386,13 +391,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
         </div>
 
-        {/* Related Devices Section */}
-        {relatedProducts.length > 0 && (
+        {/* Smart Recommendations Section */}
+        {smartRecommendations.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-6">
               <div>
                 <span className="text-xs font-normal uppercase tracking-wider text-rose-900 dark:text-rose-400 block mb-0.5">
-                  More Options
+                  Suggested For You
                 </span>
                 <h3 className="text-2xl font-normal font-heading text-slate-900 dark:text-white">
                   You Might Also Like
@@ -401,7 +406,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-              {relatedProducts.map((p) => (
+              {smartRecommendations.map((p) => (
                 <div key={p.id} className="w-full h-full flex">
                   <ProductCard
                     product={p}
@@ -414,12 +419,21 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
           </div>
         )}
-      {/* Share Product Modal */}
-      <ShareModal
-        isOpen={isShareOpen}
-        onClose={() => setIsShareOpen(false)}
-        product={product}
-      />
+        {/* Recently Viewed Devices (excluding current product) */}
+        <div className="mt-12">
+          <RecentlyViewedSection
+            currentProductId={product.id}
+            onSelectProduct={onSelectProduct}
+            onNotifyMe={onNotifyMe}
+          />
+        </div>
+
+        {/* Share Product Modal */}
+        <ShareModal
+          isOpen={isShareOpen}
+          onClose={() => setIsShareOpen(false)}
+          product={product}
+        />
       </div>
     </div>
   );

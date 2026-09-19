@@ -6,6 +6,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { NotifyModal } from '../common/NotifyModal';
 import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
+import { PushNotificationManager } from '../notifications/PushNotificationManager';
 import type { Product } from '../../types/product';
 
 interface AppShellProps {
@@ -93,6 +94,9 @@ export function AppShell({ children }: AppShellProps) {
         onClose={() => setIsTourOpen(false)}
         onNavigate={handleNavigate}
       />
+
+      {/* Web Push Notification Manager & One-Tap Opt-In */}
+      <PushNotificationManager />
     </div>
   );
 }

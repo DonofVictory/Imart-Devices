@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HeroSection } from '@/components/hero/HeroSection';
+import { RecentlyViewedSection } from '@/components/home/RecentlyViewedSection';
 import { ProductSection } from '@/components/products/ProductSection';
 import { SwapCTA } from '@/components/swap/SwapCTA';
 import { TrustSection } from '@/components/trust/TrustSection';
@@ -67,12 +68,18 @@ export default function HomePage() {
         onRetry={refetch}
         onViewAllCollection={handleViewAllCollection}
       />
+      <RecentlyViewedSection
+        onSelectProduct={handleSelectProduct}
+        onNotifyMe={handleNotifyMe}
+      />
 
       {/* 3. DEVICE SWAP BANNER CTA */}
       <SwapCTA onSwapClick={() => router.push('/swap')} />
 
       {/* 4. WHY IMART DEVICES TRUST SECTION */}
       <TrustSection />
+
+      {/* 5. RECENTLY VIEWED DEVICES (BOTTOM OF HOME PAGE) */}
 
       {/* Out of Stock Notify Modal */}
       <NotifyModal

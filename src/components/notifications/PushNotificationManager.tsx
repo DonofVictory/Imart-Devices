@@ -1,0 +1,197 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Bell, BellRing, Check, X } from 'lucide-react';
+import { Button } from '@/components/common/Button';
+
+const STORAGE_DISMISS_KEY = 'imart_push_prompt_dismissed_time';
+const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+export const PushNotificationManager: React.FC = () => {
+  const [permission, setPermission] = useState<NotificationPermission>('default');
+  const [isSupported, setIsSupported] = useState(false);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [isRequesting, setIsRequesting] = useState(false);
+
+  useEffect(() => {
+    // Check if browser supports notifications
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      setIsSupported(true);
+      setPermission(Notification.permission);
+
+      // Check if user previously dismissed prompt recently
+      const dismissedTime = localStorage.getItem(STORAGE_DISMISS_KEY);
+      const isCooldown =
+        dismissedTime && Date.now() - parseInt(dismissedTime, 10) < DISMISS_COOLDOWN_MS;
+
+      // If permission is default and not on cooldown, prompt after 4 seconds
+      if (Notification.permission === 'default' && !isCooldown) {
+        const timer = setTimeout(() => {
+          setShowPrompt(true);
+        }, 4000);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, []);
+
+  const handleRequestPermission = async () => {
+    if (!isSupported) return;
+    setIsRequesting(true);
+
+    try {
+      const result = await Notification.requestPermission();
+      setPermission(result);
+      setShowPrompt(false);
+
+      if (result === 'granted') {
+        setShowSuccessToast(true);
+
+        // Send a native welcome deal notification
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then((registration) => {
+            registration.showNotification('🎉 iMart Deal Alerts Activated!', {
+              body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
+              icon: '/favicon.svg',
+              badge: '/favicon.svg',
+            });
+          });
+        } else {
+          // Fallback to standard window Notification
+          new Notification('🎉 iMart Deal Alerts Activated!', {
+            body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
+            icon: '/favicon.svg',
+          });
+        }
+
+        setTimeout(() => {
+          setShowSuccessToast(false);
+        }, 5000);
+      } else {
+        localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
+      }
+    } catch (err) {
+      console.warn('Notification permission error:', err);
+    } finally {
+      setIsRequesting(false);
+    }
+  };
+
+  const handleDismiss = () => {
+    setShowPrompt(false);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
+    }
+  };
+
+  if (!isSupported) return null;
+
+  return (
+    <>
+      {/* 1. SLIDE-UP OPT-IN PROMPT BANNER */}
+      <AnimatePresence>
+        {showPrompt && permission === 'default' && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 30, scale: 0.95 }}
+            transition={{ duration: 0.3 }}
+            className="fixed bottom-5 left-4 sm:left-6 z-50 max-w-sm sm:max-w-md w-[calc(100%-2rem)] sm:w-auto"
+          >
+            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-5 rounded-3xl border border-rose-200/80 dark:border-rose-900/70 shadow-2xl shadow-rose-950/20 relative">
+              <button
+                onClick={handleDismiss}
+                className="absolute top-3.5 right-3.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
+                aria-label="Dismiss alert prompt"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="flex items-start gap-3.5 pr-4">
+                <div className="w-10 h-10 rounded-2xl bg-rose-900 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-900/30">
+                  <BellRing className="w-5 h-5 animate-pulse" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-medium text-slate-900 dark:text-white font-heading">
+                    Never Miss Price Updates!
+                  </h4>
+                  <p className="text-xs font-normal text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    Get one-tap notifications whenever high-demand iPhones & Samsung flagships drop in price or good deals go live.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2.5">
+                <Button
+                  variant="gradient"
+                  size="sm"
+                  className="flex-1 py-2 text-xs font-normal"
+                  onClick={handleRequestPermission}
+                  isLoading={isRequesting}
+                  leftIcon={<Bell className="w-3.5 h-3.5" />}
+                >
+                  Allow Deal Alerts
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs font-normal text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white py-2"
+                  onClick={handleDismiss}
+                >
+                  Maybe Later
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 2. SUCCESS CONFIRMATION TOAST */}
+      <AnimatePresence>
+        {showSuccessToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto"
+          >
+            <div className="bg-emerald-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-emerald-700">
+              <div className="w-7 h-7 rounded-xl bg-white text-emerald-900 flex items-center justify-center shrink-0">
+                <Check className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-normal text-white">Notifications Activated!</p>
+                <p className="text-[11px] font-normal text-emerald-200">You will receive live updates on price slashes & new stock.</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 3. DISCREET FLOATING DEAL BELL TOGGLE */}
+      {permission !== 'granted' && (
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          className="fixed bottom-5 right-5 z-40"
+        >
+          <button
+            onClick={() => {
+              if (permission === 'default') {
+                handleRequestPermission();
+              } else {
+                setShowPrompt(true);
+              }
+            }}
+            className="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/90 dark:bg-rose-950/90 hover:bg-rose-900 text-white text-xs font-normal backdrop-blur-md border border-rose-800/40 shadow-xl transition-all cursor-pointer hover:scale-105"
+            title="Get instant alerts on device price drops"
+          >
+            <BellRing className="w-4 h-4 text-rose-400 group-hover:text-white transition-colors" />
+            <span className="hidden sm:inline font-normal">Get Price Drop Alerts</span>
+          </button>
+        </motion.div>
+      )}
+    </>
+  );
+};

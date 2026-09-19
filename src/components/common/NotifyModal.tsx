@@ -63,11 +63,11 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
               <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
+              <h3 className="text-lg font-medium text-slate-900 dark:text-white font-heading">
                 You're on the priority list!
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
-                We will notify you immediately once <span className="font-semibold text-slate-700 dark:text-slate-200">{product.name}</span> is restocked.
+                We will notify you immediately once <span className="font-normal text-slate-700 dark:text-slate-200">{product.name}</span> is restocked.
               </p>
               <div className="mt-6">
                 <Button variant="secondary" size="sm" onClick={handleClose}>
@@ -81,16 +81,16 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
                 <Bell className="w-6 h-6" />
               </div>
 
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
+              <h3 className="text-lg font-medium text-slate-900 dark:text-white font-heading">
                 Get Restock Alert
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Enter your contact info to be notified when <span className="font-semibold text-slate-700 dark:text-slate-200">{product.name}</span> becomes available.
+                Enter your contact info to be notified when <span className="font-normal text-slate-700 dark:text-slate-200">{product.name}</span> becomes available.
               </p>
 
               <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300 block mb-1">
                     Email Address
                   </label>
                   <div className="relative">
@@ -106,7 +106,7 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+                  <label className="text-xs font-normal text-slate-700 dark:text-slate-300 block mb-1">
                     Phone / WhatsApp (Optional)
                   </label>
                   <div className="relative">
