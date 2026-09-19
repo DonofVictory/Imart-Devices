@@ -66,8 +66,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             <BrandLogo size="md" />
           </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-rose-50/60 dark:bg-rose-950/40 p-1.5 rounded-full border border-rose-200/50 dark:border-rose-900/40">
+          {/* Desktop Navigation Links (>= 991px) */}
+          <nav className="nav-desktop-only items-center gap-1 bg-rose-50/60 dark:bg-rose-950/40 p-1.5 rounded-full border border-rose-200/50 dark:border-rose-900/40">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -94,8 +94,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Actions: Quick Tour, Theme Toggle & Swap CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Actions: Quick Tour, Theme Toggle & Swap CTA (>= 991px) */}
+          <div className="nav-desktop-only items-center gap-3">
             {onStartTour && (
               <button
                 id="nav-tour-btn"
@@ -122,8 +122,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Mobile Menu & Theme Toggle */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile Menu & Theme Toggle (<= 990px) */}
+          <div className="nav-mobile-only items-center gap-2">
             {onStartTour && (
               <button
                 id="nav-tour-mobile-btn"
@@ -151,14 +151,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation */}
+      {/* Mobile Drawer Navigation (<= 990px) */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-rose-100 dark:border-rose-900/60 px-4 pt-4 pb-6 overflow-hidden"
+            className="nav-mobile-drawer bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-rose-100 dark:border-rose-900/60 px-4 pt-4 pb-6 overflow-hidden"
           >
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => (

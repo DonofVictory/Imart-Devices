@@ -30,6 +30,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const conditionBadgeVariant =
     product.conditionType === 'Brand New' || product.condition === 'Brand New'
       ? 'rose'
+      : product.conditionType === 'Good Deal' || product.condition === 'Good Deal'
+      ? 'success'
       : 'secondary';
 
   return (

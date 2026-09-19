@@ -25,3 +25,29 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Responsive Navbar Breakpoint (990px) */
+@media (max-width: 990px) {
+  .nav-desktop-only {
+    display: none !important;
+  }
+  .nav-mobile-only {
+    display: flex !important;
+  }
+  .nav-mobile-drawer {
+    display: block !important;
+  }
+}
+
+@media (min-width: 991px) {
+  .nav-desktop-only {
+    display: flex !important;
+  }
+  .nav-mobile-only {
+    display: none !important;
+  }
+  .nav-mobile-drawer {
+    display: none !important;
+  }
+}
+

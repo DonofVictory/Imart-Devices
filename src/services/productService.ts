@@ -1,6 +1,7 @@
 import { MOCK_PRODUCTS } from '../data/mockProducts';
 import { TARGET_DEVICES } from '../data/swapOptions';
 import type { Product, ProductCategory, SwapEstimateInput, SwapEstimateResult } from '../types/product';
+import { matchProduct, getSuggestedProducts } from '../utils/searchUtils';
 
 /**
  * Service abstraction simulating asynchronous backend API endpoints.
@@ -25,16 +26,22 @@ export async function getProducts(filters?: {
   }
 
   if (filters?.search && filters.search.trim() !== '') {
-    const q = filters.search.toLowerCase().trim();
-    results = results.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.model.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q)
-    );
+    results = results.filter((p) => matchProduct(p, filters.search!));
   }
 
   return results;
+}
+
+export function getAllMockProducts(): Product[] {
+  return [...MOCK_PRODUCTS];
+}
+
+export function getProductSuggestions(
+  query?: string,
+  category?: ProductCategory | 'all',
+  limit: number = 8
+): Product[] {
+  return getSuggestedProducts(MOCK_PRODUCTS, query, category, limit);
 }
 
 export async function getProductById(id: string): Promise<Product | null> {

@@ -4,9 +4,9 @@ export type ProductCategory = 'iphone' | 'samsung' | 'pixel' | 'laptop' | 'acces
 
 export type ProductStatus = 'available' | 'coming-soon' | 'out-of-stock';
 
-export type ProductCondition = 'Brand New' | 'UK Used' | 'Excellent' | 'Good' | 'Fair' | 'Needs Repair';
+export type ProductCondition = 'Brand New' | 'UK Used' | 'Good Deal' | 'Excellent' | 'Good' | 'Fair' | 'Needs Repair';
 
-export type ConditionType = 'UK Used' | 'Brand New';
+export type ConditionType = 'UK Used' | 'Brand New' | 'Good Deal';
 
 export interface Product {
   id: string;

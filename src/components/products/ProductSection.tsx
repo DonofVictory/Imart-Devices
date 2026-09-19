@@ -7,8 +7,9 @@ import { ProductFilters } from './ProductFilters';
 import { SearchBar } from './SearchBar';
 import { ProductCarousel } from './ProductCarousel';
 import { ProductSkeletonCard } from '../common/Skeleton';
-import { Smartphone, RefreshCcw } from 'lucide-react';
+import { Smartphone, RefreshCcw, RotateCcw } from 'lucide-react';
 import { Button } from '../common/Button';
+import { getProductSuggestions } from '../../services/productService';
 
 interface ProductSectionProps {
   products: Product[];
@@ -39,8 +40,18 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 }) => {
 
   // Grouping helpers
+  const goodDealProducts = products.filter(
+    (p) => p.conditionType === 'Good Deal' || p.condition === 'Good Deal' || p.badge?.toLowerCase().includes('good deal')
+  );
+
   const ukUsedIphones = products.filter(
-    (p) => p.category === 'iphone' && (p.conditionType === 'UK Used' || (p.condition !== 'Brand New' && p.conditionType !== 'Brand New'))
+    (p) =>
+      p.category === 'iphone' &&
+      p.conditionType !== 'Brand New' &&
+      p.condition !== 'Brand New' &&
+      p.conditionType !== 'Good Deal' &&
+      p.condition !== 'Good Deal' &&
+      !p.badge?.toLowerCase().includes('good deal')
   );
 
   const brandNewIphones = products.filter(
@@ -56,7 +67,10 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   const laptops = products.filter((p) => p.category === 'laptop');
 
   // Filtered view if search or category tab is active
-  const isFiltered = searchQuery.trim().length > 0 || selectedCategory !== 'all';
+  const isFiltered = (searchQuery.trim().length > 0 || selectedCategory !== 'all') && products.length > 0;
+
+  // Suggested products when search returns zero results
+  const suggestedProducts = products.length === 0 ? getProductSuggestions(searchQuery, selectedCategory, 8) : [];
 
   return (
     <section id="devices" className="py-8 md:py-16">
@@ -109,30 +123,66 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
           </div>
         )}
 
-        {/* Empty State */}
+        {/* Empty State with Suggestions */}
         {!loading && !error && products.length === 0 && (
-          <div className="my-12 p-12 rounded-3xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center">
-              <Smartphone className="w-8 h-8" />
+          <div className="space-y-10 my-8">
+            <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-4 shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center">
+                <Smartphone className="w-8 h-8" />
+              </div>
+              <div className="max-w-md">
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
+                  {searchQuery ? `No results found for "${searchQuery}"` : 'No matching devices found'}
+                </h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+                  {searchQuery
+                    ? 'We couldn’t find an exact match for your search, but you might also like these popular devices below:'
+                    : 'No devices found in this category. Try switching categories or clearing your filters.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3 mt-1">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    onSearchChange('');
+                    onCategoryChange('all');
+                  }}
+                >
+                  Reset Search & Filters
+                </Button>
+              </div>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
-                No matching devices found
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mt-1">
-                We couldn’t find any device matching "{searchQuery}". Try clearing filters or searching for another model.
-              </p>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                onSearchChange('');
-                onCategoryChange('all');
-              }}
-            >
-              Reset Search & Filters
-            </Button>
+
+            {/* Smart Suggestions Section */}
+            {suggestedProducts.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
+                      You Might Also Like
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Popular and recommended devices available right now
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-stretch">
+                  {suggestedProducts.map((product) => (
+                    <div key={product.id} className="w-full h-full flex">
+                      <ProductCard
+                        product={product}
+                        onSelectProduct={onSelectProduct}
+                        onNotifyMe={onNotifyMe}
+                        className="w-full h-full"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -197,7 +247,26 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
               />
             )}
 
-            {/* Section 2: UK Used iPhones */}
+            {/* Section 2: Good Deals */}
+            {goodDealProducts.length > 0 && (
+              <ProductCarousel
+                title="Good Deals (Discounted & Value Offers)"
+                subtitle="Fairly Cheaper Than Standard UK-Used Rates • Certified Tested & Clean"
+                badge="Good Deal"
+                products={goodDealProducts}
+                onSelectProduct={onSelectProduct}
+                onNotifyMe={onNotifyMe}
+                onViewAll={() =>
+                  onViewAllCollection?.({
+                    title: 'Good Deals',
+                    subtitle: 'Fairly cheaper than UK used prices with full warranty and verified quality',
+                    products: goodDealProducts,
+                  })
+                }
+              />
+            )}
+
+            {/* Section 3: UK Used iPhones */}
             {ukUsedIphones.length > 0 && (
               <ProductCarousel
                 title="UK Used iPhones (Good Battery Health)"

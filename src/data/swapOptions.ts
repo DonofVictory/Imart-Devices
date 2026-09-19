@@ -35,46 +35,37 @@ export function getAvailableStorageOptionsForDevice(deviceName: string): string[
     return list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
   }
 
-  // Model tier rules
-  // 1. Pro Max & Pro Models 14/15/16/17 and Air
+  // Fallback storage rules based on model name
   if (
+    name.includes('18') ||
     name.includes('17') ||
     name.includes('16') ||
     name.includes('15') ||
     name.includes('14 pro') ||
     name.includes('14 max') ||
-    name.includes('air')
+    name.includes('air') ||
+    name.includes('s25') ||
+    name.includes('s24') ||
+    name.includes('s23') ||
+    name.includes('s22') ||
+    name.includes('note')
   ) {
     return ['128GB', '256GB', '512GB', '1TB'];
   }
 
-  // 2. Standard 14/13/12/11 & Samsung S23/S22/S21/Pixels
   if (
     name.includes('14') ||
     name.includes('13') ||
     name.includes('12') ||
     name.includes('11 pro') ||
-    name.includes('s23') ||
-    name.includes('s22') ||
+    name.includes('s21') ||
+    name.includes('s20') ||
     name.includes('pixel')
   ) {
     return ['64GB', '128GB', '256GB', '512GB'];
   }
 
-  // 3. iPhone 11 standard, XR, 8, 7, SE
-  if (
-    name.includes('11') ||
-    name.includes('xr') ||
-    name.includes('8') ||
-    name.includes('7') ||
-    name.includes('se') ||
-    name.includes('s20') ||
-    name.includes('s10')
-  ) {
-    return ['32GB', '64GB', '128GB', '256GB'];
-  }
-
-  return ['64GB', '128GB', '256GB', '512GB'];
+  return ['64GB', '128GB', '256GB'];
 }
 
 export const CONDITION_OPTIONS: { label: ProductCondition; description: string }[] = [
@@ -122,11 +113,33 @@ export const DEVICE_MODELS_BY_BRAND: Record<ProductBrand, string[]> = {
     'iPhone SE 2',
   ],
   Samsung: [
+    // Galaxy S-Series (available in mock products catalog)
+    'Galaxy S25 Ultra',
+    'Galaxy S24',
+    'Galaxy S23+',
     'Galaxy S23',
+    'Galaxy S22 Ultra',
+    'Galaxy S22+',
     'Galaxy S22',
+    'Galaxy S21 Ultra',
+    'Galaxy S21+',
     'Galaxy S21',
+    'Galaxy S21 FE',
+    'Galaxy S20 Ultra',
+    'Galaxy S20+',
     'Galaxy S20',
+    'Galaxy S20 FE',
+    'Galaxy S10+',
     'Galaxy S10',
+    'Galaxy S10e',
+    'Galaxy S9+',
+    'Galaxy S9',
+    'Galaxy S8',
+    // Galaxy Note Series (available in mock products catalog)
+    'Galaxy Note 20 Ultra',
+    'Galaxy Note 20',
+    'Galaxy Note 10+',
+    'Galaxy Note 10',
   ],
   Google: [
     'Pixel 9 Pro XL',
@@ -136,6 +149,8 @@ export const DEVICE_MODELS_BY_BRAND: Record<ProductBrand, string[]> = {
     'Pixel 8',
     'Pixel 7 Pro',
     'Pixel 7',
+    'Pixel 6 Pro',
+    'Pixel 6',
   ],
   Dell: ['XPS 15', 'XPS 13'],
   HP: ['Spectre x360', 'Envy 14'],
@@ -148,79 +163,120 @@ export interface TargetDeviceOption {
   storage: string;
   price: number;
   conditionType: ConditionType;
+  series?: string;
 }
 
 // Target choices for swap destination (Brand New & UK Used Real Price Matrix)
 export const TARGET_DEVICES: TargetDeviceOption[] = [
-  // Brand New iPhones & iPads
-  { name: 'iPhone 17 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1880000, conditionType: 'Brand New' },
-  { name: 'iPhone 17 Pro Max 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1765000, conditionType: 'Brand New' },
-  { name: 'iPhone 17 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1720000, conditionType: 'Brand New' },
-  { name: 'iPhone 17 Pro 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1670000, conditionType: 'Brand New' },
-  { name: 'iPhone Air 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1285000, conditionType: 'Brand New' },
-  { name: 'iPhone Air 256GB (Active Unlocked)', brand: 'Apple', storage: '256GB', price: 1190000, conditionType: 'Brand New' },
-  { name: 'iPad 11th Gen 128GB (WiFi)', brand: 'Apple', storage: '128GB', price: 630000, conditionType: 'Brand New' },
+  // ==========================================
+  // APPLE: BRAND NEW iPHONES & iPADS
+  // ==========================================
+  { name: 'iPhone 17 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1880000, conditionType: 'Brand New', series: 'iPhone 17' },
+  { name: 'iPhone 17 Pro Max 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1765000, conditionType: 'Brand New', series: 'iPhone 17' },
+  { name: 'iPhone 17 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1720000, conditionType: 'Brand New', series: 'iPhone 17' },
+  { name: 'iPhone 17 Pro 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1670000, conditionType: 'Brand New', series: 'iPhone 17' },
+  { name: 'iPhone Air 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1285000, conditionType: 'Brand New', series: 'iPhone Air' },
+  { name: 'iPhone Air 256GB (Active Unlocked)', brand: 'Apple', storage: '256GB', price: 1190000, conditionType: 'Brand New', series: 'iPhone Air' },
+  { name: 'iPad 11th Gen 128GB (WiFi)', brand: 'Apple', storage: '128GB', price: 630000, conditionType: 'Brand New', series: 'iPad' },
 
-  // UK Used iPhones
-  { name: 'iPhone 17 Pro Max 256GB (Open Box)', brand: 'Apple', storage: '256GB', price: 1630000, conditionType: 'UK Used' },
-  { name: 'iPhone 17 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1640000, conditionType: 'UK Used' },
-  { name: 'iPhone 17 Pro 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1500000, conditionType: 'UK Used' },
-  { name: 'iPhone 17 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1120000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1280000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1150000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 Pro 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 1055000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 Plus 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1055000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 Plus 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 965000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 955000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 885000, conditionType: 'UK Used' },
-  { name: 'iPhone 16 128GB (eSIM Unlocked)', brand: 'Apple', storage: '128GB', price: 805000, conditionType: 'UK Used' },
-  { name: 'iPhone Air 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1160000, conditionType: 'UK Used' },
-  { name: 'iPhone Air 256GB (eSIM Locked)', brand: 'Apple', storage: '256GB', price: 830000, conditionType: 'UK Used' },
-  { name: 'iPhone 15 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 995000, conditionType: 'UK Used' },
-  { name: 'iPhone 15 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 900000, conditionType: 'UK Used' },
-  { name: 'iPhone 15 Pro 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 810000, conditionType: 'UK Used' },
-  { name: 'iPhone 15 Plus 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 695000, conditionType: 'UK Used' },
-  { name: 'iPhone 15 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 650000, conditionType: 'UK Used' },
-  { name: 'iPhone 14 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 850000, conditionType: 'UK Used' },
-  { name: 'iPhone 14 Pro Max 128GB (eSIM Unlocked)', brand: 'Apple', storage: '128GB', price: 690000, conditionType: 'UK Used' },
-  { name: 'iPhone 14 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 730000, conditionType: 'UK Used' },
-  { name: 'iPhone 14 Plus 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 585000, conditionType: 'UK Used' },
-  { name: 'iPhone 14 Plus 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 525000, conditionType: 'UK Used' },
-  { name: 'iPhone 14 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 470000, conditionType: 'UK Used' },
-  { name: 'iPhone 13 Pro 128GB', brand: 'Apple', storage: '128GB', price: 505000, conditionType: 'UK Used' },
-  { name: 'iPhone 13 256GB', brand: 'Apple', storage: '256GB', price: 435000, conditionType: 'UK Used' },
-  { name: 'iPhone 13 128GB', brand: 'Apple', storage: '128GB', price: 400000, conditionType: 'UK Used' },
-  { name: 'iPhone 12 Pro Max 256GB', brand: 'Apple', storage: '256GB', price: 520000, conditionType: 'UK Used' },
-  { name: 'iPhone 12 Pro Max 128GB', brand: 'Apple', storage: '128GB', price: 485000, conditionType: 'UK Used' },
-  { name: 'iPhone 12 Pro 256GB', brand: 'Apple', storage: '256GB', price: 410000, conditionType: 'UK Used' },
-  { name: 'iPhone 12 Pro 128GB', brand: 'Apple', storage: '128GB', price: 390000, conditionType: 'UK Used' },
-  { name: 'iPhone 12 128GB', brand: 'Apple', storage: '128GB', price: 325000, conditionType: 'UK Used' },
-  { name: 'iPhone 12 64GB', brand: 'Apple', storage: '64GB', price: 275000, conditionType: 'UK Used' },
-  { name: 'iPhone 11 Pro Max 256GB', brand: 'Apple', storage: '256GB', price: 365000, conditionType: 'UK Used' },
-  { name: 'iPhone 11 Pro 256GB', brand: 'Apple', storage: '256GB', price: 345000, conditionType: 'UK Used' },
-  { name: 'iPhone 11 128GB', brand: 'Apple', storage: '128GB', price: 290000, conditionType: 'UK Used' },
-  { name: 'iPhone 11 64GB', brand: 'Apple', storage: '265GB', price: 265000, conditionType: 'UK Used' },
-  { name: 'iPhone XR 128GB', brand: 'Apple', storage: '128GB', price: 240000, conditionType: 'UK Used' },
-  { name: 'iPhone XR 64GB', brand: 'Apple', storage: '64GB', price: 215000, conditionType: 'UK Used' },
-  { name: 'iPhone 8 64GB', brand: 'Apple', storage: '64GB', price: 135000, conditionType: 'UK Used' },
-  { name: 'iPhone 7 128GB', brand: 'Apple', storage: '128GB', price: 110000, conditionType: 'UK Used' },
+  // ==========================================
+  // APPLE: UK USED iPHONES
+  // ==========================================
+  { name: 'iPhone 17 Pro Max 256GB (Open Box)', brand: 'Apple', storage: '256GB', price: 1630000, conditionType: 'UK Used', series: 'iPhone 17' },
+  { name: 'iPhone 17 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1640000, conditionType: 'UK Used', series: 'iPhone 17' },
+  { name: 'iPhone 17 Pro 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1500000, conditionType: 'UK Used', series: 'iPhone 17' },
+  { name: 'iPhone 17 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1120000, conditionType: 'UK Used', series: 'iPhone 17' },
+  { name: 'iPhone 16 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1280000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1150000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 Pro 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 1055000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 Plus 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1055000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 Plus 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 965000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 955000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 885000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone 16 128GB (eSIM Unlocked)', brand: 'Apple', storage: '128GB', price: 805000, conditionType: 'UK Used', series: 'iPhone 16' },
+  { name: 'iPhone Air 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1160000, conditionType: 'UK Used', series: 'iPhone Air' },
+  { name: 'iPhone Air 256GB (eSIM Locked)', brand: 'Apple', storage: '256GB', price: 830000, conditionType: 'UK Used', series: 'iPhone Air' },
+  { name: 'iPhone 15 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 995000, conditionType: 'UK Used', series: 'iPhone 15' },
+  { name: 'iPhone 15 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 900000, conditionType: 'UK Used', series: 'iPhone 15' },
+  { name: 'iPhone 15 Pro 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 810000, conditionType: 'UK Used', series: 'iPhone 15' },
+  { name: 'iPhone 15 Plus 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 695000, conditionType: 'UK Used', series: 'iPhone 15' },
+  { name: 'iPhone 15 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 650000, conditionType: 'UK Used', series: 'iPhone 15' },
+  { name: 'iPhone 14 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 850000, conditionType: 'UK Used', series: 'iPhone 14' },
+  { name: 'iPhone 14 Pro Max 128GB (eSIM Unlocked)', brand: 'Apple', storage: '128GB', price: 690000, conditionType: 'UK Used', series: 'iPhone 14' },
+  { name: 'iPhone 14 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 730000, conditionType: 'UK Used', series: 'iPhone 14' },
+  { name: 'iPhone 14 Plus 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 585000, conditionType: 'UK Used', series: 'iPhone 14' },
+  { name: 'iPhone 14 Plus 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 525000, conditionType: 'UK Used', series: 'iPhone 14' },
+  { name: 'iPhone 14 128GB (Physical + eSIM)', brand: 'Apple', storage: '128GB', price: 470000, conditionType: 'UK Used', series: 'iPhone 14' },
+  { name: 'iPhone 13 Pro 128GB', brand: 'Apple', storage: '128GB', price: 505000, conditionType: 'UK Used', series: 'iPhone 13' },
+  { name: 'iPhone 13 256GB', brand: 'Apple', storage: '256GB', price: 435000, conditionType: 'UK Used', series: 'iPhone 13' },
+  { name: 'iPhone 13 128GB', brand: 'Apple', storage: '128GB', price: 400000, conditionType: 'UK Used', series: 'iPhone 13' },
+  { name: 'iPhone 12 Pro Max 256GB', brand: 'Apple', storage: '256GB', price: 520000, conditionType: 'UK Used', series: 'iPhone 12' },
+  { name: 'iPhone 12 Pro Max 128GB', brand: 'Apple', storage: '128GB', price: 485000, conditionType: 'UK Used', series: 'iPhone 12' },
+  { name: 'iPhone 12 Pro 256GB', brand: 'Apple', storage: '256GB', price: 410000, conditionType: 'UK Used', series: 'iPhone 12' },
+  { name: 'iPhone 12 Pro 128GB', brand: 'Apple', storage: '128GB', price: 390000, conditionType: 'UK Used', series: 'iPhone 12' },
+  { name: 'iPhone 12 128GB', brand: 'Apple', storage: '128GB', price: 325000, conditionType: 'UK Used', series: 'iPhone 12' },
+  { name: 'iPhone 12 64GB', brand: 'Apple', storage: '64GB', price: 275000, conditionType: 'UK Used', series: 'iPhone 12' },
+  { name: 'iPhone 11 Pro Max 256GB', brand: 'Apple', storage: '256GB', price: 365000, conditionType: 'UK Used', series: 'iPhone 11' },
+  { name: 'iPhone 11 Pro 256GB', brand: 'Apple', storage: '256GB', price: 345000, conditionType: 'UK Used', series: 'iPhone 11' },
+  { name: 'iPhone 11 128GB', brand: 'Apple', storage: '128GB', price: 290000, conditionType: 'UK Used', series: 'iPhone 11' },
+  { name: 'iPhone 11 64GB', brand: 'Apple', storage: '265GB', price: 265000, conditionType: 'UK Used', series: 'iPhone 11' },
+  { name: 'iPhone XR 128GB', brand: 'Apple', storage: '128GB', price: 240000, conditionType: 'UK Used', series: 'iPhone XR' },
+  { name: 'iPhone XR 64GB', brand: 'Apple', storage: '64GB', price: 215000, conditionType: 'UK Used', series: 'iPhone XR' },
+  { name: 'iPhone 8 64GB', brand: 'Apple', storage: '64GB', price: 135000, conditionType: 'UK Used', series: 'iPhone 8' },
+  { name: 'iPhone 7 128GB', brand: 'Apple', storage: '128GB', price: 110000, conditionType: 'UK Used', series: 'iPhone 7' },
 
-  // Samsung (All Physical + eSIM)
-  { name: 'Samsung Galaxy S23 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 400000, conditionType: 'UK Used' },
-  { name: 'Samsung Galaxy S22 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 290000, conditionType: 'UK Used' },
-  { name: 'Samsung Galaxy S21 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 260000, conditionType: 'UK Used' },
-  { name: 'Samsung Galaxy S20 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 240000, conditionType: 'UK Used' },
-  { name: 'Samsung Galaxy S10 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 225000, conditionType: 'UK Used' },
+  // ==========================================
+  // SAMSUNG: AVAILABLE MOCK PRODUCTS CATALOG
+  // ==========================================
+  { name: 'Samsung Galaxy S25 Ultra 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 1060000, conditionType: 'UK Used', series: 'Galaxy S25' },
+  { name: 'Samsung Galaxy S24 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 630000, conditionType: 'UK Used', series: 'Galaxy S24' },
+  { name: 'Samsung Galaxy S23 Plus 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 500000, conditionType: 'UK Used', series: 'Galaxy S23' },
+  { name: 'Samsung Galaxy S23 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 460000, conditionType: 'UK Used', series: 'Galaxy S23' },
+  { name: 'Samsung Galaxy S23 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 410000, conditionType: 'UK Used', series: 'Galaxy S23' },
+  { name: 'Samsung Galaxy S22 Ultra 512GB (Physical + eSIM)', brand: 'Samsung', storage: '512GB', price: 570000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S22 Ultra 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 540000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S22 Ultra 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 490000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S22 Plus 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 385000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S22 Plus 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 350000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S22 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 320000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S22 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 290000, conditionType: 'UK Used', series: 'Galaxy S22' },
+  { name: 'Samsung Galaxy S21 Ultra 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 420000, conditionType: 'UK Used', series: 'Galaxy S21' },
+  { name: 'Samsung Galaxy S21 Ultra 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 350000, conditionType: 'UK Used', series: 'Galaxy S21' },
+  { name: 'Samsung Galaxy S21 Plus 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 275000, conditionType: 'UK Used', series: 'Galaxy S21' },
+  { name: 'Samsung Galaxy S21 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 265000, conditionType: 'UK Used', series: 'Galaxy S21' },
+  { name: 'Samsung Galaxy S21 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 260000, conditionType: 'UK Used', series: 'Galaxy S21' },
+  { name: 'Samsung Galaxy S21 FE 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 240000, conditionType: 'UK Used', series: 'Galaxy S21' },
+  { name: 'Samsung Galaxy S20 Ultra 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 310000, conditionType: 'UK Used', series: 'Galaxy S20' },
+  { name: 'Samsung Galaxy S20 Plus 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 260000, conditionType: 'UK Used', series: 'Galaxy S20' },
+  { name: 'Samsung Galaxy S20 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 240000, conditionType: 'UK Used', series: 'Galaxy S20' },
+  { name: 'Samsung Galaxy S20 FE 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 210000, conditionType: 'UK Used', series: 'Galaxy S20' },
+  { name: 'Samsung Galaxy S10 Plus 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 260000, conditionType: 'UK Used', series: 'Galaxy S10' },
+  { name: 'Samsung Galaxy S10 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 225000, conditionType: 'UK Used', series: 'Galaxy S10' },
+  { name: 'Samsung Galaxy S10e 128GB', brand: 'Samsung', storage: '128GB', price: 190000, conditionType: 'UK Used', series: 'Galaxy S10' },
+  { name: 'Samsung Galaxy S9 Plus 64GB', brand: 'Samsung', storage: '64GB', price: 205000, conditionType: 'UK Used', series: 'Galaxy S9' },
+  { name: 'Samsung Galaxy S9 64GB', brand: 'Samsung', storage: '64GB', price: 165000, conditionType: 'UK Used', series: 'Galaxy S9' },
+  { name: 'Samsung Galaxy S8 64GB', brand: 'Samsung', storage: '64GB', price: 155000, conditionType: 'UK Used', series: 'Galaxy S8' },
+  { name: 'Samsung Galaxy Note 20 Ultra 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 420000, conditionType: 'UK Used', series: 'Galaxy Note' },
+  { name: 'Samsung Galaxy Note 20 Ultra 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 400000, conditionType: 'UK Used', series: 'Galaxy Note' },
+  { name: 'Samsung Galaxy Note 20 256GB (Physical + eSIM)', brand: 'Samsung', storage: '256GB', price: 270000, conditionType: 'UK Used', series: 'Galaxy Note' },
+  { name: 'Samsung Galaxy Note 20 128GB (Physical + eSIM)', brand: 'Samsung', storage: '128GB', price: 250000, conditionType: 'UK Used', series: 'Galaxy Note' },
+  { name: 'Samsung Galaxy Note 10 Plus 512GB', brand: 'Samsung', storage: '512GB', price: 350000, conditionType: 'UK Used', series: 'Galaxy Note' },
+  { name: 'Samsung Galaxy Note 10 Plus 256GB', brand: 'Samsung', storage: '256GB', price: 300000, conditionType: 'UK Used', series: 'Galaxy Note' },
+  { name: 'Samsung Galaxy Note 10 256GB', brand: 'Samsung', storage: '256GB', price: 245000, conditionType: 'UK Used', series: 'Galaxy Note' },
 
-  // Google Pixel
-  { name: 'Google Pixel 9 Pro XL 256GB', brand: 'Google', storage: '256GB', price: 780000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 9 Pro XL 128GB', brand: 'Google', storage: '128GB', price: 690000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 9 Pro 256GB', brand: 'Google', storage: '256GB', price: 740000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 9 Pro 128GB', brand: 'Google', storage: '128GB', price: 670000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 9 256GB', brand: 'Google', storage: '256GB', price: 640000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 9 128GB', brand: 'Google', storage: '128GB', price: 580000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 8 Pro 128GB', brand: 'Google', storage: '128GB', price: 480000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 8 128GB', brand: 'Google', storage: '128GB', price: 360000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 7 Pro 128GB', brand: 'Google', storage: '128GB', price: 390000, conditionType: 'UK Used' },
-  { name: 'Google Pixel 7 128GB', brand: 'Google', storage: '128GB', price: 300000, conditionType: 'UK Used' },
+  // ==========================================
+  // GOOGLE PIXEL
+  // ==========================================
+  { name: 'Google Pixel 9 Pro XL 256GB', brand: 'Google', storage: '256GB', price: 780000, conditionType: 'UK Used', series: 'Pixel 9' },
+  { name: 'Google Pixel 9 Pro XL 128GB', brand: 'Google', storage: '128GB', price: 690000, conditionType: 'UK Used', series: 'Pixel 9' },
+  { name: 'Google Pixel 9 Pro 256GB', brand: 'Google', storage: '256GB', price: 740000, conditionType: 'UK Used', series: 'Pixel 9' },
+  { name: 'Google Pixel 9 Pro 128GB', brand: 'Google', storage: '128GB', price: 670000, conditionType: 'UK Used', series: 'Pixel 9' },
+  { name: 'Google Pixel 9 256GB', brand: 'Google', storage: '256GB', price: 640000, conditionType: 'UK Used', series: 'Pixel 9' },
+  { name: 'Google Pixel 9 128GB', brand: 'Google', storage: '128GB', price: 580000, conditionType: 'UK Used', series: 'Pixel 9' },
+  { name: 'Google Pixel 8 Pro 128GB', brand: 'Google', storage: '128GB', price: 480000, conditionType: 'UK Used', series: 'Pixel 8' },
+  { name: 'Google Pixel 8 128GB', brand: 'Google', storage: '128GB', price: 360000, conditionType: 'UK Used', series: 'Pixel 8' },
+  { name: 'Google Pixel 7 Pro 128GB', brand: 'Google', storage: '128GB', price: 390000, conditionType: 'UK Used', series: 'Pixel 7' },
+  { name: 'Google Pixel 7 128GB', brand: 'Google', storage: '128GB', price: 300000, conditionType: 'UK Used', series: 'Pixel 7' },
+  { name: 'Google Pixel 6 Pro 128GB', brand: 'Google', storage: '128GB', price: 260000, conditionType: 'UK Used', series: 'Pixel 6' },
+  { name: 'Google Pixel 6 128GB', brand: 'Google', storage: '128GB', price: 210000, conditionType: 'UK Used', series: 'Pixel 6' },
 ];

@@ -9,7 +9,6 @@ import {
   Check,
   MessageSquare,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';

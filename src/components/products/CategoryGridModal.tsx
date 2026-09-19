@@ -5,6 +5,7 @@ import { Search, ArrowUpDown, Filter, X } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { Modal } from '../common/Modal';
 import { ProductCard } from './ProductCard';
+import { matchProduct } from '../../utils/searchUtils';
 
 interface CategoryGridModalProps {
   isOpen: boolean;
@@ -29,15 +30,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
   const [sortBy, setSortBy] = useState<'default' | 'price-low' | 'price-high'>('default');
 
   const filteredProducts = products
-    .filter((p) => {
-      const q = searchQuery.toLowerCase();
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        (p.storage && p.storage.toLowerCase().includes(q)) ||
-        (p.condition && p.condition.toLowerCase().includes(q))
-      );
-    })
+    .filter((p) => matchProduct(p, searchQuery))
     .sort((a, b) => {
       const getNum = (p: typeof a) => (typeof p.price === 'number' ? p.price : 0);
       if (sortBy === 'price-low') {

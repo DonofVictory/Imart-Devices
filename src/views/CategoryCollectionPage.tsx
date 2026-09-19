@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Search, ArrowUpDown, Filter, X } from 'lucide-react';
+import { ArrowLeft, Search, ArrowUpDown, Filter, X, RotateCcw } from 'lucide-react';
 import type { Product } from '../types/product';
 import { ProductCard } from '../components/products/ProductCard';
 import { Button } from '../components/common/Button';
+import { matchProduct, getSuggestedProducts } from '../utils/searchUtils';
 
 interface CategoryCollectionPageProps {
   title: string;
@@ -25,7 +26,7 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'price-low' | 'price-high'>('default');
-  const [conditionFilter, setConditionFilter] = useState<'all' | 'Brand New' | 'UK Used'>('all');
+  const [conditionFilter, setConditionFilter] = useState<'all' | 'Brand New' | 'UK Used' | 'Good Deal'>('all');
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -33,19 +34,20 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
 
   const filteredProducts = products
     .filter((p) => {
-      const q = searchQuery.toLowerCase();
-      const matchesSearch =
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        (p.storage && p.storage.toLowerCase().includes(q)) ||
-        (p.condition && p.condition.toLowerCase().includes(q));
+      const matchesSearch = matchProduct(p, searchQuery);
 
       const matchesCondition =
         conditionFilter === 'all' ||
         (conditionFilter === 'Brand New' &&
           (p.conditionType === 'Brand New' || p.condition === 'Brand New')) ||
+        (conditionFilter === 'Good Deal' &&
+          (p.conditionType === 'Good Deal' || p.condition === 'Good Deal' || p.badge?.toLowerCase().includes('good deal'))) ||
         (conditionFilter === 'UK Used' &&
-          (p.conditionType !== 'Brand New' && p.condition !== 'Brand New'));
+          p.conditionType !== 'Brand New' &&
+          p.condition !== 'Brand New' &&
+          p.conditionType !== 'Good Deal' &&
+          p.condition !== 'Good Deal' &&
+          !p.badge?.toLowerCase().includes('good deal'));
 
       return matchesSearch && matchesCondition;
     })
@@ -59,6 +61,8 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
       }
       return 0;
     });
+
+  const suggestedProducts = filteredProducts.length === 0 ? getSuggestedProducts(products, searchQuery, undefined, 4) : [];
 
   return (
     <div className="pt-24 pb-20 min-h-screen w-full bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 transition-colors">
@@ -98,31 +102,37 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
             <button
               onClick={() => setConditionFilter('all')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${
-                conditionFilter === 'all'
-                  ? 'bg-rose-900 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${conditionFilter === 'all'
+                ? 'bg-rose-900 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
             >
               All Devices ({products.length})
             </button>
             <button
               onClick={() => setConditionFilter('Brand New')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${
-                conditionFilter === 'Brand New'
-                  ? 'bg-rose-900 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${conditionFilter === 'Brand New'
+                ? 'bg-rose-900 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
             >
               Brand New
             </button>
             <button
+              onClick={() => setConditionFilter('Good Deal')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${conditionFilter === 'Good Deal'
+                ? 'bg-rose-900 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+            >
+              Good Deals
+            </button>
+            <button
               onClick={() => setConditionFilter('UK Used')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${
-                conditionFilter === 'UK Used'
-                  ? 'bg-rose-900 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-normal transition-all shrink-0 cursor-pointer ${conditionFilter === 'UK Used'
+                ? 'bg-rose-900 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
             >
               UK Used
             </button>
@@ -183,25 +193,58 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
             ))}
           </div>
         ) : (
-          <div className="py-20 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8">
-            <Filter className="w-12 h-12 text-slate-400 mx-auto mb-3 opacity-60" />
-            <h3 className="text-lg font-normal text-slate-900 dark:text-white font-heading">
-              No matching devices found
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-6 font-normal">
-              No products found for "{searchQuery}". Try searching for another storage or clearing the filter.
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="font-normal"
-              onClick={() => {
-                setSearchQuery('');
-                setConditionFilter('all');
-              }}
-            >
-              Reset Filters
-            </Button>
+          <div className="space-y-10">
+            <div className="py-16 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
+              <Filter className="w-12 h-12 text-rose-800 dark:text-rose-400 mx-auto mb-3 opacity-80" />
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white font-heading">
+                {searchQuery ? `No matching devices for "${searchQuery}"` : 'No devices found'}
+              </h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1 mb-6 font-normal">
+                {searchQuery
+                  ? 'We couldn’t find an exact match in this collection. Here are other devices you might like:'
+                  : 'Try changing the condition filter to view available items.'}
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                onClick={() => {
+                  setSearchQuery('');
+                  setConditionFilter('all');
+                }}
+              >
+                Reset Filters
+              </Button>
+            </div>
+
+            {/* Suggestions */}
+            {suggestedProducts.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div>
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
+                      You Might Also Like
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Popular options from this catalogue
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-stretch">
+                  {suggestedProducts.map((product) => (
+                    <div key={product.id} className="w-full h-full flex">
+                      <ProductCard
+                        product={product}
+                        className="w-full h-full"
+                        onSelectProduct={onSelectProduct}
+                        onNotifyMe={onNotifyMe}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
