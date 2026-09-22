@@ -43,17 +43,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   const handleNavClick = (id: string) => {
-    onNavigate(id);
     setMobileMenuOpen(false);
+    setTimeout(() => {
+      onNavigate(id);
+    }, 60);
   };
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${scrolled
           ? "bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 py-3"
           : "bg-transparent py-4"
-      }`}
+        }`}
     >
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
@@ -75,11 +76,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={link.id}
                   id={`nav-link-${link.id}`}
                   onClick={() => handleNavClick(link.id)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer relative ${
-                    isActive
+                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer relative ${isActive
                       ? "text-rose-950 dark:text-rose-200 font-semibold"
                       : "text-slate-600 dark:text-slate-300 hover:text-rose-900 dark:hover:text-rose-300"
-                  }`}
+                    }`}
                 >
                   {isActive && (
                     <motion.div
@@ -100,7 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="nav-tour-btn"
                 onClick={onStartTour}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-950 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-200/80 dark:border-rose-950 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-950 dark:text-rose-300 bg-rose-100/60 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-200/80 dark:border-rose-950 transition-colors cursor-pointer"
                 title="Quick Website Tour"
               >
                 <HelpCircle className="w-4 h-4 text-rose-900 dark:text-rose-400" />
@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 id="nav-tour-mobile-btn"
                 onClick={onStartTour}
-                className="p-2 rounded-xl text-rose-900 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
+                className="p-2 rounded-lg text-rose-900 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
                 title="Quick Website Tour"
               >
                 <HelpCircle className="w-5 h-5" />
@@ -138,7 +138,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="mobile-nav-toggle"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
+              className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? (
@@ -165,11 +165,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  className={`text-left px-4 py-3 rounded-xl text-base font-medium transition-colors ${
-                    activeSection === link.id
+                  className={`text-left px-4 py-3 rounded-lg text-base font-medium transition-colors ${activeSection === link.id
                       ? "bg-rose-100 dark:bg-rose-950/80 text-rose-950 dark:text-rose-300 font-bold"
                       : "text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                  }`}
+                    }`}
                 >
                   {link.name}
                 </button>

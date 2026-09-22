@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Bell, CheckCircle, Mail, Phone } from 'lucide-react';
 import type { Product } from '../../types/product';
@@ -16,6 +16,19 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  // Auto-dismiss the success modal after 3 seconds
+  useEffect(() => {
+    if (submitted) {
+      const timer = setTimeout(() => {
+        setSubmitted(false);
+        setEmail('');
+        setPhone('');
+        onClose();
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [submitted, onClose]);
 
   if (!isOpen || !product) return null;
 
@@ -49,7 +62,7 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 z-10"
+          className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 z-10"
         >
           <button
             onClick={handleClose}
@@ -77,7 +90,7 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
             </div>
           ) : (
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
+              <div className="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <Bell className="w-6 h-6" />
               </div>
 
@@ -100,7 +113,7 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
                     />
                   </div>
                 </div>
@@ -116,7 +129,7 @@ export const NotifyModal: React.FC<NotifyModalProps> = ({ isOpen, onClose, produ
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+234 800 000 0000"
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
                     />
                   </div>
                 </div>

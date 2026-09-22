@@ -31,7 +31,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             className={twMerge(
               clsx(
-                'w-full rounded-xl border bg-white dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm transition-colors',
+                'w-full rounded-lg border bg-white dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm transition-colors',
                 'focus:outline-none focus:ring-2 focus:ring-rose-800 focus:border-transparent',
                 'placeholder:text-slate-400 dark:placeholder:text-slate-500',
                 leftIcon ? 'pl-10' : 'pl-4',

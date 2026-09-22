@@ -60,7 +60,7 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             transition={{ type: 'spring', duration: 0.3 }}
-            className={`relative w-full ${widths[maxWidth]} bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/80 rounded-2xl p-6 overflow-hidden z-10`}
+            className={`relative w-full ${widths[maxWidth]} bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/80 rounded-xl p-6 overflow-hidden z-10`}
           >
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 font-heading">
@@ -68,7 +68,7 @@ export const Modal: React.FC<ModalProps> = ({
               </h3>
               <button
                 onClick={onClose}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 aria-label="Close dialog"
               >
                 <X className="w-5 h-5" />

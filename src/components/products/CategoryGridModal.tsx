@@ -45,9 +45,9 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="2xl">
       <div className="space-y-6">
-        
+
         {/* Header Description & Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-rose-50/60 dark:bg-slate-900/60 p-4 rounded-2xl border border-rose-100 dark:border-rose-900/40">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-rose-50/60 dark:bg-slate-900/60 p-4 rounded-xl border border-rose-100 dark:border-rose-900/40">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-heading">
               All {title} ({filteredProducts.length})
@@ -69,7 +69,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
                 placeholder="Search model or storage..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-white dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-rose-200/80 dark:border-rose-900/60 bg-white dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
               />
               {searchQuery && (
                 <button
@@ -86,7 +86,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'default' | 'price-low' | 'price-high')}
-                className="appearance-none bg-white dark:bg-slate-950 border border-rose-200/80 dark:border-rose-900/60 text-xs font-semibold text-slate-700 dark:text-slate-300 py-1.5 pl-3 pr-8 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                className="appearance-none bg-white dark:bg-slate-950 border border-rose-200/80 dark:border-rose-900/60 text-xs font-semibold text-slate-700 dark:text-slate-300 py-1.5 pl-3 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
               >
                 <option value="default">Default Sort</option>
                 <option value="price-low">Price: Low to High</option>
@@ -121,10 +121,10 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
           <div className="py-16 text-center">
             <Filter className="w-10 h-10 text-slate-400 mx-auto mb-3 opacity-60" />
             <h4 className="text-base font-semibold text-slate-900 dark:text-white font-heading">
-              No matching products found
+              {searchQuery ? `No results found for "${searchQuery}"` : 'No matching products found'}
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto mt-1">
-              Try adjusting your search keywords or cleared filters.
+              {searchQuery ? 'Try searching by a different model name or storage capacity.' : 'Try adjusting your filters.'}
             </p>
           </div>
         )}

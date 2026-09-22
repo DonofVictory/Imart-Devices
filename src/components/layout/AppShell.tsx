@@ -31,6 +31,24 @@ export function AppShell({ children }: AppShellProps) {
     }
   }, []);
 
+  const scrollToSection = (targetId: string) => {
+    if (targetId === 'hero') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const element = document.getElementById(targetId);
+    if (element) {
+      const navbarOffset = 75;
+      const elementTop = element.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: Math.max(0, elementTop - navbarOffset),
+        behavior: 'smooth',
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   // Update active section based on current route
   useEffect(() => {
     if (pathname === '/swap') {
@@ -38,7 +56,16 @@ export function AppShell({ children }: AppShellProps) {
     } else if (pathname === '/contact') {
       setActiveSection('contact');
     } else if (pathname === '/') {
-      setActiveSection('hero');
+      const hash = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
+      if (hash === 'devices') {
+        setActiveSection('devices');
+        const timer = setTimeout(() => {
+          scrollToSection('devices');
+        }, 150);
+        return () => clearTimeout(timer);
+      } else {
+        setActiveSection('hero');
+      }
     }
   }, [pathname]);
 
@@ -51,12 +78,7 @@ export function AppShell({ children }: AppShellProps) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (target === 'hero' || target === 'devices') {
       if (pathname === '/') {
-        const element = document.getElementById(target);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        scrollToSection(target);
       } else {
         router.push(`/#${target}`);
       }

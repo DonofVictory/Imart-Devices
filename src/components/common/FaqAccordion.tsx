@@ -80,7 +80,7 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({
           return (
             <div
               key={index}
-              className="border border-slate-200 dark:border-slate-800/80 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50 overflow-hidden transition-colors"
+              className="border border-slate-200 dark:border-slate-800/80 rounded-xl bg-slate-50/50 dark:bg-slate-900/50 overflow-hidden transition-colors"
             >
               <button
                 type="button"

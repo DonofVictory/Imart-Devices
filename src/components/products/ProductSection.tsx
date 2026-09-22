@@ -73,7 +73,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
   const suggestedProducts = products.length === 0 ? getProductSuggestions(searchQuery, selectedCategory, 8) : [];
 
   return (
-    <section id="devices" className="py-8 md:py-16">
+    <section id="devices" className="py-8 md:py-16 scroll-mt-24 sm:scroll-mt-28">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
@@ -106,7 +106,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
 
         {/* Error State */}
         {error && (
-          <div className="my-10 p-8 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-center flex flex-col items-center gap-3">
+          <div className="my-10 p-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-center flex flex-col items-center gap-3">
             <p className="text-sm font-semibold text-rose-900 dark:text-rose-400">{error}</p>
             <Button variant="outline" size="sm" onClick={onRetry} leftIcon={<RefreshCcw className="w-4 h-4" />}>
               Try Again
@@ -126,8 +126,8 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
         {/* Empty State with Suggestions */}
         {!loading && !error && products.length === 0 && (
           <div className="space-y-10 my-8">
-            <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-4 shadow-sm">
-              <div className="w-16 h-16 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center">
+            <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-900/60 text-center flex flex-col items-center justify-center gap-4 shadow-sm">
+              <div className="w-16 h-16 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center">
                 <Smartphone className="w-8 h-8" />
               </div>
               <div className="max-w-md">
@@ -136,7 +136,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 </h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
                   {searchQuery
-                    ? 'We couldn’t find an exact match for your search, but you might also like these popular devices below:'
+                    ? 'No exact match was found for your search query. You may like these top recommended devices below:'
                     : 'No devices found in this category. Try switching categories or clearing your filters.'}
                 </p>
               </div>
@@ -161,7 +161,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                 <div className="flex items-center gap-2 mb-6">
                   <div>
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
-                      You Might Also Like
+                      You May Like...
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       Popular and recommended devices available right now
@@ -189,7 +189,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
         {/* 1. FILTERED SEARCH / CATEGORY GRID VIEW */}
         {!loading && !error && isFiltered && (
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 p-4 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/40">
               <div>
                 <span className="text-xs uppercase tracking-wider text-rose-900 dark:text-rose-400 font-medium">
                   {selectedCategory !== 'all' ? `Category: ${selectedCategory.toUpperCase()}` : 'Search Results'}
@@ -203,7 +203,7 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
                   onSearchChange('');
                   onCategoryChange('all');
                 }}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer self-start sm:self-auto"
               >
                 <span>Show All Categories (All Devices)</span>
               </button>

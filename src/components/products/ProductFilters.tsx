@@ -30,21 +30,19 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({
           <button
             key={cat.id}
             onClick={() => onCategoryChange(selectedCategory === cat.id && cat.id !== 'all' ? 'all' : cat.id)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
-              isActive
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${isActive
                 ? 'bg-rose-900 text-white dark:bg-rose-900'
                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-rose-800 dark:hover:border-rose-800'
-            }`}
+              }`}
           >
             {cat.icon}
             <span>{cat.label}</span>
             {cat.badge && (
               <span
-                className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-medium ${
-                  isActive
+                className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-medium ${isActive
                     ? 'bg-rose-950 text-rose-100'
                     : 'bg-rose-100 dark:bg-rose-950 text-rose-950 dark:text-rose-300'
-                }`}
+                  }`}
               >
                 {cat.badge}
               </span>

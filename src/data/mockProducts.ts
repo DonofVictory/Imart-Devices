@@ -95,7 +95,7 @@ export const MOCK_PRODUCTS: Product[] = [
     storage: '256GB',
     condition: 'Brand New',
     conditionType: 'Brand New',
-    price: 'TBD',
+    price: 2250000,
     status: 'available',
     image: '/images/IPhone_17_Pro_(Silver)_-_Backside.jpg',
     description: 'Brand new non-active iPhone 18 Pro 256GB with Physical SIM + eSIM support in premium finish.',

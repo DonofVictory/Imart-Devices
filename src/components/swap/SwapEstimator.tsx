@@ -10,8 +10,10 @@ import {
   MessageSquare,
   ShieldCheck,
   TrendingUp,
+  TrendingDown,
   ArrowDownUp,
   Wrench,
+  Coins,
 } from 'lucide-react';
 import {
   BRANDS,
@@ -27,8 +29,17 @@ import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import type { ProductBrand, ProductCondition } from '../../types/product';
 
+const SWAP_STORAGE_KEY = 'imart_swap_saved_session';
+
 export const SwapEstimator: React.FC = () => {
-  const { state, result, errorMessage, runEstimate, resetEstimator: baseResetEstimator } = useSwapEstimator();
+  const {
+    state,
+    result,
+    errorMessage,
+    runEstimate,
+    restoreResult,
+    resetEstimator: baseResetEstimator,
+  } = useSwapEstimator();
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Current Device State - Default to empty placeholder state
@@ -59,6 +70,75 @@ export const SwapEstimator: React.FC = () => {
   const batteryChangedId = useId();
   const targetBrandId = useId();
   const targetDeviceId = useId();
+
+  // Restore saved session after page refresh
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SWAP_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.currentBrand) setCurrentBrand(saved.currentBrand);
+        if (saved.currentDevice) setCurrentDevice(saved.currentDevice);
+        if (saved.currentStorage) setCurrentStorage(saved.currentStorage);
+        if (saved.currentCondition) setCurrentCondition(saved.currentCondition);
+        if (saved.screenCondition) setScreenCondition(saved.screenCondition);
+        if (saved.batteryHealth) setBatteryHealth(saved.batteryHealth);
+        if (saved.biometricsStatus) setBiometricsStatus(saved.biometricsStatus);
+        if (saved.screenChanged) setScreenChanged(saved.screenChanged);
+        if (saved.batteryChanged) setBatteryChanged(saved.batteryChanged);
+        if (saved.targetBrand) setTargetBrand(saved.targetBrand);
+        if (saved.selectedTargetKey) setSelectedTargetKey(saved.selectedTargetKey);
+
+        if (saved.result) {
+          restoreResult(saved.result);
+        }
+      }
+    } catch (err) {
+      console.warn('Unable to load saved swap session:', err);
+    }
+  }, []);
+
+  // Auto-persist inputs when modified
+  useEffect(() => {
+    if (state !== 'result' && (currentBrand || currentDevice || currentStorage)) {
+      try {
+        const raw = localStorage.getItem(SWAP_STORAGE_KEY);
+        const existing = raw ? JSON.parse(raw) : {};
+        localStorage.setItem(
+          SWAP_STORAGE_KEY,
+          JSON.stringify({
+            ...existing,
+            currentBrand,
+            currentDevice,
+            currentStorage,
+            currentCondition,
+            screenCondition,
+            batteryHealth,
+            biometricsStatus,
+            screenChanged,
+            batteryChanged,
+            targetBrand,
+            selectedTargetKey,
+          })
+        );
+      } catch (err) {
+        // ignore storage errors
+      }
+    }
+  }, [
+    currentBrand,
+    currentDevice,
+    currentStorage,
+    currentCondition,
+    screenCondition,
+    batteryHealth,
+    biometricsStatus,
+    screenChanged,
+    batteryChanged,
+    targetBrand,
+    selectedTargetKey,
+    state,
+  ]);
 
   // Automatically scroll the estimator into view when result is calculated
   useEffect(() => {
@@ -102,6 +182,11 @@ export const SwapEstimator: React.FC = () => {
   };
 
   const handleReset = () => {
+    try {
+      localStorage.removeItem(SWAP_STORAGE_KEY);
+    } catch (err) {
+      console.warn('Unable to clear swap session:', err);
+    }
     setCurrentBrand('');
     setCurrentDevice('');
     setCurrentStorage('');
@@ -117,7 +202,7 @@ export const SwapEstimator: React.FC = () => {
     baseResetEstimator();
   };
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
     // Validate all required inputs
     if (!currentBrand) {
       setValidationError('Please select your current device brand.');
@@ -156,13 +241,13 @@ export const SwapEstimator: React.FC = () => {
       return;
     }
     if (!selectedTarget) {
-      setValidationError('Please select your dream target upgrade device.');
+      setValidationError('Please select your target device.');
       return;
     }
 
     setValidationError(null);
 
-    runEstimate({
+    const calcResult = await runEstimate({
       currentBrand,
       currentDevice,
       currentStorage,
@@ -177,13 +262,39 @@ export const SwapEstimator: React.FC = () => {
       targetStorage: selectedTarget.storage,
       targetConditionType: selectedTarget.conditionType,
     });
+
+    if (calcResult) {
+      try {
+        localStorage.setItem(
+          SWAP_STORAGE_KEY,
+          JSON.stringify({
+            currentBrand,
+            currentDevice,
+            currentStorage,
+            currentCondition,
+            screenCondition,
+            batteryHealth,
+            biometricsStatus,
+            screenChanged,
+            batteryChanged,
+            targetBrand,
+            selectedTargetKey,
+            result: calcResult,
+          })
+        );
+      } catch (err) {
+        console.warn('Unable to persist swap session:', err);
+      }
+    }
   };
 
   const generateWhatsAppUrl = () => {
     if (!result) return '#';
     const screenInfo = result.screenChanged === 'Yes' ? '%0A🛠️ *Screen Changed:* Yes' : '%0A🛠️ *Screen Changed:* No (Original)';
     const batteryInfo = result.batteryChanged === 'Yes' ? '%0A🔋 *Battery Changed:* Yes' : '%0A🔋 *Battery Changed:* No (Original)';
-    const message = `Hello iMart Devices, I would like to lock in a Swap Trade-In Deal!%0A%0A🔄 *My Device:* ${result.currentDeviceName} (${result.currentDeviceStorage}, ${result.currentDeviceCondition})${screenInfo}${batteryInfo}%0A🎯 *Desired Device:* ${result.targetDeviceName}%0A⚡ *${result.isUpgrade ? 'Estimated Balance to Top-Up' : 'Estimated Cash Back to Me'}:* ${formatCurrency(result.netDifference)}%0A%0APlease let me know the nearest inspection store location!`;
+    const dealType = result.isUpgrade ? 'Device Upgrade (Trade-In Top-Up)' : 'Device Downgrade (Cash Back Surplus)';
+    const balanceText = result.isUpgrade ? 'Estimated Balance to Top-Up' : 'Estimated Cash Back to Me';
+    const message = `Hello iMart Devices, I would like to lock in a ${dealType} Deal!%0A%0A🔄 *My Trade-In Device:* ${result.currentDeviceName} (${result.currentDeviceStorage}, ${result.currentDeviceCondition})${screenInfo}${batteryInfo}%0A🎯 *Desired Device:* ${result.targetDeviceName} (${result.targetConditionType || 'Standard'})%0A⚡ *${balanceText}:* ${formatCurrency(result.netDifference)}%0A%0APlease let me know the nearest store inspection location!`;
     return `https://wa.me/2349091735644?text=${message}`;
   };
 
@@ -191,7 +302,7 @@ export const SwapEstimator: React.FC = () => {
     <div
       ref={containerRef}
       id="swap-estimator-card"
-      className="w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm scroll-mt-24"
+      className="w-full bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-sm scroll-mt-24"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
         <div>
@@ -199,7 +310,7 @@ export const SwapEstimator: React.FC = () => {
             Device Swap Estimator
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Select your current phone specs, tell us about its condition, and pick your dream upgrade.
+            Select your current phone specs, tell us about its condition, and calculate your swap estimate or cash-back payout.
           </p>
         </div>
 
@@ -225,34 +336,69 @@ export const SwapEstimator: React.FC = () => {
             exit={{ opacity: 0, y: -20 }}
             className="pt-8 space-y-8"
           >
-            {/* Top Highlight Banner */}
-            <div className="p-6 sm:p-8 rounded-2xl border text-white relative overflow-hidden bg-[#7B1123] dark:bg-[#4A0812] border-[#91182B] dark:border-[#5C0D1A]">
-              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-bold font-heading text-white mt-1">
-                    {result.isUpgrade ? 'Estimated Cash Balance to Top-Up' : 'Estimated Cash Back to You'}
-                  </h3>
-                  <div className="text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 font-heading">
-                    {formatCurrency(result.netDifference)}
+            {/* Top Highlight Banner with Balance and Disclaimer */}
+            <div
+              className={`p-6 sm:p-8 rounded-xl border text-white relative overflow-hidden ${result.isUpgrade
+                ? 'bg-[#7B1123] dark:bg-[#4A0812] border-[#91182B] dark:border-[#5C0D1A]'
+                : 'bg-emerald-900 dark:bg-emerald-950 border-emerald-700/80 dark:border-emerald-800/80'
+                }`}
+            >
+              <div className="relative z-10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div>
+                    {/* Deal Category Pill */}
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2 bg-white/20 text-white backdrop-blur-sm">
+                      {result.isUpgrade ? (
+                        <>
+                          <TrendingUp className="w-3.5 h-3.5" />
+                          <span>Device Upgrade</span>
+                        </>
+                      ) : (
+                        <>
+
+
+                        </>
+                      )}
+                    </div>
+
+                    <h3 className="text-xl sm:text-2xl font-bold font-heading text-white">
+                      {result.isUpgrade ? 'Estimated Cash Balance to Top-Up' : 'Estimated Cash Back to You'}
+                    </h3>
+                    <div className="text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 font-heading">
+                      {formatCurrency(result.netDifference)}
+                    </div>
+                    <p className="text-xs sm:text-sm text-white/80 mt-2 max-w-lg">
+                      {result.isUpgrade
+                        ? 'Your trade-in valuation has been deducted from the target device price. Complete the remaining balance upon store exchange.'
+                        : 'Your trade-in valuation exceeds the target device price! You will receive this estimated cash back balance paid directly to you on handover.'}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    <a
+                      href={generateWhatsAppUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg"
+                        leftIcon={<MessageSquare className="w-5 h-5" />}
+                        rightIcon={<ArrowRight className="w-5 h-5" />}
+                      >
+                        Lock In Deal on WhatsApp
+                      </Button>
+                    </a>
                   </div>
                 </div>
 
-                <div className="shrink-0">
-                  <a
-                    href={generateWhatsAppUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button
-                      variant="primary"
-                      size="lg"
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
-                      leftIcon={<MessageSquare className="w-5 h-5" />}
-                      rightIcon={<ArrowRight className="w-5 h-5" />}
-                    >
-                      Lock In Deal on WhatsApp
-                    </Button>
-                  </a>
+                {/* Final Swap Valuation Disclaimer inside the Balance Card */}
+                <div className="mt-6 pt-4 border-t border-white/20 flex items-center gap-2 text-xs text-white/90">
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-amber-300" />
+                  <span>
+                    <strong className="font-semibold text-white">Disclaimer:</strong> Final swap valuation is confirmed following a quick physical check and diagnostic inspection at our store.
+                  </span>
                 </div>
               </div>
             </div>
@@ -260,7 +406,7 @@ export const SwapEstimator: React.FC = () => {
             {/* Comparison Side-by-Side Breakdown */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Current Device Box */}
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
                 <div className="flex items-center justify-between mb-4">
                   <Badge variant="neutral">Your Current Trade-In</Badge>
                   <Smartphone className="w-5 h-5 text-slate-400" />
@@ -272,6 +418,10 @@ export const SwapEstimator: React.FC = () => {
                   <span>{result.currentDeviceStorage}</span>
                   <span>•</span>
                   <span>{result.currentDeviceCondition} Condition</span>
+                  <span>•</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    Est. Value: {formatCurrency(result.estimatedTradeValue)}
+                  </span>
                 </div>
 
                 {/* Replacement status badges */}
@@ -292,10 +442,20 @@ export const SwapEstimator: React.FC = () => {
               </div>
 
               {/* Target Device Box */}
-              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
                 <div className="flex items-center justify-between mb-4">
-                  <Badge variant="rose">Target Upgrade Device</Badge>
-                  <TrendingUp className="w-5 h-5 text-rose-500" />
+                  {result.isUpgrade ? (
+                    <Badge variant="rose">Target Upgrade Device</Badge>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+                      Target Downgrade Device
+                    </span>
+                  )}
+                  {result.isUpgrade ? (
+                    <TrendingUp className="w-5 h-5 text-rose-500" />
+                  ) : (
+                    <TrendingDown className="w-5 h-5 text-emerald-500" />
+                  )}
                 </div>
                 <h4 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
                   {result.targetDeviceName}
@@ -308,17 +468,17 @@ export const SwapEstimator: React.FC = () => {
                       <span>{result.targetConditionType}</span>
                     </>
                   )}
+                  <span>•</span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    Store Price: {formatCurrency(result.targetDeviceRetailPrice)}
+                  </span>
                 </div>
               </div>
             </div>
 
             {/* Trust Points */}
-            <div className="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-700 dark:text-slate-300">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-rose-800 dark:text-rose-400 shrink-0" />
-                <span>Final swap valuation is confirmed following a quick physical check and diagnostic inspection at our store.</span>
-              </div>
-              <Button variant="ghost" size="sm" onClick={handleReset}>
+            <div className="p-2 rounded-lg">
+              <Button variant="primary" size="sm" onClick={handleReset}>
                 Recalculate
               </Button>
             </div>
@@ -354,11 +514,10 @@ export const SwapEstimator: React.FC = () => {
                       key={brand}
                       type="button"
                       onClick={() => handleBrandChange(brand)}
-                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                        currentBrand === brand
-                          ? 'bg-rose-900 text-white shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
+                      className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${currentBrand === brand
+                        ? 'bg-rose-900 text-white shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
                     >
                       {brand}
                     </button>
@@ -377,7 +536,7 @@ export const SwapEstimator: React.FC = () => {
                     value={currentDevice}
                     onChange={(e) => handleDeviceChange(e.target.value)}
                     disabled={!currentBrand}
-                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="" disabled>
                       {currentBrand ? '-- Select Device Model --' : '-- Select Brand First --'}
@@ -501,7 +660,7 @@ export const SwapEstimator: React.FC = () => {
                       setValidationError(null);
                     }}
                     disabled={!currentDevice}
-                    className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="" disabled>
                       {currentDevice ? '-- Select Storage Capacity --' : '-- Select Model First --'}
@@ -530,7 +689,7 @@ export const SwapEstimator: React.FC = () => {
                     setCurrentCondition(e.target.value as ProductCondition);
                     setValidationError(null);
                   }}
-                  className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                  className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
                 >
                   <option value="" disabled>
                     -- Select Overall Condition --
@@ -544,7 +703,7 @@ export const SwapEstimator: React.FC = () => {
               </div>
 
               {/* Detailed Specs Quick Selects */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 <div>
                   <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
                     Screen / Glass Condition <span className="text-rose-600">*</span>
@@ -555,7 +714,7 @@ export const SwapEstimator: React.FC = () => {
                       setScreenCondition(e.target.value);
                       setValidationError(null);
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
+                    className="w-full rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
                   >
                     <option value="" disabled>
                       -- Select Screen Condition --
@@ -576,7 +735,7 @@ export const SwapEstimator: React.FC = () => {
                       setBatteryHealth(e.target.value);
                       setValidationError(null);
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
+                    className="w-full rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
                   >
                     <option value="" disabled>
                       -- Select Battery Health --
@@ -597,7 +756,7 @@ export const SwapEstimator: React.FC = () => {
                       setBiometricsStatus(e.target.value);
                       setValidationError(null);
                     }}
-                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
+                    className="w-full rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs px-3 py-2 text-slate-800 dark:text-slate-200"
                   >
                     <option value="" disabled>
                       -- Select Biometrics Status --
@@ -609,7 +768,7 @@ export const SwapEstimator: React.FC = () => {
               </div>
 
               {/* REPLACED PARTS INSPECTION SECTION */}
-              <div className="p-5 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50">
+              <div className="p-5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/50">
                 <div className="flex items-center gap-2 mb-3">
                   <Wrench className="w-4 h-4 text-rose-800 dark:text-rose-400" />
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
@@ -633,7 +792,7 @@ export const SwapEstimator: React.FC = () => {
                         setScreenChanged(e.target.value as 'Yes' | 'No');
                         setValidationError(null);
                       }}
-                      className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                      className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
                     >
                       <option value="" disabled>
                         -- Select (Yes / No) --
@@ -658,7 +817,7 @@ export const SwapEstimator: React.FC = () => {
                         setBatteryChanged(e.target.value as 'Yes' | 'No');
                         setValidationError(null);
                       }}
-                      className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                      className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
                     >
                       <option value="" disabled>
                         -- Select (Yes / No) --
@@ -685,7 +844,7 @@ export const SwapEstimator: React.FC = () => {
               {/* Target Brand Selection Tabs */}
               <div className="mb-4">
                 <label className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
-                  Filter Target by Brand
+                  Select Device Brand
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {(['all', 'Apple', 'Samsung', 'Google'] as const).map((b) => (
@@ -693,11 +852,10 @@ export const SwapEstimator: React.FC = () => {
                       key={b}
                       type="button"
                       onClick={() => handleTargetBrandChange(b)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                        targetBrand === b
-                          ? 'bg-rose-900 text-white shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${targetBrand === b
+                        ? 'bg-rose-900 text-white shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
                     >
                       {b === 'all' ? 'All Brands' : b}
                     </button>
@@ -719,12 +877,12 @@ export const SwapEstimator: React.FC = () => {
                     setSelectedTargetKey(e.target.value);
                     setValidationError(null);
                   }}
-                  className="w-full appearance-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                  className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
                 >
                   <option value="" disabled>
                     {targetBrand === 'all' ? '-- Select Target Upgrade Device --' : `-- Select ${targetBrand} Device --`}
                   </option>
-                  
+
                   {/* When ALL is selected, show organized optgroups */}
                   {targetBrand === 'all' && (
                     <>
@@ -845,7 +1003,7 @@ export const SwapEstimator: React.FC = () => {
 
             {/* Error Message (Validation or Server) */}
             {(validationError || errorMessage) && (
-              <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2">
+              <div className="p-4 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{validationError || errorMessage}</span>
               </div>

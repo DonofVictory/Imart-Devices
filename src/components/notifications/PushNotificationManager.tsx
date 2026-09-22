@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, BellRing, Check, X } from 'lucide-react';
+import OneSignal from 'react-onesignal';
 import { Button } from '@/components/common/Button';
 
 const STORAGE_DISMISS_KEY = 'imart_push_prompt_dismissed_time';
@@ -20,6 +21,16 @@ export const PushNotificationManager: React.FC = () => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
       setIsSupported(true);
       setPermission(Notification.permission);
+
+      const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
+      if (oneSignalAppId) {
+        OneSignal.init({
+          appId: oneSignalAppId,
+          allowLocalhostAsSecureOrigin: true,
+        }).catch((err) => {
+          console.warn('OneSignal init error:', err);
+        });
+      }
 
       // Check if user previously dismissed prompt recently
       const dismissedTime = localStorage.getItem(STORAGE_DISMISS_KEY);
@@ -41,7 +52,16 @@ export const PushNotificationManager: React.FC = () => {
     setIsRequesting(true);
 
     try {
-      const result = await Notification.requestPermission();
+      const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
+      let result: NotificationPermission = 'default';
+
+      if (oneSignalAppId) {
+        await OneSignal.Notifications.requestPermission();
+        result = Notification.permission;
+      } else {
+        result = await Notification.requestPermission();
+      }
+
       setPermission(result);
       setShowPrompt(false);
 
@@ -51,7 +71,7 @@ export const PushNotificationManager: React.FC = () => {
         // Send a native welcome deal notification
         if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
           navigator.serviceWorker.ready.then((registration) => {
-            registration.showNotification('🎉 iMart Deal Alerts Activated!', {
+            registration.showNotification('iMart Deal Alerts Activated!', {
               body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
               icon: '/favicon.svg',
               badge: '/favicon.svg',
@@ -59,7 +79,7 @@ export const PushNotificationManager: React.FC = () => {
           });
         } else {
           // Fallback to standard window Notification
-          new Notification('🎉 iMart Deal Alerts Activated!', {
+          new Notification('iMart Deal Alerts Activated!', {
             body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
             icon: '/favicon.svg',
           });
@@ -67,7 +87,7 @@ export const PushNotificationManager: React.FC = () => {
 
         setTimeout(() => {
           setShowSuccessToast(false);
-        }, 5000);
+        }, 3000);
       } else {
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
       }
@@ -99,17 +119,17 @@ export const PushNotificationManager: React.FC = () => {
             transition={{ duration: 0.3 }}
             className="fixed bottom-5 left-4 sm:left-6 z-50 max-w-sm sm:max-w-md w-[calc(100%-2rem)] sm:w-auto"
           >
-            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-5 rounded-3xl border border-rose-200/80 dark:border-rose-900/70 shadow-2xl shadow-rose-950/20 relative">
+            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-5 rounded-2xl border border-rose-200/80 dark:border-rose-900/70 shadow-2xl shadow-rose-950/20 relative">
               <button
                 onClick={handleDismiss}
-                className="absolute top-3.5 right-3.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
+                className="absolute top-3.5 right-3.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded transition-colors cursor-pointer"
                 aria-label="Dismiss alert prompt"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="flex items-start gap-3.5 pr-4">
-                <div className="w-10 h-10 rounded-2xl bg-rose-900 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-900/30">
+                <div className="w-10 h-10 rounded-xl bg-rose-900 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-900/30">
                   <BellRing className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
@@ -156,8 +176,8 @@ export const PushNotificationManager: React.FC = () => {
             exit={{ opacity: 0, y: -20 }}
             className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto"
           >
-            <div className="bg-emerald-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-emerald-700">
-              <div className="w-7 h-7 rounded-xl bg-white text-emerald-900 flex items-center justify-center shrink-0">
+            <div className="bg-emerald-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
+              <div className="w-7 h-7 rounded-lg bg-white text-emerald-900 flex items-center justify-center shrink-0">
                 <Check className="w-4 h-4" />
               </div>
               <div>

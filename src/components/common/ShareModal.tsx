@@ -87,7 +87,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           transition={{ duration: 0.2 }}
-          className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden p-6"
+          className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden p-6"
         >
           {/* Close button */}
           <button
@@ -100,7 +100,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
           {/* Modal Header */}
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-2xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-300 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-300 flex items-center justify-center">
               <Share2 className="w-5 h-5" />
             </div>
             <div>
@@ -111,9 +111,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           </div>
 
           {/* Live Link Preview Card */}
-          <div className="mb-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-3.5 overflow-hidden">
+          <div className="mb-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-3.5 overflow-hidden">
             <div className="flex gap-3 items-center">
-              <div className="w-16 h-16 rounded-xl bg-white dark:bg-slate-900 p-1.5 border border-slate-200/60 dark:border-slate-800 flex items-center justify-center shrink-0">
+              <div className="w-16 h-16 rounded-lg bg-white dark:bg-slate-900 p-1.5 border border-slate-200/60 dark:border-slate-800 flex items-center justify-center shrink-0">
                 <img
                   src={product.image}
                   alt={product.name}
@@ -144,7 +144,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
             >
               <MessageSquare className="w-4 h-4" />
               <span>WhatsApp</span>
@@ -154,7 +154,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               href={twitterUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold transition-colors"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
               <span>Twitter / X</span>
@@ -167,11 +167,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               type="text"
               readOnly
               value={productUrl}
-              className="w-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300 font-mono pr-24 focus:outline-none"
+              className="w-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300 font-mono pr-24 focus:outline-none"
             />
             <button
               onClick={handleCopyLink}
-              className={`absolute right-1 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${copied
+              className={`absolute right-1 px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${copied
                 ? 'bg-emerald-600 text-white'
                 : 'bg-rose-900 hover:bg-rose-800 text-white'
                 }`}
@@ -195,7 +195,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             <div className="mt-3">
               <button
                 onClick={handleNativeShare}
-                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Share2 className="w-4 h-4 text-rose-900 dark:text-rose-400" />
                 <span>More Share Options...</span>

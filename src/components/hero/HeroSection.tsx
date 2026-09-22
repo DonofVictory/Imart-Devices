@@ -100,11 +100,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-1">
               {/* Option 1 */}
               <motion.div
+                initial={{ opacity: 0, x: -25, y: 15 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
                 whileHover={{ y: -3 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md text-left flex items-start gap-3 group"
+                className="p-4 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md text-left flex items-start gap-3 group"
               >
-                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <RefreshCw className="w-5 h-5" />
                 </div>
                 <div>
@@ -119,11 +121,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
               {/* Option 2 */}
               <motion.div
+                initial={{ opacity: 0, x: -25, y: 15 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.32, ease: "easeOut" }}
                 whileHover={{ y: -3 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md text-left flex items-start gap-3 group"
+                className="p-4 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-rose-100 dark:border-rose-900/50 backdrop-blur-md text-left flex items-start gap-3 group"
               >
-                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <div>
@@ -137,14 +141,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </motion.div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 pt-1 justify-center lg:justify-start">
+            {/* Action Buttons - Equal width across all breakpoints */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.42, ease: "easeOut" }}
+              className="flex flex-col sm:flex-row items-center gap-4 pt-1 justify-center lg:justify-start w-full"
+            >
               <Button
                 variant="primary"
                 size="lg"
                 leftIcon={<RefreshCw className="w-5 h-5" />}
                 onClick={onSwap}
-                className="w-full sm:w-auto font-medium"
+                className="w-full sm:w-56 md:w-60 justify-center font-medium"
               >
                 Get Swap Estimate
               </Button>
@@ -153,34 +162,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 size="lg"
                 rightIcon={<ArrowRight className="w-5 h-5" />}
                 onClick={onExplore}
-                className="w-full sm:w-auto font-medium"
+                className="w-full sm:w-56 md:w-60 justify-center font-medium"
               >
                 Explore Catalog
               </Button>
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* Right Column: Hero Visual Graphic */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
+            initial={{ opacity: 0, x: 40, y: 15 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
             className="hidden lg:flex lg:col-span-5 relative justify-center"
           >
             {/* Main Floating Image Container */}
             <motion.div
               animate={{ y: [0, -12, 0] }}
               transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-              className="relative w-full max-w-md aspect-[4/5] rounded-3xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl flex items-center justify-center overflow-hidden group"
+              className="relative w-full max-w-md aspect-[4/5] rounded-2xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl flex items-center justify-center overflow-hidden group"
             >
               <div className="absolute -top-12 -right-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="relative w-full h-full rounded-2xl overflow-hidden">
+              <div className="relative w-full h-full rounded-xl overflow-hidden">
                 <img
                   src="/images/hero_smartphones.png"
                   alt="iMart devices. Flagship Devices"
-                  className="w-full h-full object-cover rounded-2xl transform group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover rounded-xl transform group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
             </motion.div>

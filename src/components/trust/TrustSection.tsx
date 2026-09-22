@@ -38,9 +38,9 @@ export const TrustSection: React.FC = () => {
           {pillars.map((p, i) => (
             <div
               key={i}
-              className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-rose-300 dark:hover:border-rose-900/60 transition-all flex flex-col gap-4 group"
+              className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 hover:border-rose-300 dark:hover:border-rose-900/60 transition-all flex flex-col gap-4 group"
             >
-              <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-100 dark:border-rose-900/60 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                 {p.icon}
               </div>
               <h3 className="text-xl font-normal font-heading text-slate-900 dark:text-white">{p.title}</h3>

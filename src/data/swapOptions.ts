@@ -171,6 +171,7 @@ export const TARGET_DEVICES: TargetDeviceOption[] = [
   // ==========================================
   // APPLE: BRAND NEW iPHONES & iPADS
   // ==========================================
+  { name: 'iPhone 18 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 2250000, conditionType: 'Brand New', series: 'iPhone 18' },
   { name: 'iPhone 17 Pro Max 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1880000, conditionType: 'Brand New', series: 'iPhone 17' },
   { name: 'iPhone 17 Pro Max 256GB (eSIM Unlocked)', brand: 'Apple', storage: '256GB', price: 1765000, conditionType: 'Brand New', series: 'iPhone 17' },
   { name: 'iPhone 17 Pro 256GB (Physical + eSIM)', brand: 'Apple', storage: '256GB', price: 1720000, conditionType: 'Brand New', series: 'iPhone 17' },

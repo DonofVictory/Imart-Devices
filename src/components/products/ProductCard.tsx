@@ -31,15 +31,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     product.conditionType === 'Brand New' || product.condition === 'Brand New'
       ? 'rose'
       : product.conditionType === 'Good Deal' || product.condition === 'Good Deal'
-      ? 'success'
-      : 'secondary';
+        ? 'success'
+        : 'secondary';
 
   return (
     <>
       <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-20px' }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
         whileHover={{ y: -4 }}
-        transition={{ duration: 0.2 }}
-        className={`group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
+        className={`group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
       >
         {/* Top Badges & Share button */}
         <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
@@ -71,7 +74,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 e.stopPropagation();
                 setIsShareOpen(true);
               }}
-              className="p-1 rounded-lg text-slate-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1 rounded text-slate-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               title="Share device link"
               aria-label="Share device link"
             >
@@ -80,90 +83,90 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
 
-      {/* Product Image Container */}
-      <div
-        onClick={() => onSelectProduct(product)}
-        className="relative w-full h-48 sm:h-52 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center p-3 mb-4 overflow-hidden cursor-pointer shrink-0"
-      >
-        <img
-          src={product.image}
-          alt={product.name}
-          className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-          loading="lazy"
-        />
+        {/* Product Image Container */}
+        <div
+          onClick={() => onSelectProduct(product)}
+          className="relative w-full h-48 sm:h-52 rounded-lg bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center p-3 mb-4 overflow-hidden cursor-pointer shrink-0"
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+          />
 
-        <div className="absolute inset-0 bg-slate-950/20 dark:bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-          <span className="px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 text-xs font-normal text-slate-900 dark:text-white flex items-center gap-1.5">
-            <Eye className="w-3.5 h-3.5" />
-            View Specs
-          </span>
-        </div>
-      </div>
-
-      {/* Details Section */}
-      <div className="flex-1 flex flex-col justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1 min-h-[1.25rem]">
-            <span>{product.brand}</span>
-            {product.storage && (
-              <>
-                <span>•</span>
-                <span className="font-normal text-slate-700 dark:text-slate-300">{product.storage}</span>
-              </>
-            )}
-          </div>
-
-          <h3
-            onClick={() => onSelectProduct(product)}
-            className="text-sm sm:text-base font-normal text-slate-900 dark:text-white font-heading tracking-tight line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] hover:text-rose-800 dark:hover:text-rose-400 cursor-pointer"
-          >
-            {product.name}
-          </h3>
-        </div>
-
-        {/* Price & Action */}
-        <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-normal">
-              Price
-            </span>
-            <span className="text-base sm:text-lg font-normal text-slate-900 dark:text-white font-heading">
-              {formatCurrency(product.price)}
+          <div className="absolute inset-0 bg-slate-950/20 dark:bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+            <span className="px-3 py-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-xs font-normal text-slate-900 dark:text-white flex items-center gap-1.5">
+              <Eye className="w-3.5 h-3.5" />
+              View Specs
             </span>
           </div>
+        </div>
 
+        {/* Details Section */}
+        <div className="flex-1 flex flex-col justify-between">
           <div>
-            {isAvailable ? (
-              <Button
-                variant="primary"
-                size="sm"
-                className="font-normal"
-                onClick={() => onSelectProduct(product)}
-                leftIcon={<ShoppingCart className="w-3.5 h-3.5" />}
-              >
-                Order
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                className="font-normal"
-                onClick={() => onNotifyMe(product)}
-                leftIcon={<Bell className="w-3.5 h-3.5" />}
-              >
-                Notify
-              </Button>
-            )}
+            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1 min-h-[1.25rem]">
+              <span>{product.brand}</span>
+              {product.storage && (
+                <>
+                  <span>•</span>
+                  <span className="font-normal text-slate-700 dark:text-slate-300">{product.storage}</span>
+                </>
+              )}
+            </div>
+
+            <h3
+              onClick={() => onSelectProduct(product)}
+              className="text-sm sm:text-base font-normal text-slate-900 dark:text-white font-heading tracking-tight line-clamp-2 min-h-[2.5rem] sm:min-h-[2.75rem] hover:text-rose-800 dark:hover:text-rose-400 cursor-pointer"
+            >
+              {product.name}
+            </h3>
+          </div>
+
+          {/* Price & Action */}
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-normal">
+                Price
+              </span>
+              <span className="text-base sm:text-lg font-normal text-slate-900 dark:text-white font-heading">
+                {formatCurrency(product.price)}
+              </span>
+            </div>
+
+            <div>
+              {isAvailable ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="font-normal"
+                  onClick={() => onSelectProduct(product)}
+                  leftIcon={<ShoppingCart className="w-3.5 h-3.5" />}
+                >
+                  Order
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="font-normal"
+                  onClick={() => onNotifyMe(product)}
+                  leftIcon={<Bell className="w-3.5 h-3.5" />}
+                >
+                  Notify
+                </Button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
 
-    <ShareModal
-      isOpen={isShareOpen}
-      onClose={() => setIsShareOpen(false)}
-      product={product}
-    />
-  </>
+      <ShareModal
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        product={product}
+      />
+    </>
   );
 };

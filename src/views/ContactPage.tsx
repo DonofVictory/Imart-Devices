@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import { Button } from '../components/common/Button';
 
 interface ContactPageProps {
@@ -11,17 +12,66 @@ interface ContactPageProps {
 export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [subject, setSubject] = useState('Trade-In Inquiry');
   const [message, setMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const validateEmail = (val: string): boolean => {
+    const trimmed = val.trim().toLowerCase();
+    const regex = /^[a-zA-Z0-9._%+-]+@(gmail|outlook)\.com$/;
+    return regex.test(trimmed);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
+    if (!validateEmail(email)) {
+      setEmailError('Please enter a valid @gmail.com or @outlook.com email address.');
+      return;
+    }
+    setEmailError(null);
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '';
+      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '';
+      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '';
+
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error('EmailJS credentials are not fully configured in your environment.');
+      }
+
+      const templateParams = {
+        name,
+        email,
+        from_name: name,
+        from_email: email,
+        reply_to: email,
+        subject,
+        message,
+      };
+
+      await emailjs.send(serviceId, templateId, templateParams, publicKey);
+
+      setSent(true);
+      setName('');
+      setEmail('');
+      setMessage('');
+    } catch (err: any) {
+      console.error('Failed to send email via EmailJS:', err);
+      setSubmitError(
+        err?.text || err?.message || 'Failed to send your message. Please try again or reach out directly on WhatsApp.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -39,7 +89,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Header */}
-        <div className="bg-rose-50/70 dark:bg-rose-950/50 text-white rounded-3xl p-6 sm:p-12 mb-10 border border-rose-100 dark:border-rose-900 relative overflow-hidden">
+        <div className="bg-rose-50/70 dark:bg-rose-950/50 text-white rounded-2xl p-6 sm:p-12 mb-10 border border-rose-100 dark:border-rose-900 relative overflow-hidden">
           <div className="max-w-2xl relative z-10">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight mb-4 text-slate-900 dark:text-white">
               Get in Touch with iMart Devices
@@ -55,8 +105,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
           {/* Info cards Column: 1. Store Location, 2. Open Hours, 3. WhatsApp & Calls */}
           <div className="space-y-4">
             {/* 1. Store Location */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
+            <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <MapPin className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white mb-1">
@@ -65,15 +115,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
                 41B Adejoke Plaza (Last Floor), Oshitelu Street, Computer Village, Ikeja, Lagos.
               </p>
-              <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-[11px] text-rose-900 dark:text-rose-200 font-medium flex items-center gap-2">
+              <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-[11px] text-rose-900 dark:text-rose-200 font-medium flex items-center gap-2">
                 <Navigation className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400 shrink-0" />
                 <span><strong>Landmark:</strong> GT Bank, Oshitelu Street</span>
               </div>
             </div>
 
             {/* 2. Opening Hours */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
+            <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div className="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
                 <Clock className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white mb-1">
@@ -86,9 +136,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
             </div>
 
             {/* 3. Chat on WhatsApp & Call Support */}
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <MessageSquare className="w-5 h-5" />
                 </div>
                 <div>
@@ -103,7 +153,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
 
               <div className="space-y-3 mt-4">
                 {/* Line 1: 09091735644 */}
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2">
+                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       Orders &amp; Sales
@@ -116,7 +166,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                     href="https://wa.me/2349091735644?text=Hello%20iMart%20Devices%2C%20I%20would%20like%20to%20make%20an%20inquiry."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center justify-center gap-2 w-full py-2 px-3 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Chat on WhatsApp</span>
@@ -124,7 +174,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 </div>
 
                 {/* Line 2: 08136344061 */}
-                <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2">
+                <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                       Sales &amp; Trade-In
@@ -138,14 +188,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                       href="https://wa.me/2348136344061?text=Hello%20iMart%20Devices%2C%20I%20would%20like%20to%20inquire%20about%20a%20device%20swap."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors text-center"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors text-center"
                     >
                       <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                       <span>WhatsApp</span>
                     </a>
                     <a
                       href="tel:08136344061"
-                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-semibold transition-colors text-center"
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded bg-rose-900 hover:bg-rose-800 text-white text-[11px] font-semibold transition-colors text-center"
                     >
                       <Phone className="w-3.5 h-3.5 shrink-0" />
                       <span>Call Line</span>
@@ -157,7 +207,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-2 p-6 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div className="lg:col-span-2 p-6 sm:p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
             {sent ? (
               <div className="text-center py-8">
                 <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -196,22 +246,33 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="John Doe"
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
                       />
                     </div>
 
                     <div>
                       <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                        Email Address
+                        Email Address <span className="text-rose-600">*</span>
                       </label>
                       <input
                         type="email"
                         required
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="john@example.com"
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (emailError) setEmailError(null);
+                        }}
+                        placeholder="yourname@gmail.com"
+                        className={`w-full rounded-lg border ${emailError
+                          ? 'border-rose-500 dark:border-rose-500 focus:ring-rose-500'
+                          : 'border-slate-200 dark:border-slate-700 focus:ring-rose-800'
+                          } bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-xs focus:outline-none focus:ring-2`}
                       />
+                      {emailError &&
+                        <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1 font-medium">
+                          {emailError}
+                        </p>
+                      }
                     </div>
                   </div>
 
@@ -222,7 +283,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                     <select
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
                     >
                       <option value="Trade-In Inquiry">Trade-In / Device Swap Inquiry</option>
                       <option value="Device Purchase">Product Availability & Purchase</option>
@@ -241,19 +302,30 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell us what device you are looking for or describe your trade-in questions..."
-                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-4 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 p-4 text-xs focus:outline-none focus:ring-2 focus:ring-rose-800"
                     />
                   </div>
+
+                  {submitError && (
+                    <div className="p-3.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-300 text-xs flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block font-semibold">Message failed to send:</strong>
+                        <span>{submitError}</span>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="pt-2">
                     <Button
                       type="submit"
                       variant="primary"
                       size="md"
+                      disabled={isSubmitting}
                       className="w-full"
-                      rightIcon={<Send className="w-4 h-4" />}
+                      rightIcon={isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                     >
-                      Send Message
+                      {isSubmitting ? 'Sending Message...' : 'Send Message'}
                     </Button>
                   </div>
                 </form>
@@ -263,7 +335,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Interactive Google Map Section */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-900 dark:text-rose-300 text-xs font-semibold mb-2">
@@ -282,14 +354,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
               href="https://maps.google.com/?q=Oshitelu+Street+Computer+Village+Ikeja+Lagos"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-rose-950 hover:bg-slate-800 dark:hover:bg-rose-900 text-white text-xs font-semibold transition-all shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-rose-950 hover:bg-slate-800 dark:hover:bg-rose-900 text-white text-xs font-semibold transition-all shrink-0"
             >
               <span>Open in Google Maps</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          <div className="relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
+          <div className="relative w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
             <iframe
               title="iMart Devices Store Location Map"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.4144186532457!2d3.3389!3d6.5954!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b9228d716264d%3A0x2863959bc3be9a29!2sOshitelu%20St%2C%20Computer%20Village%2C%20Ikeja%20101233%2C%20Lagos!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng"

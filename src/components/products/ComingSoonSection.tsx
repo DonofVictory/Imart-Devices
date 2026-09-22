@@ -34,11 +34,11 @@ export const ComingSoonSection: React.FC<ComingSoonSectionProps> = ({
           </div>
 
           <div className="flex items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-rose-100 dark:border-rose-900/60">
+            <span className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-rose-100 dark:border-rose-900/60">
               <Smartphone className="w-4 h-4 text-rose-800" />
               Google Pixel Series
             </span>
-            <span className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-rose-100 dark:border-rose-900/60">
+            <span className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-rose-100 dark:border-rose-900/60">
               <Laptop className="w-4 h-4 text-rose-800" />
               MacBook & Premium Laptops
             </span>
@@ -50,7 +50,7 @@ export const ComingSoonSection: React.FC<ComingSoonSectionProps> = ({
             <div key={product.id} className="w-full h-full flex">
               <ProductCard
                 product={product}
-                onSelectProduct={() => {}}
+                onSelectProduct={() => { }}
                 onNotifyMe={onNotifyMe}
                 className="w-full h-full"
               />

@@ -28,7 +28,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             ref={ref}
             className={twMerge(
               clsx(
-                'w-full appearance-none rounded-xl border bg-white dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 pl-4 pr-10 py-2.5 text-sm transition-colors cursor-pointer',
+                'w-full appearance-none rounded-lg border bg-white dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 pl-4 pr-10 py-2.5 text-sm transition-colors cursor-pointer',
                 'focus:outline-none focus:ring-2 focus:ring-rose-800 focus:border-transparent',
                 error ? 'border-rose-800 ring-1 ring-rose-800' : 'border-rose-200 dark:border-rose-900/60'
               ),

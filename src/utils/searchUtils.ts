@@ -64,41 +64,39 @@ function tokenMatchesProduct(token: string, productData: {
   const compactToken = toCompactString(token);
   if (!compactToken) return true;
 
-  // 1. Check compact substring match (e.g. 'promax' in 'iphone16promax')
-  if (productData.compactFull.includes(compactToken)) {
+  // 1. Direct word match or prefix match on word tokens (e.g. 'iph' -> 'iphone', '15' -> '15', 'pro' -> 'pro')
+  const matchesWord = productData.wordTokens.some(
+    (word) => word === token || word.startsWith(token) || (token.length >= 4 && word.includes(token))
+  );
+  if (matchesWord) {
     return true;
   }
 
-  // 2. Check token against individual words or prefixes
-  for (const word of productData.wordTokens) {
-    if (word.includes(token) || token.includes(word)) {
-      return true;
-    }
+  // 2. Check compact substring match only if token has meaningful length (>= 3 characters)
+  // (e.g. 'promax' in 'iphone16promax', 's24ultra' in 'samsunggalaxys24ultra')
+  if (compactToken.length >= 3 && productData.compactFull.includes(compactToken)) {
+    return true;
   }
 
-  // 3. Special handling for SIM configurations
-  // "phy" / "physical" matching "Physical + eSIM"
+  // 3. Special handling for SIM configurations & conditions
   if (token === 'phy' || token === 'physical' || token === 'phys') {
     if (productData.rawFull.includes('physical') || productData.rawFull.includes('dual sim')) {
       return true;
     }
   }
 
-  // "esim" matching "Physical + eSIM" or "eSIM Unlocked"
   if (token === 'esim' || token === 'e-sim' || token === 'e_sim') {
     if (productData.rawFull.includes('esim')) {
       return true;
     }
   }
 
-  // "uk" or "used" matching UK Used
   if (token === 'uk' || token === 'used' || token === 'ukused') {
     if (productData.rawFull.includes('uk used') || productData.rawFull.includes('used')) {
       return true;
     }
   }
 
-  // "new" or "brandnew" or "sealed" matching Brand New
   if (token === 'new' || token === 'brandnew' || token === 'sealed' || token === 'bn') {
     if (productData.rawFull.includes('brand new') || productData.rawFull.includes('sealed')) {
       return true;
@@ -146,13 +144,13 @@ export function matchProduct(product: Product, query: string): boolean {
 
   const productData = { compactFull, wordTokens, rawFull };
 
-  // 1. Direct raw substring match
-  if (rawFull.includes(rawQuery)) {
+  // 1. Direct raw substring match for meaningful queries (length >= 2)
+  if (rawQuery.length >= 2 && rawFull.includes(rawQuery)) {
     return true;
   }
 
-  // 2. Compact string match (e.g. 'promax' in 'iphone16promax', '1tbphy' in 'iphone18promax1tbphy')
-  if (compactFull.includes(compactQuery)) {
+  // 2. Compact string match if compactQuery has length >= 3
+  if (compactQuery.length >= 3 && compactFull.includes(compactQuery)) {
     return true;
   }
 
@@ -160,16 +158,9 @@ export function matchProduct(product: Product, query: string): boolean {
   const tokens = normalizeQueryTokens(query);
   if (tokens.length === 0) return true;
 
-  // For SIM queries like "physical and esim", tokens are ['physical', 'esim'].
-  // If ALL tokens match the product data, it's a match!
+  // ALL tokens must match the product data for a positive hit
   const allTokensMatch = tokens.every((tok) => tokenMatchesProduct(tok, productData));
   if (allTokensMatch) {
-    return true;
-  }
-
-  // 4. Also check if the raw query words without stop words match compact
-  const joinedTokens = tokens.map(toCompactString).join('');
-  if (joinedTokens.length > 2 && compactFull.includes(joinedTokens)) {
     return true;
   }
 

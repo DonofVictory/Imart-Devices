@@ -194,7 +194,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
             left: `${tooltipLeft}px`,
             width: `${tooltipWidth}px`,
           }}
-          className="fixed z-50 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl p-5 border border-rose-200 dark:border-rose-900 pointer-events-auto"
+          className="fixed z-50 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-5 border border-rose-200 dark:border-rose-900 pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Pointing Arrow pointing directly UP to the navbar item */}
@@ -213,7 +213,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
             <button
               onClick={handleComplete}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               title="Skip Tour"
             >
               <X className="w-4 h-4" />
@@ -240,8 +240,8 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
                     setCurrentStepIndex(idx);
                   }}
                   className={`h-1.5 rounded-full transition-all duration-200 ${idx === currentStepIndex
-                      ? 'w-5 bg-rose-900 dark:bg-rose-600'
-                      : 'w-1.5 bg-slate-200 dark:bg-slate-700'
+                    ? 'w-5 bg-rose-900 dark:bg-rose-600'
+                    : 'w-1.5 bg-slate-200 dark:bg-slate-700'
                     }`}
                 />
               ))}
@@ -250,7 +250,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
             {/* Next / Got It Button */}
             <button
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-900 hover:bg-rose-800 text-white text-xs font-normal transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-white text-xs font-normal transition-all cursor-pointer"
             >
               {currentStepIndex === TOUR_STEPS.length - 1 ? (
                 <>

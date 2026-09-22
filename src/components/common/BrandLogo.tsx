@@ -37,7 +37,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     <div className={`flex items-center gap-2.5 ${className}`}>
       {/* Burgundy Icon Box with Shopping Cart */}
       <div
-        className={`${iconSizes[size]} rounded-xl bg-[#7A0C2E] flex items-center justify-center text-white shrink-0`}
+        className={`${iconSizes[size]} rounded-lg bg-[#7A0C2E] flex items-center justify-center text-white shrink-0`}
       >
         <svg
           viewBox="0 0 24 24"
@@ -63,26 +63,23 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {/* Brand Typography */}
       <div className="flex flex-col justify-center leading-none">
         <div
-          className={`font-bold tracking-tight ${
-            isWhite ? 'text-white' : 'text-slate-950 dark:text-white'
-          } ${titleSizes[size]} flex items-baseline gap-1 font-heading`}
+          className={`font-bold tracking-tight ${isWhite ? 'text-white' : 'text-slate-950 dark:text-white'
+            } ${titleSizes[size]} flex items-baseline gap-1 font-heading`}
         >
           <span>iMart</span>
           <span
-            className={`font-semibold ${
-              isWhite ? 'text-rose-300' : 'text-[#7A0C2E] dark:text-[#FDA4AF]'
-            }`}
+            className={`font-semibold ${isWhite ? 'text-rose-300' : 'text-[#7A0C2E] dark:text-[#FDA4AF]'
+              }`}
           >
             devices.
           </span>
         </div>
         {showTagline && (
           <span
-            className={`${
-              isWhite
+            className={`${isWhite
                 ? 'text-slate-400'
                 : 'text-slate-500 dark:text-slate-400'
-            } font-normal italic tracking-wide mt-0.5 ${taglineSizes[size]}`}
+              } font-normal italic tracking-wide mt-0.5 ${taglineSizes[size]}`}
           >
             ...gadgets you can trust...
           </span>
