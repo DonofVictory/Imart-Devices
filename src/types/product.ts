@@ -29,10 +29,13 @@ export interface Product {
   price?: number | string; // In Naira (₦) or 'TBD'
   status: ProductStatus;
   image: string;
+  images?: string[];
   description: string;
   badge?: string;
   highlights?: string[];
   isFeatured?: boolean;
+  stockQuantity?: number;
+  createdAt?: string;
 }
 
 export interface SwapEstimateInput {
@@ -68,6 +71,7 @@ export interface SwapEstimateResult {
   screenChanged?: string;
   batteryChanged?: string;
   calculationId: string;
+  targetImage?: string;
 }
 
 export interface NotifyRequest {

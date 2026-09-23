@@ -26,6 +26,7 @@ import { Button } from '../components/common/Button';
 import { ProductCard } from '../components/products/ProductCard';
 import { ShareModal } from '../components/common/ShareModal';
 import { RecentlyViewedSection } from '../components/home/RecentlyViewedSection';
+import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -449,6 +450,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Customer Feedback & Reviews Section */}
+        <ProductReviewsSection product={currentConfiguredProduct} />
 
         {/* Smart Recommendations Section */}
         {smartRecommendations.length > 0 && (

@@ -5,72 +5,6 @@ export const BRANDS: ProductBrand[] = ['Apple', 'Samsung', 'Google'];
 
 export const STORAGE_OPTIONS = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
 
-export function getAvailableStorageOptionsForDevice(deviceName: string): string[] {
-  if (!deviceName) return ['128GB', '256GB', '512GB'];
-
-  const name = deviceName.toLowerCase();
-  const matchingSet = new Set<string>();
-
-  // Check mock products catalog
-  MOCK_PRODUCTS.forEach((p) => {
-    if (
-      p.model.toLowerCase() === name ||
-      p.name.toLowerCase().includes(name) ||
-      name.includes(p.model.toLowerCase())
-    ) {
-      if (p.storage) matchingSet.add(p.storage);
-      if (p.storageOptions) {
-        p.storageOptions.forEach((opt) => matchingSet.add(opt.storage));
-      }
-    }
-  });
-
-  // Check target devices catalog
-  TARGET_DEVICES.forEach((t) => {
-    if (t.name.toLowerCase().includes(name) || name.includes(t.name.toLowerCase())) {
-      if (t.storage) matchingSet.add(t.storage);
-    }
-  });
-
-  if (matchingSet.size > 0) {
-    const list = Array.from(matchingSet);
-    const order = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
-    return list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  }
-
-  // Fallback storage rules based on model name
-  if (
-    name.includes('18') ||
-    name.includes('17') ||
-    name.includes('16') ||
-    name.includes('15') ||
-    name.includes('14 pro') ||
-    name.includes('14 max') ||
-    name.includes('air') ||
-    name.includes('s25') ||
-    name.includes('s24') ||
-    name.includes('s23') ||
-    name.includes('s22') ||
-    name.includes('note')
-  ) {
-    return ['128GB', '256GB', '512GB', '1TB'];
-  }
-
-  if (
-    name.includes('14') ||
-    name.includes('13') ||
-    name.includes('12') ||
-    name.includes('11 pro') ||
-    name.includes('s21') ||
-    name.includes('s20') ||
-    name.includes('pixel')
-  ) {
-    return ['64GB', '128GB', '256GB', '512GB'];
-  }
-
-  return ['64GB', '128GB', '256GB'];
-}
-
 export const CONDITION_OPTIONS: { label: ProductCondition; description: string }[] = [
   { label: 'Excellent', description: 'Flawless condition, zero body scratches, original screen & good battery health' },
   { label: 'Good', description: 'Minor hairline scuffs, 100% functional, all sensors & face ID active' },
@@ -284,3 +218,90 @@ export const TARGET_DEVICES: TargetDeviceOption[] = [
   { name: 'Google Pixel 6 Pro 128GB', brand: 'Google', storage: '128GB', price: 260000, conditionType: 'UK Used', series: 'Pixel 6' },
   { name: 'Google Pixel 6 128GB', brand: 'Google', storage: '128GB', price: 210000, conditionType: 'UK Used', series: 'Pixel 6' },
 ];
+
+export function getAvailableStorageOptionsForDevice(deviceName: string): string[] {
+  if (!deviceName) return ['128GB', '256GB', '512GB'];
+
+  const name = deviceName.toLowerCase();
+  const matchingSet = new Set<string>();
+
+  // Check mock products catalog
+  MOCK_PRODUCTS.forEach((p) => {
+    if (
+      p.model.toLowerCase() === name ||
+      p.name.toLowerCase().includes(name) ||
+      name.includes(p.model.toLowerCase())
+    ) {
+      if (p.storage) matchingSet.add(p.storage);
+      if (p.storageOptions) {
+        p.storageOptions.forEach((opt) => matchingSet.add(opt.storage));
+      }
+    }
+  });
+
+  // Check target devices catalog
+  TARGET_DEVICES.forEach((t) => {
+    if (t.name.toLowerCase().includes(name) || name.includes(t.name.toLowerCase())) {
+      if (t.storage) matchingSet.add(t.storage);
+    }
+  });
+
+  if (matchingSet.size > 0) {
+    const list = Array.from(matchingSet);
+    const order = ['32GB', '64GB', '128GB', '256GB', '512GB', '1TB'];
+    return list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  }
+
+  // Fallback storage rules based on model name
+  if (
+    name.includes('18') ||
+    name.includes('17') ||
+    name.includes('16') ||
+    name.includes('15') ||
+    name.includes('14 pro') ||
+    name.includes('14 max') ||
+    name.includes('air') ||
+    name.includes('s25') ||
+    name.includes('s24') ||
+    name.includes('s23') ||
+    name.includes('s22') ||
+    name.includes('note')
+  ) {
+    return ['128GB', '256GB', '512GB', '1TB'];
+  }
+
+  if (
+    name.includes('14') ||
+    name.includes('13') ||
+    name.includes('12') ||
+    name.includes('11 pro') ||
+    name.includes('s21') ||
+    name.includes('s20') ||
+    name.includes('pixel')
+  ) {
+    return ['64GB', '128GB', '256GB', '512GB'];
+  }
+
+  return ['64GB', '128GB', '256GB'];
+}
+
+export function findMatchingTargetDevice(
+  brand?: string,
+  device?: string,
+  storage?: string,
+  conditionType?: string
+): TargetDeviceOption | undefined {
+  if (!device && !brand) return undefined;
+
+  return TARGET_DEVICES.find((t) => {
+    if (brand && t.brand.toLowerCase() !== brand.toLowerCase()) return false;
+    if (conditionType && t.conditionType.toLowerCase() !== conditionType.toLowerCase()) return false;
+    if (storage && t.storage.toLowerCase() !== storage.toLowerCase()) return false;
+    if (device) {
+      const devLower = device.toLowerCase();
+      const nameLower = t.name.toLowerCase();
+      return nameLower.includes(devLower) || devLower.includes(nameLower);
+    }
+    return true;
+  });
+}

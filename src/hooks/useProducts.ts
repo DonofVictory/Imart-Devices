@@ -38,10 +38,21 @@ export function useProducts(initialCategory: ProductCategory | 'all' = 'all') {
         }
       });
 
+    const handleSync = () => {
+      fetchProducts();
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('twd-products-updated', handleSync);
+    }
+
     return () => {
       ignore = true;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('twd-products-updated', handleSync);
+      }
     };
-  }, [category, search]);
+  }, [category, search, fetchProducts]);
 
   return {
     products,

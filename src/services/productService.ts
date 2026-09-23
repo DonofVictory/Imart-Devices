@@ -1,21 +1,88 @@
 import { MOCK_PRODUCTS } from '../data/mockProducts';
 import { TARGET_DEVICES } from '../data/swapOptions';
-import type { Product, ProductCategory, SwapEstimateInput, SwapEstimateResult } from '../types/product';
+import type { Product, ProductCategory, ProductStatus, SwapEstimateInput, SwapEstimateResult } from '../types/product';
 import { matchProduct, getSuggestedProducts } from '../utils/searchUtils';
+
+const STORAGE_CUSTOM_PRODUCTS_KEY = 'twd_custom_products';
+const STORAGE_PRODUCT_OVERRIDES_KEY = 'twd_product_overrides';
+
+/**
+ * Helper to safely read from localStorage
+ */
+function getStoredCustomProducts(): Product[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_CUSTOM_PRODUCTS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (err) {
+    console.error('Error reading custom products:', err);
+    return [];
+  }
+}
+
+function getStoredProductOverrides(): Record<string, Partial<Product>> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(STORAGE_PRODUCT_OVERRIDES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (err) {
+    console.error('Error reading product overrides:', err);
+    return {};
+  }
+}
+
+/**
+ * Returns full list of active products merging static catalog + custom additions + edits
+ */
+export function getMergedProducts(): Product[] {
+  const customList = getStoredCustomProducts();
+  const overrides = getStoredProductOverrides();
+
+  // Combine static mock products with overrides applied
+  const modifiedMocks: Product[] = MOCK_PRODUCTS.map((p) => {
+    const override = overrides[p.id];
+    if (!override) return p;
+    return { ...p, ...override };
+  }).filter((p) => {
+    // If marked as deleted via override
+    const override = overrides[p.id];
+    return !(override && (override as any)._isDeleted);
+  });
+
+  // Apply overrides to custom products if any, or include new custom products
+  const modifiedCustom: Product[] = customList
+    .map((p) => {
+      const override = overrides[p.id];
+      if (!override) return p;
+      return { ...p, ...override };
+    })
+    .filter((p) => {
+      const override = overrides[p.id];
+      return !(override && (override as any)._isDeleted);
+    });
+
+  // Custom products appear at the beginning of the catalog
+  return [...modifiedCustom, ...modifiedMocks];
+}
+
+function broadcastUpdate(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('twd-products-updated'));
+  }
+}
 
 /**
  * Service abstraction simulating asynchronous backend API endpoints.
- * Ready to be swapped with real fetch/axios backend calls in the future.
  */
 export async function getProducts(filters?: {
   category?: ProductCategory | 'all';
   search?: string;
   brand?: string;
 }): Promise<Product[]> {
-  // Simulate network latency
-  await new Promise((res) => setTimeout(res, 200));
+  // Simulate lightweight latency
+  await new Promise((res) => setTimeout(res, 80));
 
-  let results = [...MOCK_PRODUCTS];
+  let results = getMergedProducts();
 
   if (filters?.category && filters.category !== 'all') {
     results = results.filter((p) => p.category === filters.category);
@@ -33,7 +100,7 @@ export async function getProducts(filters?: {
 }
 
 export function getAllMockProducts(): Product[] {
-  return [...MOCK_PRODUCTS];
+  return getMergedProducts();
 }
 
 export function getProductSuggestions(
@@ -41,28 +108,102 @@ export function getProductSuggestions(
   category?: ProductCategory | 'all',
   limit: number = 8
 ): Product[] {
-  return getSuggestedProducts(MOCK_PRODUCTS, query, category, limit);
+  return getSuggestedProducts(getMergedProducts(), query, category, limit);
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
-  await new Promise((res) => setTimeout(res, 150));
-  return MOCK_PRODUCTS.find((p) => p.id === id) || null;
+  await new Promise((res) => setTimeout(res, 60));
+  const all = getMergedProducts();
+  return all.find((p) => p.id === id) || null;
+}
+
+/**
+ * Admin: Add a new device/product to the store
+ */
+export async function addProduct(productData: Omit<Product, 'id'> & { id?: string }): Promise<Product> {
+  const newId = productData.id || `custom-${productData.brand.toLowerCase()}-${Date.now().toString(36)}`;
+  const newProduct: Product = {
+    ...productData,
+    id: newId,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (typeof window !== 'undefined') {
+    const current = getStoredCustomProducts();
+    const updated = [newProduct, ...current];
+    localStorage.setItem(STORAGE_CUSTOM_PRODUCTS_KEY, JSON.stringify(updated));
+    broadcastUpdate();
+  }
+
+  return newProduct;
+}
+
+/**
+ * Admin: Update an existing product (price, status, images, descriptions, etc.)
+ */
+export async function updateProduct(id: string, updates: Partial<Product>): Promise<Product> {
+  if (typeof window !== 'undefined') {
+    const overrides = getStoredProductOverrides();
+    overrides[id] = { ...(overrides[id] || {}), ...updates };
+    localStorage.setItem(STORAGE_PRODUCT_OVERRIDES_KEY, JSON.stringify(overrides));
+    broadcastUpdate();
+  }
+
+  const updatedProduct = await getProductById(id);
+  if (!updatedProduct) throw new Error(`Product with ID ${id} not found.`);
+  return updatedProduct;
+}
+
+/**
+ * Admin: Quick toggle product status (e.g. Sold Out / available)
+ */
+export async function toggleProductStatus(id: string, status: ProductStatus): Promise<Product> {
+  return updateProduct(id, { status });
+}
+
+/**
+ * Admin: Delete product
+ */
+export async function deleteProduct(id: string): Promise<boolean> {
+  if (typeof window !== 'undefined') {
+    // Check if custom
+    const custom = getStoredCustomProducts();
+    const isCustom = custom.some((p) => p.id === id);
+    if (isCustom) {
+      const filtered = custom.filter((p) => p.id !== id);
+      localStorage.setItem(STORAGE_CUSTOM_PRODUCTS_KEY, JSON.stringify(filtered));
+    } else {
+      // Mark as deleted in overrides
+      const overrides = getStoredProductOverrides();
+      overrides[id] = { ...(overrides[id] || {}), _isDeleted: true } as any;
+      localStorage.setItem(STORAGE_PRODUCT_OVERRIDES_KEY, JSON.stringify(overrides));
+    }
+    broadcastUpdate();
+  }
+  return true;
+}
+
+/**
+ * Admin: Reset all store modifications back to default catalog
+ */
+export async function resetProductsToDefault(): Promise<void> {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(STORAGE_CUSTOM_PRODUCTS_KEY);
+    localStorage.removeItem(STORAGE_PRODUCT_OVERRIDES_KEY);
+    broadcastUpdate();
+  }
 }
 
 /**
  * 3-Tier Trade-in Valuation Algorithm:
- * 1. Find store product price matching the user's current device model & storage capacity.
- * 2. ALL FINE (35% OFF): Excellent condition, Flawless glass, Battery >85%, Biometrics 100% working.
- * 3. BAD (55% OFF): Needs Repair, Cracked glass, Battery service required, or Face ID/Sensors not working.
- * 4. AVERAGE GOOD (45% OFF): Good/Fair condition, micro scratches, or battery below 85%.
- * 5. Calculate required balance to swap to target device.
  */
 export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<SwapEstimateResult> {
-  // Simulate network processing time
-  await new Promise((res) => setTimeout(res, 400));
+  await new Promise((res) => setTimeout(res, 250));
+
+  const allProds = getMergedProducts();
 
   // 1. Lookup matching original store price for current device
-  let matchedProduct = MOCK_PRODUCTS.find((p) => {
+  let matchedProduct = allProds.find((p) => {
     const matchesModel = p.model.toLowerCase() === input.currentDevice.toLowerCase() ||
                          p.name.toLowerCase().includes(input.currentDevice.toLowerCase());
     const matchesStorage = input.currentStorage ? p.storage === input.currentStorage : true;
@@ -70,7 +211,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   });
 
   if (!matchedProduct) {
-    matchedProduct = MOCK_PRODUCTS.find((p) =>
+    matchedProduct = allProds.find((p) =>
       p.name.toLowerCase().includes(input.currentDevice.toLowerCase()) ||
       p.model.toLowerCase().includes(input.currentDevice.toLowerCase())
     );
@@ -90,12 +231,12 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     }
   }
 
-  // Fallback to TARGET_DEVICES list if not found in MOCK_PRODUCTS catalog
+  // Fallback to TARGET_DEVICES list if not found in catalog
   if (!originalPrice) {
     const targetMatch = TARGET_DEVICES.find((t) =>
       t.name.toLowerCase().includes(input.currentDevice.toLowerCase())
     );
-    originalPrice = targetMatch?.price || 350000; // sensible fallback if completely unknown
+    originalPrice = targetMatch?.price || 350000;
   }
 
   // 2. Determine 3-Tier Condition Rating
@@ -112,10 +253,6 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     input.batteryHealth === 'Service Required' ||
     input.biometricsStatus === 'Not Working';
 
-  // 3. Discount Percentage:
-  // - All Fine = 35% OFF (65% retained)
-  // - Bad = 55% OFF (45% retained)
-  // - Average Good = 45% OFF (55% retained)
   let discountRate = 0.45; // Average Good default
   if (isAllFine) {
     discountRate = 0.35;
@@ -126,7 +263,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const valuationPercentage = 1 - discountRate;
   const finalTradeValuation = Math.round(originalPrice * valuationPercentage);
 
-  // 4. Target device price lookup (Brand New vs UK Used)
+  // 4. Target device price lookup
   const targetItem = TARGET_DEVICES.find((t) => {
     const isNameMatch = t.name === input.targetDevice || t.name.includes(input.targetDevice);
     if (!isNameMatch) return false;
@@ -139,7 +276,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const targetPrice = targetItem ? targetItem.price : 1250000;
   const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
 
-  // 5. Additional charges for replaced screen or battery (+30k to estimated balance each)
+  // 5. Additional charges for replaced screen or battery
   let additionalBalance = 0;
   if (input.screenChanged === 'Yes') {
     additionalBalance += 30000;

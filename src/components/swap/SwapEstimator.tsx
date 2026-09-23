@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useId, useRef, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Smartphone,
@@ -14,6 +15,7 @@ import {
   ArrowDownUp,
   Wrench,
   Coins,
+  Share2,
 } from 'lucide-react';
 import {
   BRANDS,
@@ -21,12 +23,15 @@ import {
   CONDITION_OPTIONS,
   TARGET_DEVICES,
   getAvailableStorageOptionsForDevice,
+  findMatchingTargetDevice,
   type TargetDeviceOption,
 } from '../../data/swapOptions';
+import { MOCK_PRODUCTS } from '../../data/mockProducts';
 import { useSwapEstimator } from '../../hooks/useSwapEstimator';
 import { formatCurrency } from '../../utils/currencyFormatter';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
+import { SwapShareModal } from './SwapShareModal';
 import type { ProductBrand, ProductCondition } from '../../types/product';
 
 const SWAP_STORAGE_KEY = 'imart_swap_saved_session';
@@ -71,6 +76,9 @@ export const SwapEstimator: React.FC = () => {
   const targetBrandId = useId();
   const targetDeviceId = useId();
 
+  const searchParams = useSearchParams();
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+
   // Restore saved session after page refresh
   useEffect(() => {
     try {
@@ -97,6 +105,46 @@ export const SwapEstimator: React.FC = () => {
       console.warn('Unable to load saved swap session:', err);
     }
   }, []);
+
+  // Check URL query parameters for prefilled target device (from "Swap" button on product detail)
+  useEffect(() => {
+    if (!searchParams) return;
+    const qTargetBrand = searchParams.get('targetBrand');
+    const qTargetDevice = searchParams.get('targetDevice');
+    const qTargetStorage = searchParams.get('targetStorage');
+    const qTargetCondition = searchParams.get('targetCondition');
+
+    if (qTargetDevice || qTargetBrand) {
+      const match = findMatchingTargetDevice(
+        qTargetBrand || undefined,
+        qTargetDevice || undefined,
+        qTargetStorage || undefined,
+        qTargetCondition || undefined
+      );
+
+      if (match) {
+        setTargetBrand(match.brand);
+        setSelectedTargetKey(`${match.name}___${match.conditionType}`);
+      } else if (qTargetBrand && (qTargetBrand === 'Apple' || qTargetBrand === 'Samsung' || qTargetBrand === 'Google')) {
+        setTargetBrand(qTargetBrand as ProductBrand);
+      }
+
+      // Scroll to estimator so user immediately notices the prefilled selection
+      const timer = setTimeout(() => {
+        const el = document.getElementById('swap-estimator-card') || containerRef.current;
+        if (el) {
+          const headerOffset = 85;
+          const elementPosition = el.getBoundingClientRect().top ?? 0;
+          const offsetPosition = elementPosition + window.scrollY - headerOffset;
+          window.scrollTo({
+            top: Math.max(0, offsetPosition),
+            behavior: 'smooth',
+          });
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [searchParams]);
 
   // Auto-persist inputs when modified
   useEffect(() => {
@@ -159,9 +207,32 @@ export const SwapEstimator: React.FC = () => {
   // Storage options based on chosen current device
   const availableStorages = currentDevice ? getAvailableStorageOptionsForDevice(currentDevice) : [];
 
-  const selectedTarget: TargetDeviceOption | undefined = selectedTargetKey
+  let selectedTarget: TargetDeviceOption | undefined = selectedTargetKey
     ? TARGET_DEVICES.find((t) => `${t.name}___${t.conditionType}` === selectedTargetKey)
     : undefined;
+
+  if (!selectedTarget && selectedTargetKey) {
+    const [tName, tCond] = selectedTargetKey.split('___');
+    const mockMatch = MOCK_PRODUCTS.find((p) => p.name === tName || p.model === tName);
+    if (mockMatch) {
+      selectedTarget = {
+        name: mockMatch.name,
+        brand: mockMatch.brand,
+        storage: mockMatch.storage || '128GB',
+        price: typeof mockMatch.price === 'number' ? mockMatch.price : 350000,
+        conditionType: (mockMatch.conditionType || tCond || 'UK Used') as any,
+        series: mockMatch.model,
+      };
+    }
+  }
+
+  const selectedTargetImage = selectedTarget
+    ? (MOCK_PRODUCTS.find((p) => {
+      const pNameNorm = p.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const tNameNorm = selectedTarget.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return pNameNorm.includes(tNameNorm) || tNameNorm.includes(pNameNorm) || p.model.toLowerCase() === selectedTarget.name.toLowerCase();
+    })?.image || '/images/Deep_Blue_iPhone_17_Pro_Max.jpg')
+    : null;
 
   const handleBrandChange = (brand: ProductBrand) => {
     setCurrentBrand(brand);
@@ -374,7 +445,18 @@ export const SwapEstimator: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="shrink-0">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="bg-white/10 hover:bg-white/20 text-white border-white/30 font-semibold shadow-md cursor-pointer justify-center"
+                      onClick={() => setIsShareModalOpen(true)}
+                      leftIcon={<Share2 className="w-5 h-5" />}
+                    >
+                      Share Valuation
+                    </Button>
+
                     <a
                       href={generateWhatsAppUrl()}
                       target="_blank"
@@ -383,7 +465,7 @@ export const SwapEstimator: React.FC = () => {
                       <Button
                         variant="primary"
                         size="lg"
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg"
+                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg"
                         leftIcon={<MessageSquare className="w-5 h-5" />}
                         rightIcon={<ArrowRight className="w-5 h-5" />}
                       >
@@ -863,141 +945,176 @@ export const SwapEstimator: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor={targetDeviceId}
-                  className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5"
-                >
-                  Choose Upgrade Phone <span className="text-rose-600">*</span>
-                </label>
-                <select
-                  id={targetDeviceId}
-                  value={selectedTargetKey}
-                  onChange={(e) => {
-                    setSelectedTargetKey(e.target.value);
-                    setValidationError(null);
-                  }}
-                  className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
-                >
-                  <option value="" disabled>
-                    {targetBrand === 'all' ? '-- Select Target Upgrade Device --' : `-- Select ${targetBrand} Device --`}
-                  </option>
+              {/* Responsive Grid: Select Field Column + Target Device Image Column */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                <div className="md:col-span-8 flex flex-col justify-between">
+                  <div>
+                    <label
+                      htmlFor={targetDeviceId}
+                      className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-1.5"
+                    >
+                      Choose Upgrade Phone <span className="text-rose-600">*</span>
+                    </label>
+                    <select
+                      id={targetDeviceId}
+                      value={selectedTargetKey}
+                      onChange={(e) => {
+                        setSelectedTargetKey(e.target.value);
+                        setValidationError(null);
+                      }}
+                      className="w-full appearance-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800 cursor-pointer"
+                    >
+                      <option value="" disabled>
+                        {targetBrand === 'all' ? '-- Select Target Upgrade Device --' : `-- Select ${targetBrand} Device --`}
+                      </option>
 
-                  {/* When ALL is selected, show organized optgroups */}
-                  {targetBrand === 'all' && (
-                    <>
-                      <optgroup label="── Brand New Apple iPhones & iPads ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'Brand New').map((t, idx) => (
-                          <option key={`bn-apple-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used iPhones ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used').map((t, idx) => (
-                          <option key={`uk-apple-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used Samsung Galaxy (S & Note Series) ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Samsung').map((t, idx) => (
-                          <option key={`uk-samsung-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used Google Pixel ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Google').map((t, idx) => (
-                          <option key={`pixel-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  )}
+                      {/* When ALL is selected, show organized optgroups */}
+                      {targetBrand === 'all' && (
+                        <>
+                          <optgroup label="── Brand New Apple iPhones & iPads ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'Brand New').map((t, idx) => (
+                              <option key={`bn-apple-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used iPhones ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used').map((t, idx) => (
+                              <option key={`uk-apple-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used Samsung Galaxy (S & Note Series) ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Samsung').map((t, idx) => (
+                              <option key={`uk-samsung-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used Google Pixel ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Google').map((t, idx) => (
+                              <option key={`pixel-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                        </>
+                      )}
 
-                  {/* Filtered Samsung Brand View */}
-                  {targetBrand === 'Samsung' && (
-                    <>
-                      <optgroup label="── UK Used Galaxy S-Series (S25 - S21) ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Samsung' && ['S25', 'S24', 'S23', 'S22', 'S21'].some((s) => t.name.includes(s))).map((t, idx) => (
-                          <option key={`uk-sam-s-top-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used Galaxy S-Series (S20, S10, S9, S8) ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Samsung' && ['S20', 'S10', 'S9', 'S8'].some((s) => t.name.includes(s))).map((t, idx) => (
-                          <option key={`uk-sam-s-mid-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used Galaxy Note Series (Note 20 & Note 10) ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Samsung' && t.name.includes('Note')).map((t, idx) => (
-                          <option key={`uk-sam-note-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  )}
+                      {/* Filtered Samsung Brand View */}
+                      {targetBrand === 'Samsung' && (
+                        <>
+                          <optgroup label="── UK Used Galaxy S-Series (S25 - S21) ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Samsung' && ['S25', 'S24', 'S23', 'S22', 'S21'].some((s) => t.name.includes(s))).map((t, idx) => (
+                              <option key={`uk-sam-s-top-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used Galaxy S-Series (S20, S10, S9, S8) ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Samsung' && ['S20', 'S10', 'S9', 'S8'].some((s) => t.name.includes(s))).map((t, idx) => (
+                              <option key={`uk-sam-s-mid-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used Galaxy Note Series (Note 20 & Note 10) ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Samsung' && t.name.includes('Note')).map((t, idx) => (
+                              <option key={`uk-sam-note-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                        </>
+                      )}
 
-                  {/* Filtered Apple Brand View */}
-                  {targetBrand === 'Apple' && (
-                    <>
-                      <optgroup label="── Brand New Apple iPhones & iPads ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'Brand New').map((t, idx) => (
-                          <option key={`bn-app-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used iPhone 17, 16 & Air Series ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used' && ['17', '16', 'Air'].some((s) => t.name.includes(s))).map((t, idx) => (
-                          <option key={`uk-app-17-16-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used iPhone 15 & 14 Series ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used' && ['15', '14'].some((s) => t.name.includes(s))).map((t, idx) => (
-                          <option key={`uk-app-15-14-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── UK Used iPhone 13, 12, 11 & XR / Older ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used' && ['13', '12', '11', 'XR', '8', '7'].some((s) => t.name.includes(s))).map((t, idx) => (
-                          <option key={`uk-app-13-older-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  )}
+                      {/* Filtered Apple Brand View */}
+                      {targetBrand === 'Apple' && (
+                        <>
+                          <optgroup label="── Brand New Apple iPhones & iPads ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'Brand New').map((t, idx) => (
+                              <option key={`bn-app-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used iPhone 17, 16 & Air Series ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used' && ['17', '16', 'Air'].some((s) => t.name.includes(s))).map((t, idx) => (
+                              <option key={`uk-app-17-16-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used iPhone 15 & 14 Series ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used' && ['15', '14'].some((s) => t.name.includes(s))).map((t, idx) => (
+                              <option key={`uk-app-15-14-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── UK Used iPhone 13, 12, 11 & XR / Older ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Apple' && t.conditionType === 'UK Used' && ['13', '12', '11', 'XR', '8', '7'].some((s) => t.name.includes(s))).map((t, idx) => (
+                              <option key={`uk-app-13-older-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                        </>
+                      )}
 
-                  {/* Filtered Google Brand View */}
-                  {targetBrand === 'Google' && (
-                    <>
-                      <optgroup label="── Google Pixel 9 Series (Pro XL, Pro, 9) ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Google' && t.name.includes('Pixel 9')).map((t, idx) => (
-                          <option key={`pixel-9-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="── Google Pixel 8, 7 & 6 Series ──">
-                        {TARGET_DEVICES.filter((t) => t.brand === 'Google' && !t.name.includes('Pixel 9')).map((t, idx) => (
-                          <option key={`pixel-older-${idx}`} value={`${t.name}___${t.conditionType}`}>
-                            {t.name} ({t.conditionType}) — {formatCurrency(t.price)}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  )}
-                </select>
+                      {/* Filtered Google Brand View */}
+                      {targetBrand === 'Google' && (
+                        <>
+                          <optgroup label="── Google Pixel 9 Series (Pro XL, Pro, 9) ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Google' && t.name.includes('Pixel 9')).map((t, idx) => (
+                              <option key={`pixel-9-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="── Google Pixel 8, 7 & 6 Series ──">
+                            {TARGET_DEVICES.filter((t) => t.brand === 'Google' && !t.name.includes('Pixel 9')).map((t, idx) => (
+                              <option key={`pixel-older-${idx}`} value={`${t.name}___${t.conditionType}`}>
+                                {t.name} ({t.conditionType})
+                              </option>
+                            ))}
+                          </optgroup>
+                        </>
+                      )}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Target Device Image Column */}
+                <div className="md:col-span-4">
+                  <div className="w-full h-44 sm:h-48 rounded-xl bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/80 dark:to-slate-900/80 border border-slate-200/80 dark:border-slate-700/80 p-3 flex flex-col items-center justify-center relative overflow-hidden group">
+                    {selectedTarget && selectedTargetImage ? (
+                      <>
+                        <div className="absolute top-2 left-2 z-10">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/90 text-rose-900 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/60">
+                            {selectedTarget.conditionType}
+                          </span>
+                        </div>
+                        <img
+                          src={selectedTargetImage}
+                          alt={selectedTarget.name}
+                          className="max-h-32 sm:max-h-36 max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300 mt-1 truncate max-w-full px-2 text-center">
+                          {selectedTarget.name}
+                        </span>
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-center p-4 text-slate-400 dark:text-slate-500">
+                        <Smartphone className="w-10 h-10 mb-2 stroke-1 text-slate-300 dark:text-slate-600" />
+                        <span className="text-xs font-normal">
+                          Select an upgrade phone to preview device image
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1026,6 +1143,12 @@ export const SwapEstimator: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <SwapShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        result={result}
+      />
     </div>
   );
 };
