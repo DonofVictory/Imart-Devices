@@ -7,29 +7,21 @@ import OneSignal from 'react-onesignal';
 import { Button } from '@/components/common/Button';
 
 const STORAGE_DISMISS_KEY = 'imart_push_prompt_dismissed_time';
-const DISMISS_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours cooldown
+const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export const PushNotificationManager: React.FC = () => {
   const [permission, setPermission] = useState<NotificationPermission>('default');
-  const [isSupported, setIsSupported] = useState(true);
-  const [isIosBrowser, setIsIosBrowser] = useState(false);
+  const [isSupported, setIsSupported] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
   const [showDeniedToast, setShowDeniedToast] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const hasNotification = 'Notification' in window;
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
-
-      setIsIosBrowser(isIos && !isStandalone && !hasNotification);
+    // Check if browser supports notifications
+    if (typeof window !== 'undefined' && 'Notification' in window) {
       setIsSupported(true);
-
-      if (hasNotification) {
-        setPermission(Notification.permission);
-      }
+      setPermission(Notification.permission);
 
       const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
       if (oneSignalAppId) {
@@ -37,7 +29,7 @@ export const PushNotificationManager: React.FC = () => {
           appId: oneSignalAppId,
           allowLocalhostAsSecureOrigin: true,
         }).catch((err) => {
-          console.warn('OneSignal init notice:', err);
+          console.warn('OneSignal init error:', err);
         });
       }
 
@@ -46,12 +38,11 @@ export const PushNotificationManager: React.FC = () => {
       const isCooldown =
         dismissedTime && Date.now() - parseInt(dismissedTime, 10) < DISMISS_COOLDOWN_MS;
 
-      // Prompt on mobile & desktop after 3 seconds if not already granted
-      const currentPerm = hasNotification ? Notification.permission : 'default';
-      if (currentPerm === 'default' && !isCooldown) {
+      // If permission is default and not on cooldown, prompt after 4 seconds
+      if (Notification.permission === 'default' && !isCooldown) {
         const timer = setTimeout(() => {
           setShowPrompt(true);
-        }, 3000);
+        }, 4000);
         return () => clearTimeout(timer);
       }
     }
@@ -95,9 +86,9 @@ export const PushNotificationManager: React.FC = () => {
         if (oneSignalAppId) {
           try {
             if (OneSignal?.Notifications?.requestPermission) {
-              OneSignal.Notifications.requestPermission().catch(() => {});
+              OneSignal.Notifications.requestPermission().catch(() => { });
             } else if (OneSignal?.User?.PushSubscription?.optIn) {
-              OneSignal.User.PushSubscription.optIn().catch(() => {});
+              OneSignal.User.PushSubscription.optIn().catch(() => { });
             }
           } catch (osErr) {
             console.warn('OneSignal registration notice:', osErr);
@@ -160,9 +151,9 @@ export const PushNotificationManager: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             transition={{ duration: 0.3 }}
-            className="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-auto sm:max-w-md z-50"
+            className="fixed bottom-5 left-4 sm:left-6 z-50 max-w-sm sm:max-w-md w-[calc(100%-2rem)] sm:w-auto"
           >
-            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-4 sm:p-5 rounded-2xl border border-rose-200/80 dark:border-rose-900/70 shadow-2xl shadow-rose-950/20 relative">
+            <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl p-5 rounded-2xl border border-rose-200/80 dark:border-rose-900/70 shadow-2xl shadow-rose-950/20 relative">
               <button
                 onClick={handleDismiss}
                 className="absolute top-3.5 right-3.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded transition-colors cursor-pointer"
@@ -176,17 +167,12 @@ export const PushNotificationManager: React.FC = () => {
                   <BellRing className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white font-heading">
+                  <h4 className="text-sm font-medium text-slate-900 dark:text-white font-heading">
                     Never Miss Price Updates!
                   </h4>
                   <p className="text-xs font-normal text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                     Get one-tap notifications whenever high-demand iPhones & Samsung flagships drop in price or good deals go live.
                   </p>
-                  {isIosBrowser && (
-                    <p className="text-[11px] text-rose-800 dark:text-rose-400 mt-1.5 font-medium bg-rose-50 dark:bg-rose-950/60 p-2 rounded-lg border border-rose-200/60 dark:border-rose-900/60">
-                      💡 <strong>iPhone tip:</strong> Tap Share <span className="font-bold">⎋</span> &gt; <strong>Add to Home Screen</strong> to receive instant home-screen alerts.
-                    </p>
-                  )}
                 </div>
               </div>
 
@@ -194,7 +180,7 @@ export const PushNotificationManager: React.FC = () => {
                 <Button
                   variant="gradient"
                   size="sm"
-                  className="flex-1 py-2 text-xs font-semibold"
+                  className="flex-1 py-2 text-xs font-normal"
                   onClick={handleRequestPermission}
                   isLoading={isRequesting}
                   leftIcon={<Bell className="w-3.5 h-3.5" />}
@@ -284,17 +270,21 @@ export const PushNotificationManager: React.FC = () => {
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          className="fixed bottom-5 right-4 sm:right-6 z-40"
+          className="fixed bottom-5 right-5 z-40"
         >
           <button
             onClick={() => {
-              setShowPrompt(true);
+              if (permission === 'default') {
+                handleRequestPermission();
+              } else {
+                setShowPrompt(true);
+              }
             }}
-            className="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/95 dark:bg-rose-950/95 hover:bg-rose-900 text-white text-xs font-medium backdrop-blur-md border border-rose-800/50 shadow-2xl transition-all cursor-pointer hover:scale-105 active:scale-95"
+            className="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/90 dark:bg-rose-950/90 hover:bg-rose-900 text-white text-xs font-normal backdrop-blur-md border border-rose-800/40 shadow-xl transition-all cursor-pointer hover:scale-105"
             title="Get instant alerts on device price drops"
           >
             <BellRing className="w-4 h-4 text-rose-400 group-hover:text-white transition-colors" />
-            <span className="inline font-medium text-[11px] sm:text-xs">Price Alerts</span>
+            <span className="hidden sm:inline font-normal">Get Price Drop Alerts</span>
           </button>
         </motion.div>
       )}
