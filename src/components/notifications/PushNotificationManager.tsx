@@ -100,72 +100,89 @@ export const PushNotificationManager: React.FC = () => {
     }
   }, [showDeniedToast]);
 
+  const requestNativePermission = async (): Promise<NotificationPermission> => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'denied';
+    try {
+      const p = Notification.requestPermission();
+      if (p && typeof p.then === 'function') {
+        return await p;
+      }
+      return new Promise((resolve) => {
+        Notification.requestPermission((result) => resolve(result || 'denied'));
+      });
+    } catch {
+      return new Promise((resolve) => {
+        try {
+          Notification.requestPermission((result) => resolve(result || 'denied'));
+        } catch {
+          resolve(Notification.permission || 'denied');
+        }
+      });
+    }
+  };
+
   const handleRequestPermission = async () => {
     if (!isSupported) return;
     setIsRequesting(true);
 
     try {
-      // 1. Request native browser notification permission directly (instant, never hangs)
-      let granted = false;
-      if (typeof window !== 'undefined' && 'Notification' in window) {
-        if (Notification.permission === 'default') {
-          const result = await Notification.requestPermission();
-          granted = result === 'granted';
-        } else {
-          granted = Notification.permission === 'granted';
-        }
-      }
+      // 1. Instantly request permission from browser
+      const result = await Promise.race([
+        requestNativePermission(),
+        new Promise<NotificationPermission>((resolve) =>
+          setTimeout(() => resolve(Notification.permission || 'default'), 4000)
+        ),
+      ]);
 
-      setPermission(Notification.permission);
+      const isGranted = result === 'granted';
+      const isDenied = result === 'denied';
+
+      setPermission(result);
       setShowPrompt(false);
 
-      // 2. Safely sync subscription with OneSignal in the background if granted
-      if (granted) {
+      // 2. If granted, sync OneSignal and show confirmation
+      if (isGranted) {
         setShowSuccessToast(true);
 
-        try {
-          if (typeof window !== 'undefined' && OneSignal?.User?.PushSubscription?.optIn) {
-            await Promise.race([
-              OneSignal.User.PushSubscription.optIn(),
-              new Promise((resolve) => setTimeout(resolve, 2000)), // 2s timeout guard
-            ]);
-          }
-        } catch (osSyncErr) {
-          console.warn('OneSignal background sync note:', osSyncErr);
+        // Background sync with OneSignal (non-blocking)
+        if (typeof window !== 'undefined' && OneSignal?.User?.PushSubscription?.optIn) {
+          OneSignal.User.PushSubscription.optIn().catch((err) => {
+            console.info('OneSignal background sync note:', err);
+          });
         }
 
-        // 3. Show native confirmation notification
+        // Native notification preview
         try {
           if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
             navigator.serviceWorker.ready.then((registration) => {
               registration.showNotification('iMart Deal Alerts Activated!', {
                 body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
-                icon: '/favicon.svg',
-                badge: '/favicon.svg',
+                icon: '/icon-192x192.png',
+                badge: '/icon-192x192.png',
               });
             }).catch(() => {
               new Notification('iMart Deal Alerts Activated!', {
                 body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
-                icon: '/favicon.svg',
+                icon: '/icon-192x192.png',
               });
             });
           } else {
             new Notification('iMart Deal Alerts Activated!', {
               body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
-              icon: '/favicon.svg',
+              icon: '/icon-192x192.png',
             });
           }
         } catch {
-          // Ignore notification display error if device in DND mode
+          // Ignore
         }
-      } else if (Notification.permission === 'denied') {
+      } else if (isDenied) {
         setShowDeniedToast(true);
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
       } else {
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
       }
     } catch (err) {
-      console.warn('Notification permission error:', err);
+      console.warn('Permission request note:', err);
     } finally {
       setIsRequesting(false);
     }
