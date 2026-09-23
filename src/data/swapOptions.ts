@@ -19,6 +19,9 @@ export function getAvailableStorageOptionsForDevice(deviceName: string): string[
       name.includes(p.model.toLowerCase())
     ) {
       if (p.storage) matchingSet.add(p.storage);
+      if (p.storageOptions) {
+        p.storageOptions.forEach((opt) => matchingSet.add(opt.storage));
+      }
     }
   });
 

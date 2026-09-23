@@ -28,9 +28,24 @@ export const PushNotificationManager: React.FC = () => {
         OneSignal.init({
           appId: oneSignalAppId,
           allowLocalhostAsSecureOrigin: true,
-        }).catch((err) => {
-          console.warn('OneSignal init error:', err);
-        });
+          serviceWorkerPath: 'OneSignalSDKWorker.js',
+          serviceWorkerParam: { scope: '/' },
+        })
+          .then(async () => {
+            // If user already granted permission previously, ensure subscription is synced with OneSignal
+            if (Notification.permission === 'granted') {
+              try {
+                if (OneSignal?.User?.PushSubscription?.optIn) {
+                  await OneSignal.User.PushSubscription.optIn();
+                }
+              } catch (syncErr) {
+                console.warn('OneSignal push subscription sync notice:', syncErr);
+              }
+            }
+          })
+          .catch((err) => {
+            console.warn('OneSignal init error:', err);
+          });
       }
 
       // Check if user previously dismissed prompt recently
@@ -73,27 +88,42 @@ export const PushNotificationManager: React.FC = () => {
     setIsRequesting(true);
 
     try {
-      // 1. Direct browser permission prompt
-      const result = await Notification.requestPermission();
-      setPermission(result);
-      setShowPrompt(false);
+      let isGranted = false;
 
-      if (result === 'granted') {
-        setShowSuccessToast(true);
+      // 1. First attempt subscription registration via OneSignal SDK
+      const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
+      if (oneSignalAppId && OneSignal?.Notifications?.requestPermission) {
+        try {
+          await OneSignal.Notifications.requestPermission();
+          if (OneSignal?.User?.PushSubscription?.optIn) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+          isGranted = Notification.permission === 'granted';
+        } catch (osErr) {
+          console.warn('OneSignal requestPermission fallback:', osErr);
+        }
+      }
 
-        // 2. Sync with OneSignal asynchronously without blocking the UI
-        const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-        if (oneSignalAppId) {
+      // 2. Fallback to native requestPermission if needed
+      if (!isGranted && Notification.permission === 'default') {
+        const result = await Notification.requestPermission();
+        isGranted = result === 'granted';
+        if (isGranted && OneSignal?.User?.PushSubscription?.optIn) {
           try {
-            if (OneSignal?.Notifications?.requestPermission) {
-              OneSignal.Notifications.requestPermission().catch(() => { });
-            } else if (OneSignal?.User?.PushSubscription?.optIn) {
-              OneSignal.User.PushSubscription.optIn().catch(() => { });
-            }
-          } catch (osErr) {
-            console.warn('OneSignal registration notice:', osErr);
+            await OneSignal.User.PushSubscription.optIn();
+          } catch (osOptInErr) {
+            console.warn('OneSignal optIn fallback notice:', osOptInErr);
           }
         }
+      } else {
+        isGranted = Notification.permission === 'granted';
+      }
+
+      setPermission(Notification.permission);
+      setShowPrompt(false);
+
+      if (isGranted) {
+        setShowSuccessToast(true);
 
         // 3. Send immediate native confirmation alert
         try {
@@ -119,7 +149,7 @@ export const PushNotificationManager: React.FC = () => {
         } catch {
           // Ignore notification display error if device in DND mode
         }
-      } else if (result === 'denied') {
+      } else if (Notification.permission === 'denied') {
         setShowDeniedToast(true);
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
       } else {

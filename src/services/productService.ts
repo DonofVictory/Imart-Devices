@@ -76,8 +76,21 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     );
   }
 
+  // Check matching storageOption price if available
+  let originalPrice = 0;
+  if (matchedProduct) {
+    if (input.currentStorage && matchedProduct.storageOptions) {
+      const storageOpt = matchedProduct.storageOptions.find((o) => o.storage === input.currentStorage);
+      if (storageOpt && typeof storageOpt.price === 'number') {
+        originalPrice = storageOpt.price;
+      }
+    }
+    if (!originalPrice && typeof matchedProduct.price === 'number') {
+      originalPrice = matchedProduct.price;
+    }
+  }
+
   // Fallback to TARGET_DEVICES list if not found in MOCK_PRODUCTS catalog
-  let originalPrice = typeof matchedProduct?.price === 'number' ? matchedProduct.price : 0;
   if (!originalPrice) {
     const targetMatch = TARGET_DEVICES.find((t) =>
       t.name.toLowerCase().includes(input.currentDevice.toLowerCase())

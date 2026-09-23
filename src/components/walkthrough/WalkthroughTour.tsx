@@ -155,14 +155,14 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-hidden">
+      <div className="fixed inset-0 z-50 overflow-hidden pointer-events-none">
         {/* Soft Dimmed Interactive Backdrop (tap backdrop to advance) */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleNext}
-          className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] transition-opacity cursor-pointer"
+          className="fixed inset-0 bg-slate-950/60 transition-opacity cursor-pointer pointer-events-auto"
         />
 
         {/* Spotlight Ring around active navbar element */}
@@ -178,7 +178,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
               height: targetRect.height + 8,
             }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed rounded-full border-2 border-rose-500/90 ring-4 ring-rose-500/30 pointer-events-none z-50 animate-pulse"
+            className="fixed rounded-full border-2 border-rose-500/90 ring-4 ring-rose-500/30 pointer-events-none z-[70] animate-pulse"
           />
         )}
 
@@ -194,7 +194,7 @@ export const WalkthroughTour: React.FC<WalkthroughTourProps> = ({ isOpen, onClos
             left: `${tooltipLeft}px`,
             width: `${tooltipWidth}px`,
           }}
-          className="fixed z-50 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-5 border border-rose-200 dark:border-rose-900 pointer-events-auto"
+          className="fixed z-[70] bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-xl p-5 border border-rose-200 dark:border-rose-900 pointer-events-auto shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Pointing Arrow pointing directly UP to the navbar item */}

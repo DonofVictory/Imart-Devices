@@ -47,6 +47,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [smartRecommendations, setSmartRecommendations] = useState<Product[]>([]);
 
+  const hasStorageOptions = Boolean(product.storageOptions && product.storageOptions.length > 0);
+  const [selectedStorageIndex, setSelectedStorageIndex] = useState(() => {
+    if (product.storageOptions && product.storage) {
+      const idx = product.storageOptions.findIndex((o) => o.storage === product.storage);
+      return idx >= 0 ? idx : 0;
+    }
+    return 0;
+  });
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (product?.id) {
@@ -54,15 +63,34 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       // Generate smart suggestions based on viewed product & user history
       const recommendations = getSmartRecommendations(allProducts, product, 4);
       setSmartRecommendations(recommendations);
+
+      if (product.storageOptions && product.storage) {
+        const idx = product.storageOptions.findIndex((o) => o.storage === product.storage);
+        setSelectedStorageIndex(idx >= 0 ? idx : 0);
+      } else {
+        setSelectedStorageIndex(0);
+      }
     }
   }, [product, allProducts]);
+
+  const activeOption = hasStorageOptions && product.storageOptions ? product.storageOptions[selectedStorageIndex] : null;
+  const activePrice = activeOption?.price ?? product.price;
+  const activeStorage = activeOption?.storage ?? product.storage;
+  const activeBadge = activeOption?.badge ?? product.badge;
+
+  const currentConfiguredProduct: Product = {
+    ...product,
+    storage: activeStorage,
+    price: activePrice,
+    badge: activeBadge,
+  };
 
   const isBrandNew =
     product.conditionType === 'Brand New' || product.condition === 'Brand New';
 
-  const orderMessage = `Hello iMart Devices, I am interested in purchasing:%0A%0A📱 *Device:* ${product.name}%0A🏷️ *Price:* ${product.price ? formatCurrency(product.price) : 'N/A'
+  const orderMessage = `Hello iMart Devices, I am interested in purchasing:%0A%0A📱 *Device:* ${product.name}%0A🏷️ *Price:* ${activePrice ? formatCurrency(activePrice) : 'N/A'
     }%0A📦 *Condition:* ${product.conditionType || product.condition || 'UK Used'
-    }%0A💾 *Storage:* ${product.storage || 'Standard'
+    }%0A💾 *Storage:* ${activeStorage || 'Standard'
     }%0A%0AIs this currently available at your store?`;
 
   const orderWhatsAppUrl = `https://wa.me/2349091735644?text=${orderMessage}`;
@@ -111,9 +139,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <Badge variant={isBrandNew ? 'rose' : 'secondary'} size="sm" className="font-normal">
                     {product.conditionType || product.condition || 'UK Used'}
                   </Badge>
-                  {product.badge && (
+                  {activeBadge && (
                     <Badge variant="warning" size="sm" className="font-normal">
-                      {product.badge}
+                      {activeBadge}
                     </Badge>
                   )}
                 </div>
@@ -170,10 +198,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <div>
                 <div className="flex items-center gap-2 text-xs font-normal text-rose-900 dark:text-rose-400 mb-2 uppercase tracking-wider">
                   <span>{product.brand}</span>
-                  {product.storage && (
+                  {activeStorage && (
                     <>
                       <span>•</span>
-                      <span>{product.storage}</span>
+                      <span>{activeStorage}</span>
                     </>
                   )}
                   <span>•</span>
@@ -184,14 +212,45 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   {product.name}
                 </h1>
 
+                {/* Storage Capacity Selection */}
+                {hasStorageOptions && product.storageOptions && product.storageOptions.length > 0 && (
+                  <div className="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
+                    <span className="text-[11px] font-normal uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2.5">
+                      Select Storage Capacity:
+                    </span>
+                    <div className="flex flex-wrap gap-2.5">
+                      {product.storageOptions.map((opt, idx) => {
+                        const isSelected = idx === selectedStorageIndex;
+                        return (
+                          <button
+                            key={opt.storage + '-' + idx}
+                            type="button"
+                            onClick={() => setSelectedStorageIndex(idx)}
+                            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
+                              isSelected
+                                ? 'bg-rose-900 text-white shadow-md ring-2 ring-rose-900/50'
+                                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-700'
+                            }`}
+                          >
+                            <span>{opt.storage}</span>
+                            <span className={`text-[11px] ${isSelected ? 'text-rose-200' : 'text-slate-400 dark:text-slate-500'}`}>
+                              ({formatCurrency(opt.price)})
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {/* Price Section */}
                 <div className="mt-4 p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <span className="text-[11px] font-normal text-rose-950/70 dark:text-rose-300 uppercase tracking-wider block">
-                      Store Offer Price
+                      Store Offer Price {activeStorage ? `(${activeStorage})` : ''}
                     </span>
                     <div className="text-2xl sm:text-3xl font-normal font-heading text-rose-950 dark:text-rose-200">
-                      {formatCurrency(product.price)}
+                      {formatCurrency(activePrice)}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -221,7 +280,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       Storage
                     </span>
                     <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                      {product.storage || 'Standard Capacity'}
+                      {activeStorage || 'Standard Capacity'}
                     </span>
                   </div>
 
@@ -370,7 +429,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     size="lg"
                     className="w-full h-12 font-normal justify-center px-3 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                     leftIcon={<RefreshCw className="w-4 h-4 shrink-0" />}
-                    onClick={() => onSwapThisDevice(product)}
+                    onClick={() => onSwapThisDevice(currentConfiguredProduct)}
                   >
                     Swap
                   </Button>
@@ -432,7 +491,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <ShareModal
           isOpen={isShareOpen}
           onClose={() => setIsShareOpen(false)}
-          product={product}
+          product={currentConfiguredProduct}
         />
       </div>
     </div>

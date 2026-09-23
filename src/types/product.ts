@@ -8,6 +8,14 @@ export type ProductCondition = 'Brand New' | 'UK Used' | 'Good Deal' | 'Excellen
 
 export type ConditionType = 'UK Used' | 'Brand New' | 'Good Deal';
 
+export interface StorageOption {
+  storage: string;
+  price: number | string; // In Naira (₦) or 'TBD'
+  simType?: string;
+  badge?: string;
+  status?: ProductStatus;
+}
+
 export interface Product {
   id: string;
   brand: ProductBrand;
@@ -15,6 +23,7 @@ export interface Product {
   model: string;
   category: ProductCategory;
   storage?: string;
+  storageOptions?: StorageOption[];
   condition?: ProductCondition;
   conditionType?: ConditionType;
   price?: number | string; // In Naira (₦) or 'TBD'
