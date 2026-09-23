@@ -59,7 +59,15 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
 
         {/* Dedicated Swap Estimator Module with scroll target */}
         <div id="swap-estimator" className="scroll-mt-24 sm:scroll-mt-28">
-          <SwapEstimator />
+          <React.Suspense
+            fallback={
+              <div className="p-12 text-center text-slate-400">
+                Loading trade-in estimator...
+              </div>
+            }
+          >
+            <SwapEstimator />
+          </React.Suspense>
         </div>
 
         {/* Swap Process FAQ Accordion Section */}

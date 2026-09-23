@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { SwapPageClient } from './SwapPageClient';
 
@@ -22,5 +23,16 @@ export const metadata: Metadata = {
 };
 
 export default function SwapPage() {
-  return <SwapPageClient />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="w-8 h-8 border-3 border-rose-900 border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <SwapPageClient />
+    </Suspense>
+  );
 }
+
