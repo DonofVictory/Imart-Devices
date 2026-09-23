@@ -48,7 +48,6 @@ export const PushNotificationManager: React.FC = () => {
           serviceWorkerParam: { scope: '/' },
         })
           .then(async () => {
-            console.log('OneSignal initialized successfully.');
             // If user already granted permission previously, ensure subscription is synced with OneSignal
             if (Notification.permission === 'granted') {
               try {
@@ -56,12 +55,13 @@ export const PushNotificationManager: React.FC = () => {
                   await OneSignal.User.PushSubscription.optIn();
                 }
               } catch (syncErr) {
-                console.warn('OneSignal push subscription sync notice:', syncErr);
+                console.info('OneSignal push subscription notice:', syncErr);
               }
             }
           })
           .catch((err) => {
-            console.warn('OneSignal init notice:', err);
+            // Catch domain restriction on localhost if dashboard is locked to production domain
+            console.info('OneSignal Web SDK notice (Production domain active):', err?.message || err);
           });
       }
 
@@ -105,44 +105,36 @@ export const PushNotificationManager: React.FC = () => {
     setIsRequesting(true);
 
     try {
-      let isGranted = false;
-
-      // 1. First attempt subscription registration via OneSignal SDK
-      const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-      if (oneSignalAppId && OneSignal?.Notifications?.requestPermission) {
-        try {
-          await OneSignal.Notifications.requestPermission();
-          if (OneSignal?.User?.PushSubscription?.optIn) {
-            await OneSignal.User.PushSubscription.optIn();
-          }
-          isGranted = Notification.permission === 'granted';
-        } catch (osErr) {
-          console.warn('OneSignal requestPermission fallback:', osErr);
+      // 1. Request native browser notification permission directly (instant, never hangs)
+      let granted = false;
+      if (typeof window !== 'undefined' && 'Notification' in window) {
+        if (Notification.permission === 'default') {
+          const result = await Notification.requestPermission();
+          granted = result === 'granted';
+        } else {
+          granted = Notification.permission === 'granted';
         }
-      }
-
-      // 2. Fallback to native requestPermission if needed
-      if (!isGranted && Notification.permission === 'default') {
-        const result = await Notification.requestPermission();
-        isGranted = result === 'granted';
-        if (isGranted && OneSignal?.User?.PushSubscription?.optIn) {
-          try {
-            await OneSignal.User.PushSubscription.optIn();
-          } catch (osOptInErr) {
-            console.warn('OneSignal optIn fallback notice:', osOptInErr);
-          }
-        }
-      } else {
-        isGranted = Notification.permission === 'granted';
       }
 
       setPermission(Notification.permission);
       setShowPrompt(false);
 
-      if (isGranted) {
+      // 2. Safely sync subscription with OneSignal in the background if granted
+      if (granted) {
         setShowSuccessToast(true);
 
-        // 3. Send immediate native confirmation alert
+        try {
+          if (typeof window !== 'undefined' && OneSignal?.User?.PushSubscription?.optIn) {
+            await Promise.race([
+              OneSignal.User.PushSubscription.optIn(),
+              new Promise((resolve) => setTimeout(resolve, 2000)), // 2s timeout guard
+            ]);
+          }
+        } catch (osSyncErr) {
+          console.warn('OneSignal background sync note:', osSyncErr);
+        }
+
+        // 3. Show native confirmation notification
         try {
           if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
             navigator.serviceWorker.ready.then((registration) => {
@@ -311,30 +303,6 @@ export const PushNotificationManager: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* 3. DISCREET FLOATING DEAL BELL TOGGLE */}
-      {permission !== 'granted' && (
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className="fixed bottom-5 right-5 z-40"
-        >
-          <button
-            onClick={() => {
-              if (permission === 'default') {
-                handleRequestPermission();
-              } else {
-                setShowPrompt(true);
-              }
-            }}
-            className="group flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-slate-900/90 dark:bg-rose-950/90 hover:bg-rose-900 text-white text-xs font-normal backdrop-blur-md border border-rose-800/40 shadow-xl transition-all cursor-pointer hover:scale-105"
-            title="Get instant alerts on device price drops"
-          >
-            <BellRing className="w-4 h-4 text-rose-400 group-hover:text-white transition-colors" />
-            <span className="hidden sm:inline font-normal">Get Price Drop Alerts</span>
-          </button>
-        </motion.div>
-      )}
     </>
   );
 };
