@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, BellRing, Check, X } from 'lucide-react';
+import { Bell, BellRing, Check, X, AlertCircle } from 'lucide-react';
 import OneSignal from 'react-onesignal';
 import { Button } from '@/components/common/Button';
 
@@ -14,6 +14,7 @@ export const PushNotificationManager: React.FC = () => {
   const [isSupported, setIsSupported] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+  const [showDeniedToast, setShowDeniedToast] = useState(false);
   const [isRequesting, setIsRequesting] = useState(false);
 
   useEffect(() => {
@@ -52,23 +53,29 @@ export const PushNotificationManager: React.FC = () => {
     setIsRequesting(true);
 
     try {
-      const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-      let result: NotificationPermission = 'default';
-
-      if (oneSignalAppId) {
-        await OneSignal.Notifications.requestPermission();
-        result = Notification.permission;
-      } else {
-        result = await Notification.requestPermission();
-      }
-
+      // 1. Direct browser permission prompt (fast & never hangs)
+      const result = await Notification.requestPermission();
       setPermission(result);
       setShowPrompt(false);
 
       if (result === 'granted') {
         setShowSuccessToast(true);
 
-        // Send a native welcome deal notification
+        // 2. Sync with OneSignal if configured
+        const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
+        if (oneSignalAppId) {
+          try {
+            if (OneSignal?.Notifications?.requestPermission) {
+              await OneSignal.Notifications.requestPermission();
+            } else if (OneSignal?.User?.PushSubscription?.optIn) {
+              await OneSignal.User.PushSubscription.optIn();
+            }
+          } catch (osErr) {
+            console.warn('OneSignal registration notice:', osErr);
+          }
+        }
+
+        // 3. Send immediate native confirmation alert
         if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
           navigator.serviceWorker.ready.then((registration) => {
             registration.showNotification('iMart Deal Alerts Activated!', {
@@ -76,9 +83,13 @@ export const PushNotificationManager: React.FC = () => {
               icon: '/favicon.svg',
               badge: '/favicon.svg',
             });
+          }).catch(() => {
+            new Notification('iMart Deal Alerts Activated!', {
+              body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
+              icon: '/favicon.svg',
+            });
           });
         } else {
-          // Fallback to standard window Notification
           new Notification('iMart Deal Alerts Activated!', {
             body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
             icon: '/favicon.svg',
@@ -87,8 +98,15 @@ export const PushNotificationManager: React.FC = () => {
 
         setTimeout(() => {
           setShowSuccessToast(false);
-        }, 3000);
+        }, 4000);
+      } else if (result === 'denied') {
+        setShowDeniedToast(true);
+        localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
+        setTimeout(() => {
+          setShowDeniedToast(false);
+        }, 5000);
       } else {
+        // Dismissed without selecting
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
       }
     } catch (err) {
@@ -183,6 +201,30 @@ export const PushNotificationManager: React.FC = () => {
               <div>
                 <p className="text-xs font-normal text-white">Notifications Activated!</p>
                 <p className="text-[11px] font-normal text-emerald-200">You will receive live updates on price slashes & new stock.</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 3. DENIED / BLOCKED GUIDANCE TOAST */}
+      <AnimatePresence>
+        {showDeniedToast && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto"
+          >
+            <div className="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-start gap-3 border border-rose-800">
+              <div className="w-7 h-7 rounded-lg bg-rose-900/60 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
+                <AlertCircle className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-white">Notifications Blocked</p>
+                <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
+                  Your browser currently blocks alerts. Click the 🔒 lock icon in your address bar to set Notifications to <strong>Allow</strong>.
+                </p>
               </div>
             </div>
           </motion.div>
