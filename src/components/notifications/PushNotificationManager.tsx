@@ -48,12 +48,32 @@ export const PushNotificationManager: React.FC = () => {
     }
   }, []);
 
+  // Auto-dismiss success toast after 3.5 seconds
+  useEffect(() => {
+    if (showSuccessToast) {
+      const timer = setTimeout(() => {
+        setShowSuccessToast(false);
+      }, 3500);
+      return () => clearTimeout(timer);
+    }
+  }, [showSuccessToast]);
+
+  // Auto-dismiss denied toast after 4.5 seconds
+  useEffect(() => {
+    if (showDeniedToast) {
+      const timer = setTimeout(() => {
+        setShowDeniedToast(false);
+      }, 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [showDeniedToast]);
+
   const handleRequestPermission = async () => {
     if (!isSupported) return;
     setIsRequesting(true);
 
     try {
-      // 1. Direct browser permission prompt (fast & never hangs)
+      // 1. Direct browser permission prompt
       const result = await Notification.requestPermission();
       setPermission(result);
       setShowPrompt(false);
@@ -61,14 +81,14 @@ export const PushNotificationManager: React.FC = () => {
       if (result === 'granted') {
         setShowSuccessToast(true);
 
-        // 2. Sync with OneSignal if configured
+        // 2. Sync with OneSignal asynchronously without blocking the UI
         const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
         if (oneSignalAppId) {
           try {
             if (OneSignal?.Notifications?.requestPermission) {
-              await OneSignal.Notifications.requestPermission();
+              OneSignal.Notifications.requestPermission().catch(() => {});
             } else if (OneSignal?.User?.PushSubscription?.optIn) {
-              await OneSignal.User.PushSubscription.optIn();
+              OneSignal.User.PushSubscription.optIn().catch(() => {});
             }
           } catch (osErr) {
             console.warn('OneSignal registration notice:', osErr);
@@ -76,37 +96,33 @@ export const PushNotificationManager: React.FC = () => {
         }
 
         // 3. Send immediate native confirmation alert
-        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.ready.then((registration) => {
-            registration.showNotification('iMart Deal Alerts Activated!', {
-              body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
-              icon: '/favicon.svg',
-              badge: '/favicon.svg',
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then((registration) => {
+              registration.showNotification('iMart Deal Alerts Activated!', {
+                body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
+                icon: '/favicon.svg',
+                badge: '/favicon.svg',
+              });
+            }).catch(() => {
+              new Notification('iMart Deal Alerts Activated!', {
+                body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
+                icon: '/favicon.svg',
+              });
             });
-          }).catch(() => {
+          } else {
             new Notification('iMart Deal Alerts Activated!', {
               body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
               icon: '/favicon.svg',
             });
-          });
-        } else {
-          new Notification('iMart Deal Alerts Activated!', {
-            body: 'You are all set! You will receive instant notifications when prices drop or new UK-used gadgets arrive.',
-            icon: '/favicon.svg',
-          });
+          }
+        } catch {
+          // Ignore notification display error if device in DND mode
         }
-
-        setTimeout(() => {
-          setShowSuccessToast(false);
-        }, 4000);
       } else if (result === 'denied') {
         setShowDeniedToast(true);
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
-        setTimeout(() => {
-          setShowDeniedToast(false);
-        }, 5000);
       } else {
-        // Dismissed without selecting
         localStorage.setItem(STORAGE_DISMISS_KEY, Date.now().toString());
       }
     } catch (err) {
@@ -194,14 +210,23 @@ export const PushNotificationManager: React.FC = () => {
             exit={{ opacity: 0, y: -20 }}
             className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto"
           >
-            <div className="bg-emerald-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-emerald-700">
-              <div className="w-7 h-7 rounded-lg bg-white text-emerald-900 flex items-center justify-center shrink-0">
-                <Check className="w-4 h-4" />
+            <div className="bg-emerald-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center justify-between gap-3 border border-emerald-700">
+              <div className="flex items-center gap-3">
+                <div className="w-7 h-7 rounded-lg bg-white text-emerald-900 flex items-center justify-center shrink-0">
+                  <Check className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-white">Notifications Activated!</p>
+                  <p className="text-[11px] font-normal text-emerald-200">You will receive live updates on price slashes & new stock.</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-normal text-white">Notifications Activated!</p>
-                <p className="text-[11px] font-normal text-emerald-200">You will receive live updates on price slashes & new stock.</p>
-              </div>
+              <button
+                onClick={() => setShowSuccessToast(false)}
+                className="p-1 text-emerald-200 hover:text-white rounded transition-colors cursor-pointer shrink-0"
+                aria-label="Close notification"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </motion.div>
         )}
@@ -216,16 +241,25 @@ export const PushNotificationManager: React.FC = () => {
             exit={{ opacity: 0, y: -20 }}
             className="fixed top-20 right-4 sm:right-6 z-50 max-w-sm w-[calc(100%-2rem)] sm:w-auto"
           >
-            <div className="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-start gap-3 border border-rose-800">
-              <div className="w-7 h-7 rounded-lg bg-rose-900/60 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
-                <AlertCircle className="w-4 h-4" />
+            <div className="bg-slate-900 text-white px-4 py-3.5 rounded-xl shadow-2xl flex items-start justify-between gap-3 border border-rose-800">
+              <div className="flex items-start gap-3">
+                <div className="w-7 h-7 rounded-lg bg-rose-900/60 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
+                  <AlertCircle className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-white">Notifications Blocked</p>
+                  <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
+                    Your browser currently blocks alerts. Click the 🔒 lock icon in your address bar to set Notifications to <strong>Allow</strong>.
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-white">Notifications Blocked</p>
-                <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
-                  Your browser currently blocks alerts. Click the 🔒 lock icon in your address bar to set Notifications to <strong>Allow</strong>.
-                </p>
-              </div>
+              <button
+                onClick={() => setShowDeniedToast(false)}
+                className="p-1 text-slate-400 hover:text-white rounded transition-colors cursor-pointer shrink-0"
+                aria-label="Close alert"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
           </motion.div>
         )}
