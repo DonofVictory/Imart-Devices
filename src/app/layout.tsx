@@ -173,8 +173,25 @@ export default function RootLayout({
                     appId: "870c9e13-6e98-4b92-bd3e-6ccd86c65f8c",
                     allowLocalhostAsSecureOrigin: true,
                   });
+
+                  // If permission is already granted in the browser, register subscription with OneSignal backend
+                  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                    if (OneSignal.User && OneSignal.User.PushSubscription) {
+                      await OneSignal.User.PushSubscription.optIn();
+                    }
+                  }
+
+                  // Listen for permission change events
+                  if (OneSignal.Notifications && OneSignal.Notifications.addEventListener) {
+                    OneSignal.Notifications.addEventListener('permissionChange', async function(permission) {
+                      if (permission) {
+                        try {
+                          await OneSignal.User.PushSubscription.optIn();
+                        } catch (e) {}
+                      }
+                    });
+                  }
                 } catch (err) {
-                  // Domain restriction is active for production domain https://imart-devices.tech
                   console.info('OneSignal Web SDK notice:', err?.message || err);
                 }
               });

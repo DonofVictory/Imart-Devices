@@ -3,13 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, BellRing, Check, X, AlertCircle } from 'lucide-react';
-import OneSignal from 'react-onesignal';
 import { Button } from '@/components/common/Button';
 
 const STORAGE_DISMISS_KEY = 'imart_push_prompt_dismissed_time';
 const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-
-let isOneSignalInitStarted = false;
 
 export const PushNotificationManager: React.FC = () => {
   const [permission, setPermission] = useState<NotificationPermission>('default');
@@ -20,50 +17,10 @@ export const PushNotificationManager: React.FC = () => {
   const [isRequesting, setIsRequesting] = useState(false);
 
   useEffect(() => {
-    // 1. Proactively register the OneSignal Service Worker so it appears immediately in DevTools
-    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('/OneSignalSDKWorker.js', { scope: '/' })
-        .then((reg) => {
-          console.log('iMart Deal Alerts Service Worker registered with scope:', reg.scope);
-        })
-        .catch((swErr) => {
-          console.warn('Service Worker registration note:', swErr);
-        });
-    }
-
-    // 2. Check if browser supports notifications
+    // 1. Check if browser supports notifications
     if (typeof window !== 'undefined' && 'Notification' in window) {
       setIsSupported(true);
       setPermission(Notification.permission);
-
-      const oneSignalAppId = process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID;
-      if (oneSignalAppId && !isOneSignalInitStarted) {
-        isOneSignalInitStarted = true;
-        OneSignal.init({
-          appId: oneSignalAppId,
-          allowLocalhostAsSecureOrigin: true,
-          autoResubscribe: true,
-          serviceWorkerPath: '/OneSignalSDKWorker.js',
-          serviceWorkerParam: { scope: '/' },
-        })
-          .then(async () => {
-            // If user already granted permission previously, ensure subscription is synced with OneSignal
-            if (Notification.permission === 'granted') {
-              try {
-                if (OneSignal?.User?.PushSubscription?.optIn) {
-                  await OneSignal.User.PushSubscription.optIn();
-                }
-              } catch (syncErr) {
-                console.info('OneSignal push subscription notice:', syncErr);
-              }
-            }
-          })
-          .catch((err) => {
-            // Catch domain restriction on localhost if dashboard is locked to production domain
-            console.info('OneSignal Web SDK notice (Production domain active):', err?.message || err);
-          });
-      }
 
       // Check if user previously dismissed prompt recently
       const dismissedTime = localStorage.getItem(STORAGE_DISMISS_KEY);
@@ -145,10 +102,19 @@ export const PushNotificationManager: React.FC = () => {
         setShowSuccessToast(true);
 
         // Background sync with OneSignal (non-blocking)
-        if (typeof window !== 'undefined' && OneSignal?.User?.PushSubscription?.optIn) {
-          OneSignal.User.PushSubscription.optIn().catch((err) => {
-            console.info('OneSignal background sync note:', err);
-          });
+        if (typeof window !== 'undefined') {
+          const w = window as any;
+          if (w.OneSignalDeferred) {
+            w.OneSignalDeferred.push(async (OneSignalSdk: any) => {
+              try {
+                if (OneSignalSdk?.User?.PushSubscription?.optIn) {
+                  await OneSignalSdk.User.PushSubscription.optIn();
+                }
+              } catch (err) {
+                console.info('OneSignal optIn notice:', err);
+              }
+            });
+          }
         }
 
         // Native notification preview
