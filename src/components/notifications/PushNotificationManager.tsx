@@ -83,39 +83,49 @@ export const PushNotificationManager: React.FC = () => {
     setIsRequesting(true);
 
     try {
-      // 1. Instantly request permission from browser
-      const result = await Promise.race([
-        requestNativePermission(),
-        new Promise<NotificationPermission>((resolve) =>
-          setTimeout(() => resolve(Notification.permission || 'default'), 4000)
-        ),
-      ]);
+      const w = window as any;
+      let permissionResult: NotificationPermission = 'default';
 
-      const isGranted = result === 'granted';
-      const isDenied = result === 'denied';
+      if (w.OneSignalDeferred) {
+        await new Promise<void>((resolve) => {
+          w.OneSignalDeferred.push(async (OneSignalSdk: any) => {
+            try {
+              if (OneSignalSdk?.Notifications?.requestPermission) {
+                await OneSignalSdk.Notifications.requestPermission();
+              } else if (typeof Notification !== 'undefined') {
+                await Notification.requestPermission();
+              }
 
-      setPermission(result);
+              if (OneSignalSdk?.User?.PushSubscription?.optIn) {
+                await OneSignalSdk.User.PushSubscription.optIn();
+              }
+
+              const subId = OneSignalSdk?.User?.PushSubscription?.id;
+              console.log('[iMart Deal Alerts] OneSignal Subscription ID:', subId);
+            } catch (sdkErr) {
+              console.warn('OneSignal request error:', sdkErr);
+            } finally {
+              resolve();
+            }
+          });
+        });
+      } else if (typeof Notification !== 'undefined') {
+        try {
+          await Notification.requestPermission();
+        } catch (e) {
+          console.warn('Native permission note:', e);
+        }
+      }
+
+      permissionResult = typeof Notification !== 'undefined' ? Notification.permission : 'default';
+      const isGranted = permissionResult === 'granted';
+      const isDenied = permissionResult === 'denied';
+
+      setPermission(permissionResult);
       setShowPrompt(false);
 
-      // 2. If granted, sync OneSignal and show confirmation
       if (isGranted) {
         setShowSuccessToast(true);
-
-        // Background sync with OneSignal (non-blocking)
-        if (typeof window !== 'undefined') {
-          const w = window as any;
-          if (w.OneSignalDeferred) {
-            w.OneSignalDeferred.push(async (OneSignalSdk: any) => {
-              try {
-                if (OneSignalSdk?.User?.PushSubscription?.optIn) {
-                  await OneSignalSdk.User.PushSubscription.optIn();
-                }
-              } catch (err) {
-                console.info('OneSignal optIn notice:', err);
-              }
-            });
-          }
-        }
 
         // Native notification preview
         try {
