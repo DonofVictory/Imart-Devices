@@ -239,7 +239,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     originalPrice = targetMatch?.price || 350000;
   }
 
-  // 2. Determine 3-Tier Condition Rating
+  // 2. Determine 3-Tier Condition Rating (55% / 45% / 35%)
   const isAllFine =
     input.currentCondition === 'Excellent' &&
     (!input.screenCondition || input.screenCondition === 'Flawless') &&
@@ -253,14 +253,13 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     input.batteryHealth === 'Service Required' ||
     input.biometricsStatus === 'Not Working';
 
-  let discountRate = 0.45; // Average Good default
+  let valuationPercentage = 0.45; // Tier 2: Standard Good condition default (45%)
   if (isAllFine) {
-    discountRate = 0.35;
+    valuationPercentage = 0.55; // Tier 1: Flawless / Excellent (55%)
   } else if (isBad) {
-    discountRate = 0.55;
+    valuationPercentage = 0.35; // Tier 3: Needs Repair / Heavy Wear (35%)
   }
 
-  const valuationPercentage = 1 - discountRate;
   const finalTradeValuation = Math.round(originalPrice * valuationPercentage);
 
   // 4. Target device price lookup

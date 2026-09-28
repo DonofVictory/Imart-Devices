@@ -32,6 +32,8 @@ import { formatCurrency } from '../../utils/currencyFormatter';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 import { SwapShareModal } from './SwapShareModal';
+import { PriceTicker } from '../common/PriceTicker';
+import gsap from 'gsap';
 import type { ProductBrand, ProductCondition } from '../../types/product';
 
 const SWAP_STORAGE_KEY = 'imart_swap_saved_session';
@@ -409,7 +411,7 @@ export const SwapEstimator: React.FC = () => {
           >
             {/* Top Highlight Banner with Balance and Disclaimer */}
             <div
-              className={`p-6 sm:p-8 rounded-xl border text-white relative overflow-hidden ${result.isUpgrade
+              className={`p-6 sm:p-8 rounded-xl border text-white relative overflow-hidden shadow-2xl ${result.isUpgrade
                 ? 'bg-[#7B1123] dark:bg-[#4A0812] border-[#91182B] dark:border-[#5C0D1A]'
                 : 'bg-emerald-900 dark:bg-emerald-950 border-emerald-700/80 dark:border-emerald-800/80'
                 }`}
@@ -426,8 +428,8 @@ export const SwapEstimator: React.FC = () => {
                         </>
                       ) : (
                         <>
-
-
+                          <TrendingDown className="w-3.5 h-3.5" />
+                          <span>Device Downgrade (Cash-Back Payout)</span>
                         </>
                       )}
                     </div>
@@ -436,7 +438,7 @@ export const SwapEstimator: React.FC = () => {
                       {result.isUpgrade ? 'Estimated Cash Balance to Top-Up' : 'Estimated Cash Back to You'}
                     </h3>
                     <div className="text-3xl sm:text-5xl font-extrabold tracking-tight mt-2 font-heading">
-                      {formatCurrency(result.netDifference)}
+                      <PriceTicker value={result.netDifference} />
                     </div>
                     <p className="text-xs sm:text-sm text-white/80 mt-2 max-w-lg">
                       {result.isUpgrade
@@ -500,10 +502,6 @@ export const SwapEstimator: React.FC = () => {
                   <span>{result.currentDeviceStorage}</span>
                   <span>•</span>
                   <span>{result.currentDeviceCondition} Condition</span>
-                  <span>•</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
-                    Est. Value: {formatCurrency(result.estimatedTradeValue)}
-                  </span>
                 </div>
 
                 {/* Replacement status badges */}
@@ -550,10 +548,6 @@ export const SwapEstimator: React.FC = () => {
                       <span>{result.targetConditionType}</span>
                     </>
                   )}
-                  <span>•</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
-                    Store Price: {formatCurrency(result.targetDeviceRetailPrice)}
-                  </span>
                 </div>
               </div>
             </div>

@@ -158,6 +158,29 @@ export default function RootLayout({
             __html: JSON.stringify(localBusinessSchema),
           }}
         />
+        {/* OneSignal Web Push SDK */}
+        <script
+          src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
+          defer
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.OneSignalDeferred = window.OneSignalDeferred || [];
+              OneSignalDeferred.push(async function(OneSignal) {
+                try {
+                  await OneSignal.init({
+                    appId: "870c9e13-6e98-4b92-bd3e-6ccd86c65f8c",
+                    allowLocalhostAsSecureOrigin: true,
+                  });
+                } catch (err) {
+                  // Domain restriction is active for production domain https://imart-devices.tech
+                  console.info('OneSignal Web SDK notice:', err?.message || err);
+                }
+              });
+            `,
+          }}
+        />
       </head>
       <body className="bg-slate-50 text-slate-900 dark:bg-[#0B0914] dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200">
         <ThemeProvider>
