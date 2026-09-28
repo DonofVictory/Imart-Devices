@@ -10,12 +10,10 @@ const STORE_IMAGES = [
   {
     src: '/images/Imart image.jpeg',
     alt: 'iMart Devices 3D Brand Wall & Reception - Computer Village Ikeja',
-    tag: 'Computer Village Walk-in Hub',
   },
   {
     src: '/images/Imart-image2.jpeg',
     alt: 'iMart Devices In-Store Device Showcase & Display - Computer Village Ikeja',
-    tag: 'In-Store Device Showcase',
   },
 ];
 
@@ -162,10 +160,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
 
             {/* Top Badge & Counter */}
             <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none z-10">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md text-white text-[11px] font-medium border border-white/20 shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                {STORE_IMAGES[mobileSlideIndex].tag}
-              </span>
+
               <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md text-white text-[10px] font-semibold border border-white/20 shadow-sm">
                 {mobileSlideIndex + 1} / {STORE_IMAGES.length}
               </span>
@@ -198,11 +193,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                   type="button"
                   onClick={() => setMobileSlideIndex(idx)}
                   aria-label={`Go to photo ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === mobileSlideIndex
-                      ? 'w-6 bg-white shadow-sm'
-                      : 'w-1.5 bg-white/40 hover:bg-white/70'
-                  }`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === mobileSlideIndex
+                    ? 'w-6 bg-white shadow-sm'
+                    : 'w-1.5 bg-white/40 hover:bg-white/70'
+                    }`}
                 />
               ))}
             </div>
@@ -210,7 +204,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
         </div>
 
         {/* Desktop / Tablet 2-Photo Grid View */}
-        <div className="hidden md:grid md:grid-cols-2 gap-6 mb-10 w-full">
+        <div className="hidden md:grid md:grid-cols-2 mb-10 w-full">
           {STORE_IMAGES.map((img, idx) => (
             <div
               key={idx}
@@ -221,17 +215,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
                 alt={img.alt}
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
-
-              {/* Ambient bottom gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
-
-              {/* Bottom Badge Tag */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/65 backdrop-blur-md text-white text-xs font-medium border border-white/20 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {img.tag}
-                </span>
-              </div>
             </div>
           ))}
         </div>

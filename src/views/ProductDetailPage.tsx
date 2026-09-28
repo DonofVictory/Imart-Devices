@@ -17,7 +17,6 @@ import {
   Smartphone,
   Laptop,
   Share2,
-  Sparkles,
 } from 'lucide-react';
 import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
@@ -232,8 +231,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             type="button"
                             onClick={() => setSelectedStorageIndex(idx)}
                             className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${isSelected
-                                ? 'bg-rose-900 text-white shadow-md ring-2 ring-rose-900/50'
-                                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-700'
+                              ? 'bg-rose-900 text-white shadow-md ring-2 ring-rose-900/50'
+                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-700'
                               }`}
                           >
                             <span>{opt.storage}</span>

@@ -168,10 +168,15 @@ export default function RootLayout({
             __html: `
               window.OneSignalDeferred = window.OneSignalDeferred || [];
               OneSignalDeferred.push(async function(OneSignal) {
-                await OneSignal.init({
-                  appId: "870c9e13-6e98-4b92-bd3e-6ccd86c65f8c",
-                  allowLocalhostAsSecureOrigin: true,
-                });
+                try {
+                  await OneSignal.init({
+                    appId: "870c9e13-6e98-4b92-bd3e-6ccd86c65f8c",
+                    allowLocalhostAsSecureOrigin: true,
+                  });
+                } catch (err) {
+                  // Domain restriction is active for production domain https://imart-devices.tech
+                  console.info('OneSignal Web SDK notice:', err?.message || err);
+                }
               });
             `,
           }}
