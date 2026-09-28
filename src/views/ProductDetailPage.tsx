@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import {
   ArrowLeft,
   CheckCircle,
@@ -16,6 +17,7 @@ import {
   Smartphone,
   Laptop,
   Share2,
+  Sparkles,
 } from 'lucide-react';
 import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
@@ -25,6 +27,7 @@ import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { ProductCard } from '../components/products/ProductCard';
 import { ShareModal } from '../components/common/ShareModal';
+import { PriceTicker } from '../components/common/PriceTicker';
 import { RecentlyViewedSection } from '../components/home/RecentlyViewedSection';
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection';
 
@@ -197,6 +200,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             {/* Right Column: Device Title, Specs, Highlights & Direct Action (7 cols) */}
             <div className="lg:col-span-7 flex flex-col justify-between h-full space-y-6">
               <div>
+
                 <div className="flex items-center gap-2 text-xs font-normal text-rose-900 dark:text-rose-400 mb-2 uppercase tracking-wider">
                   <span>{product.brand}</span>
                   {activeStorage && (
@@ -227,11 +231,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             key={opt.storage + '-' + idx}
                             type="button"
                             onClick={() => setSelectedStorageIndex(idx)}
-                            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${
-                              isSelected
+                            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${isSelected
                                 ? 'bg-rose-900 text-white shadow-md ring-2 ring-rose-900/50'
                                 : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-700'
-                            }`}
+                              }`}
                           >
                             <span>{opt.storage}</span>
                             <span className={`text-[11px] ${isSelected ? 'text-rose-200' : 'text-slate-400 dark:text-slate-500'}`}>
@@ -244,14 +247,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </div>
                 )}
 
-                {/* Price Section */}
+                {/* Price Section with Rolling PriceTicker */}
                 <div className="mt-4 p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <span className="text-[11px] font-normal text-rose-950/70 dark:text-rose-300 uppercase tracking-wider block">
                       Store Offer Price {activeStorage ? `(${activeStorage})` : ''}
                     </span>
                     <div className="text-2xl sm:text-3xl font-normal font-heading text-rose-950 dark:text-rose-200">
-                      {formatCurrency(activePrice)}
+                      <PriceTicker value={activePrice} />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

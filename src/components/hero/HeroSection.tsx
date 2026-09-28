@@ -1,9 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, RefreshCw, ShoppingBag } from "lucide-react";
+import { ArrowRight, RefreshCw, ShoppingBag, ShieldCheck, BatteryCharging, Zap } from "lucide-react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "../common/Button";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 interface HeroSectionProps {
   onExplore: () => void;
@@ -23,6 +29,71 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [currentText, setCurrentText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const heroContainerRef = useRef<HTMLElement>(null);
+  const heroCardRef = useRef<HTMLDivElement>(null);
+  const badge1Ref = useRef<HTMLDivElement>(null);
+  const badge2Ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (heroCardRef.current && heroContainerRef.current) {
+        // Set 3D perspective
+        gsap.set(heroCardRef.current, {
+          transformPerspective: 1200,
+          transformStyle: "preserve-3d",
+        });
+
+        // Scrubbed parallax & tilt as user scrolls past hero
+        gsap.to(heroCardRef.current, {
+          rotationY: 12,
+          rotationX: -8,
+          scale: 0.94,
+          y: 40,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroContainerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.2,
+          },
+        });
+
+        // Floating floating badges with differential parallax
+        if (badge1Ref.current) {
+          gsap.to(badge1Ref.current, {
+            y: -50,
+            x: -20,
+            rotation: -4,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroContainerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1.5,
+            },
+          });
+        }
+
+        if (badge2Ref.current) {
+          gsap.to(badge2Ref.current, {
+            y: -70,
+            x: 25,
+            rotation: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: heroContainerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1.8,
+            },
+          });
+        }
+      }
+    }, heroContainerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     const fullPhrase = DYNAMIC_PHRASES[phraseIndex];
@@ -56,6 +127,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section
+      ref={heroContainerRef}
       id="hero"
       className="relative pt-32 pb-10 md:pt-40 md:pb-16 overflow-hidden"
     >
@@ -169,7 +241,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </motion.div>
           </motion.div>
 
-          {/* Right Column: Hero Visual Graphic */}
+          {/* Right Column: Hero Visual Graphic with 3D Depth & Floating Badges */}
           <motion.div
             initial={{ opacity: 0, x: 40, y: 15 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
@@ -177,13 +249,40 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="hidden lg:flex lg:col-span-5 relative justify-center"
           >
             {/* Main Floating Image Container */}
-            <motion.div
-              animate={{ y: [0, -12, 0] }}
-              transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-              className="relative w-full max-w-md aspect-[4/5] rounded-2xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl flex items-center justify-center overflow-hidden group"
+            <div
+              ref={heroCardRef}
+              className="relative w-full max-w-md aspect-[4/5] rounded-2xl p-3 bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xl flex items-center justify-center overflow-visible group shadow-2xl"
             >
               <div className="absolute -top-12 -right-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-rose-900/15 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Floating Badge 1: 100% Certified Battery */}
+              <div
+                ref={badge1Ref}
+                className="absolute -top-4 -left-6 z-20 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-rose-200/80 dark:border-rose-900/70 shadow-lg backdrop-blur-md flex items-center gap-2"
+              >
+                <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <BatteryCharging className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Battery Health</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white">85% – 100% Certified</span>
+                </div>
+              </div>
+
+              {/* Floating Badge 2: Instant Swap & Valuation */}
+              <div
+                ref={badge2Ref}
+                className="absolute -bottom-5 -right-6 z-20 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-rose-200/80 dark:border-rose-900/70 shadow-lg backdrop-blur-md flex items-center gap-2"
+              >
+                <div className="w-7 h-7 rounded-lg bg-rose-900 text-white flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Warranty</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-white">100% Genuine Device</span>
+                </div>
+              </div>
 
               <div className="relative w-full h-full rounded-xl overflow-hidden">
                 <img
@@ -192,7 +291,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   className="w-full h-full object-cover rounded-xl transform group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>

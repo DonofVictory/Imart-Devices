@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import gsap from 'gsap';
 import type { Product } from '../../types/product';
 import { ProductCard } from './ProductCard';
 
@@ -25,6 +26,51 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
   onViewAll,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    let lastScrollLeft = container.scrollLeft;
+    let timeout: ReturnType<typeof setTimeout>;
+
+    const handleScroll = () => {
+      const currentScrollLeft = container.scrollLeft;
+      const delta = currentScrollLeft - lastScrollLeft;
+      lastScrollLeft = currentScrollLeft;
+
+      // Calculate velocity and clamp skew between -5 and 5 degrees
+      const velocity = Math.max(Math.min(delta * 0.15, 5), -5);
+
+      const items = container.querySelectorAll('.carousel-item-card');
+      if (items.length > 0) {
+        gsap.to(items, {
+          skewX: velocity,
+          duration: 0.2,
+          ease: 'power1.out',
+          overwrite: 'auto',
+        });
+      }
+
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        if (items.length > 0) {
+          gsap.to(items, {
+            skewX: 0,
+            duration: 0.6,
+            ease: 'elastic.out(1.2, 0.4)',
+          });
+        }
+      }, 100);
+    };
+
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+      clearTimeout(timeout);
+    };
+  }, []);
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
@@ -99,7 +145,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
         style={{ scrollSnapType: 'x mandatory' }}
       >
         {products.map((product) => (
-          <div key={product.id} className="scroll-snap-align-start shrink-0 flex self-stretch">
+          <div key={product.id} className="carousel-item-card scroll-snap-align-start shrink-0 flex self-stretch will-change-transform">
             <ProductCard
               product={product}
               onSelectProduct={onSelectProduct}

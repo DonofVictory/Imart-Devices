@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ShoppingCart, Bell, Eye, Share2 } from 'lucide-react';
+import gsap from 'gsap';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { ShareModal } from '../common/ShareModal';
+import { PriceTicker } from '../common/PriceTicker';
 
 interface ProductCardProps {
   product: Product;
@@ -23,6 +25,55 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 }) => {
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [selectedStorageIndex, setSelectedStorageIndex] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    const sheen = sheenRef.current;
+    if (!card || !sheen) return;
+
+    // Set 3D transform style
+    gsap.set(card, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
+
+    const rotateX = gsap.quickTo(card, 'rotationX', { duration: 0.35, ease: 'power2.out' });
+    const rotateY = gsap.quickTo(card, 'rotationY', { duration: 0.35, ease: 'power2.out' });
+    const sheenX = gsap.quickTo(sheen, 'x', { duration: 0.35, ease: 'power2.out' });
+    const sheenY = gsap.quickTo(sheen, 'y', { duration: 0.35, ease: 'power2.out' });
+    const sheenOpacity = gsap.quickTo(sheen, 'opacity', { duration: 0.25, ease: 'power2.out' });
+
+    const onMouseMove = (e: MouseEvent) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      // Subtle tilt max 8deg
+      const rotX = -((y - centerY) / centerY) * 7;
+      const rotY = ((x - centerX) / centerX) * 7;
+
+      rotateX(rotX);
+      rotateY(rotY);
+      sheenX(x - 120);
+      sheenY(y - 120);
+      sheenOpacity(0.4);
+    };
+
+    const onMouseLeave = () => {
+      rotateX(0);
+      rotateY(0);
+      sheenOpacity(0);
+    };
+
+    card.addEventListener('mousemove', onMouseMove);
+    card.addEventListener('mouseleave', onMouseLeave);
+
+    return () => {
+      card.removeEventListener('mousemove', onMouseMove);
+      card.removeEventListener('mouseleave', onMouseLeave);
+    };
+  }, []);
 
   const hasStorageOptions = Boolean(product.storageOptions && product.storageOptions.length > 0);
   const activeOption = hasStorageOptions && product.storageOptions ? product.storageOptions[selectedStorageIndex] : null;
@@ -53,8 +104,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <>
       <div
-        className={`group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 md:hover:-translate-y-1 transition-[border-color,transform,box-shadow] duration-200 h-full ${className}`}
+        ref={cardRef}
+        className={`group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-[border-color,box-shadow] duration-200 h-full overflow-hidden shadow-sm hover:shadow-xl dark:hover:shadow-rose-950/20 ${className}`}
       >
+        {/* Specular Glare Overlay */}
+        <div
+          ref={sheenRef}
+          className="pointer-events-none absolute top-0 left-0 w-60 h-60 rounded-full bg-gradient-to-tr from-white/30 dark:from-rose-500/20 to-transparent blur-2xl opacity-0 z-10"
+          aria-hidden="true"
+        />
+
         {/* Top Badges & Share button */}
         <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
           <Badge variant={conditionBadgeVariant} size="sm" className="font-normal">
@@ -178,7 +237,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 Price
               </span>
               <span className="text-base sm:text-lg font-normal text-slate-900 dark:text-white font-heading">
-                {formatCurrency(activePrice)}
+                <PriceTicker value={activePrice} />
               </span>
             </div>
 

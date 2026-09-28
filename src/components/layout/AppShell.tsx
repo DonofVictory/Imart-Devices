@@ -7,6 +7,7 @@ import { Footer } from './Footer';
 import { NotifyModal } from '../common/NotifyModal';
 import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
 import { PushNotificationManager } from '../notifications/PushNotificationManager';
+import { AmbientCursorSpotlight } from './AmbientCursorSpotlight';
 import type { Product } from '../../types/product';
 
 interface AppShellProps {
@@ -123,6 +124,9 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Web Push Notification Manager & One-Tap Opt-In */}
       <PushNotificationManager />
+
+      {/* GSAP Ambient Cursor Spotlight */}
+      <AmbientCursorSpotlight />
     </div>
   );
 }
