@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { Plus_Jakarta_Sans, Outfit } from 'next/font/google';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
@@ -150,20 +151,26 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${outfit.variable} antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="manifest" href="/manifest.json" />
-        <script
+      <body
+        className="bg-slate-50 text-slate-900 dark:bg-[#0B0914] dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200"
+        suppressHydrationWarning
+      >
+        <Script
+          id="schema-local-business"
           type="application/ld+json"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(localBusinessSchema),
           }}
         />
         {/* OneSignal Web Push SDK */}
-        <script
+        <Script
           src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-          defer
+          strategy="afterInteractive"
         />
-        <script
+        <Script
+          id="onesignal-init"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -198,8 +205,6 @@ export default function RootLayout({
             `,
           }}
         />
-      </head>
-      <body className="bg-slate-50 text-slate-900 dark:bg-[#0B0914] dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200">
         <ThemeProvider>
           <AppShell>{children}</AppShell>
         </ThemeProvider>
