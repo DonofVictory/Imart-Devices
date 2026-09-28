@@ -18,10 +18,14 @@ export async function generateMetadata({
   return {
     title: `${displayTitle} Collection | iMart Devices Lagos`,
     description: `Explore all ${displayTitle} available at iMart Devices. Brand new sealed & clean UK-used devices with warranty and swap eligibility.`,
+    alternates: {
+      canonical: `https://imart-devices.tech/collections/${category}`,
+    },
     openGraph: {
-      title: `${displayTitle} - iMart Devices`,
+      title: `${displayTitle} - iMart Devices Lagos`,
       description: `Shop the full collection of ${displayTitle} with instant pricing and trade-in value in Computer Village Ikeja.`,
       url: `https://imart-devices.tech/collections/${category}`,
+      siteName: 'iMart Devices',
       images: [
         {
           url: '/og-image.jpg',
@@ -30,6 +34,12 @@ export async function generateMetadata({
           alt: `${displayTitle} Collection`,
         },
       ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${displayTitle} Collection | iMart Devices`,
+      description: `Shop ${displayTitle} with transparent pricing and warranty in Lagos.`,
+      images: ['/og-image.jpg'],
     },
   };
 }
@@ -65,11 +75,52 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     matchedProducts = MOCK_PRODUCTS;
   }
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://imart-devices.tech',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: displayTitle,
+        item: `https://imart-devices.tech/collections/${category}`,
+      },
+    ],
+  };
+
+  const collectionItemListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `${displayTitle} - iMart Devices`,
+    itemListElement: matchedProducts.slice(0, 20).map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: product.name,
+      url: `https://imart-devices.tech/products/${product.id}`,
+    })),
+  };
+
   return (
-    <CollectionClient
-      title={displayTitle}
-      subtitle={`Browse our full selection of ${displayTitle} with transparent pricing and warranty.`}
-      products={matchedProducts}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionItemListSchema) }}
+      />
+      <CollectionClient
+        title={displayTitle}
+        subtitle={`Browse our full selection of ${displayTitle} with transparent pricing and warranty.`}
+        products={matchedProducts}
+      />
+    </>
   );
 }

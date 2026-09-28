@@ -1,15 +1,31 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink, Loader2, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { Button } from '../components/common/Button';
+
+const STORE_IMAGES = [
+  {
+    src: '/images/Imart image.jpeg',
+    alt: 'iMart Devices 3D Brand Wall & Reception - Computer Village Ikeja',
+    tag: 'Computer Village Walk-in Hub',
+  },
+  {
+    src: '/images/Imart-image2.jpeg',
+    alt: 'iMart Devices In-Store Device Showcase & Display - Computer Village Ikeja',
+    tag: 'In-Store Device Showcase',
+  },
+];
 
 interface ContactPageProps {
   onBackToHome: () => void;
 }
 
 export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
+  const [mobileSlideIndex, setMobileSlideIndex] = useState(0);
+  const [isMobileSliderHovered, setIsMobileSliderHovered] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -22,6 +38,25 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  // Mobile slider auto-play
+  useEffect(() => {
+    if (isMobileSliderHovered) return;
+    const interval = setInterval(() => {
+      setMobileSlideIndex((prev) => (prev + 1) % STORE_IMAGES.length);
+    }, 4500);
+    return () => clearInterval(interval);
+  }, [isMobileSliderHovered]);
+
+  const handlePrevSlide = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setMobileSlideIndex((prev) => (prev === 0 ? STORE_IMAGES.length - 1 : prev - 1));
+  };
+
+  const handleNextSlide = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setMobileSlideIndex((prev) => (prev + 1) % STORE_IMAGES.length);
+  };
 
   const validateEmail = (val: string): boolean => {
     const trimmed = val.trim().toLowerCase();
@@ -100,26 +135,113 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
           </div>
         </div>
 
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-          {/* Info cards Column: 1. Store Location, 2. Open Hours, 3. WhatsApp & Calls */}
-          <div className="space-y-4">
-            {/* 1. Store Location */}
-            <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-400 flex items-center justify-center mb-4">
-                <MapPin className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white mb-1">
-                Physical Store Address
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                41B Adejoke Plaza (Last Floor), Oshitelu Street, Computer Village, Ikeja, Lagos.
-              </p>
-              <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/60 text-[11px] text-rose-900 dark:text-rose-200 font-medium flex items-center gap-2">
-                <Navigation className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400 shrink-0" />
-                <span><strong>Landmark:</strong> GT Bank, Oshitelu Street</span>
+        {/* 1. Top Store Showcase: Slider on Mobile (< md), 2-Photo Grid on Desktop (md+) */}
+
+        {/* Mobile Slider View */}
+        <div
+          className="block md:hidden mb-10 w-full"
+          onTouchStart={() => setIsMobileSliderHovered(true)}
+          onTouchEnd={() => setIsMobileSliderHovered(false)}
+        >
+          <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group shadow-lg select-none">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={mobileSlideIndex}
+                src={STORE_IMAGES[mobileSlideIndex].src}
+                alt={STORE_IMAGES[mobileSlideIndex].alt}
+                initial={{ opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: 'easeInOut' }}
+                className="w-full h-full object-cover object-center"
+              />
+            </AnimatePresence>
+
+            {/* Ambient top/bottom gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
+
+            {/* Top Badge & Counter */}
+            <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between pointer-events-none z-10">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md text-white text-[11px] font-medium border border-white/20 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {STORE_IMAGES[mobileSlideIndex].tag}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md text-white text-[10px] font-semibold border border-white/20 shadow-sm">
+                {mobileSlideIndex + 1} / {STORE_IMAGES.length}
+              </span>
+            </div>
+
+            {/* Left / Right Navigation Controls */}
+            <button
+              type="button"
+              onClick={handlePrevSlide}
+              aria-label="Previous store photo"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all opacity-90 cursor-pointer z-20 shadow-md active:scale-95"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNextSlide}
+              aria-label="Next store photo"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md border border-white/20 transition-all opacity-90 cursor-pointer z-20 shadow-md active:scale-95"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            {/* Bottom Pagination Dots */}
+            <div className="absolute bottom-3.5 left-0 right-0 flex items-center justify-center gap-1.5 z-20">
+              {STORE_IMAGES.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setMobileSlideIndex(idx)}
+                  aria-label={`Go to photo ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === mobileSlideIndex
+                      ? 'w-6 bg-white shadow-sm'
+                      : 'w-1.5 bg-white/40 hover:bg-white/70'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop / Tablet 2-Photo Grid View */}
+        <div className="hidden md:grid md:grid-cols-2 gap-6 mb-10 w-full">
+          {STORE_IMAGES.map((img, idx) => (
+            <div
+              key={idx}
+              className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group shadow-md"
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+              />
+
+              {/* Ambient bottom gradient overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
+
+              {/* Bottom Badge Tag */}
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/65 backdrop-blur-md text-white text-xs font-medium border border-white/20 shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  {img.tag}
+                </span>
               </div>
             </div>
+          ))}
+        </div>
+
+        {/* 2. Lower Grid: Contact Details (Address, Hours, WhatsApp) & Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12 items-start">
+          {/* Left Column: 1. Address, 2. Open Hours, 3. WhatsApp & Calls */}
+          <div className="space-y-4">
+            {/* 1. Store Address */}
+
 
             {/* 2. Opening Hours */}
             <div className="p-6 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">

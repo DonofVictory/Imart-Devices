@@ -7,7 +7,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:seo": "node scripts/check-seo.mjs",
+    "seo:audit": "node scripts/check-seo.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

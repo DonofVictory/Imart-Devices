@@ -6,8 +6,11 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
+        disallow: ['/admin', '/admin/*', '/api/*'],
       },
     ],
     sitemap: 'https://imart-devices.tech/sitemap.xml',
+    host: 'https://imart-devices.tech',
   };
 }
+

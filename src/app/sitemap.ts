@@ -4,7 +4,7 @@ import { MOCK_PRODUCTS } from '@/data/mockProducts';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://imart-devices.tech';
 
-  // Static routes
+  // Static core routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
@@ -15,13 +15,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/swap`,
       lastModified: new Date(),
-      changeFrequency: 'weekly',
+      changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/contact`,
       lastModified: new Date(),
-      changeFrequency: 'monthly',
+      changeFrequency: 'weekly',
       priority: 0.7,
     },
   ];
@@ -30,18 +30,33 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const productRoutes: MetadataRoute.Sitemap = MOCK_PRODUCTS.map((product) => ({
     url: `${baseUrl}/products/${product.id}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly',
+    changeFrequency: 'daily',
     priority: product.isFeatured ? 0.9 : 0.8,
   }));
 
-  // Dynamic category collections
-  const categories = ['iphones', 'samsung', 'macbooks', 'speakers'];
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => ({
+  // Dynamic category & collection routes
+  const uniqueCategories = Array.from(
+    new Set(MOCK_PRODUCTS.map((p) => p.category.toLowerCase()))
+  );
+  
+  // Custom collections that users search for
+  const curatedCollections = [
+    ...uniqueCategories,
+    'brand-new',
+    'uk-used',
+    'iphones',
+    'samsung-galaxy',
+    'google-pixel',
+    'macbooks',
+  ];
+
+  const categoryRoutes: MetadataRoute.Sitemap = Array.from(new Set(curatedCollections)).map((cat) => ({
     url: `${baseUrl}/collections/${cat}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly',
-    priority: 0.8,
+    changeFrequency: 'daily',
+    priority: 0.85,
   }));
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes];
 }
+

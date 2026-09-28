@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ShoppingCart, Bell, Eye, Share2 } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';
@@ -53,13 +52,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-20px' }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
-        whileHover={{ y: -4 }}
-        className={`group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-all h-full ${className}`}
+      <div
+        className={`group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 md:hover:-translate-y-1 transition-[border-color,transform,box-shadow] duration-200 h-full ${className}`}
       >
         {/* Top Badges & Share button */}
         <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
@@ -213,7 +207,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <ShareModal
         isOpen={isShareOpen}

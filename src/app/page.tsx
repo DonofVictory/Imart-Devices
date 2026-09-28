@@ -1,92 +1,87 @@
-'use client';
+import type { Metadata } from 'next';
+import { HomePageClient } from './HomePageClient';
+import { MOCK_PRODUCTS } from '@/data/mockProducts';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { HeroSection } from '@/components/hero/HeroSection';
-import { RecentlyViewedSection } from '@/components/home/RecentlyViewedSection';
-import { ProductSection } from '@/components/products/ProductSection';
-import { SwapCTA } from '@/components/swap/SwapCTA';
-import { TrustSection } from '@/components/trust/TrustSection';
-import { NotifyModal } from '@/components/common/NotifyModal';
-import { useProducts } from '@/hooks/useProducts';
-import type { Product } from '@/types/product';
+export const metadata: Metadata = {
+  title: 'iMart Devices - Premium iPhones, Samsung Galaxy & Device Swap Store Lagos',
+  description:
+    'Shop Brand New & UK-Used iPhones, Samsung Galaxy, Google Pixels and swap your device with instant valuation. Computer Village Ikeja delivered to your screen.',
+  keywords: [
+    'iPhone Lagos',
+    'UK Used iPhone Computer Village',
+    'Buy iPhone 16 Lagos',
+    'Phone Swap Trade-In Nigeria',
+    'Samsung Galaxy Lagos',
+    'Google Pixel Lagos',
+    'MacBook Lagos',
+    'iMart Devices',
+  ],
+  alternates: {
+    canonical: 'https://imart-devices.tech',
+  },
+  openGraph: {
+    title: 'iMart Devices - Premium iPhones, Smartphones & Trade-In Store Lagos',
+    description:
+      'Shop Brand New & UK-Used iPhones, Samsung Galaxy, Pixels and swap your device with instant valuation. Computer Village delivered to your screen.',
+    url: 'https://imart-devices.tech',
+    siteName: 'iMart Devices',
+    images: [
+      {
+        url: 'https://imart-devices.tech/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'iMart Devices - Lagos Gadget Store',
+      },
+    ],
+    locale: 'en_NG',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'iMart Devices - Premium iPhones & Swap Hub Lagos',
+    description:
+      'Shop Brand New & UK-Used iPhones, Samsung Galaxy, Pixels and swap your device with instant valuation.',
+    images: ['https://imart-devices.tech/og-image.jpg'],
+  },
+};
 
 export default function HomePage() {
-  const router = useRouter();
-  const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
-
-  const {
-    products,
-    loading,
-    error,
-    category,
-    setCategory,
-    search,
-    setSearch,
-    refetch,
-  } = useProducts('all');
-
-  const handleSelectProduct = (product: Product) => {
-    router.push(`/products/${product.id}`);
+  // Structured data: WebSite SearchAction & Featured Products ItemList
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'iMart Devices',
+    url: 'https://imart-devices.tech',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: 'https://imart-devices.tech/?q={search_term_string}',
+      'query-input': 'required name=search_term_string',
+    },
   };
 
-  const handleViewAllCollection = (collection: {
-    title: string;
-    subtitle?: string;
-    products: Product[];
-  }) => {
-    const slug = encodeURIComponent(collection.title.toLowerCase().replace(/\s+/g, '-'));
-    router.push(`/collections/${slug}?title=${encodeURIComponent(collection.title)}`);
-  };
-
-  const handleNotifyMe = (product: Product) => {
-    setNotifyProduct(product);
+  const featuredListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Featured Devices at iMart Devices Lagos',
+    itemListElement: MOCK_PRODUCTS.slice(0, 10).map((product, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: product.name,
+      url: `https://imart-devices.tech/products/${product.id}`,
+    })),
   };
 
   return (
     <>
-      {/* 1. HERO SECTION */}
-      <HeroSection
-        onExplore={() => {
-          const el = document.getElementById('devices');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
-        onSwap={() => router.push('/swap')}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
       />
-
-      {/* 2. PRODUCT SHOWCASE SECTION */}
-      <ProductSection
-        products={products}
-        loading={loading}
-        error={error}
-        selectedCategory={category}
-        onCategoryChange={setCategory}
-        searchQuery={search}
-        onSearchChange={setSearch}
-        onSelectProduct={handleSelectProduct}
-        onNotifyMe={handleNotifyMe}
-        onRetry={refetch}
-        onViewAllCollection={handleViewAllCollection}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(featuredListSchema) }}
       />
-      <RecentlyViewedSection
-        onSelectProduct={handleSelectProduct}
-        onNotifyMe={handleNotifyMe}
-      />
-
-      {/* 3. DEVICE SWAP BANNER CTA */}
-      <SwapCTA onSwapClick={() => router.push('/swap')} />
-
-      {/* 4. WHY IMART DEVICES TRUST SECTION */}
-      <TrustSection />
-
-      {/* 5. RECENTLY VIEWED DEVICES (BOTTOM OF HOME PAGE) */}
-
-      {/* Out of Stock Notify Modal */}
-      <NotifyModal
-        isOpen={Boolean(notifyProduct)}
-        onClose={() => setNotifyProduct(null)}
-        product={notifyProduct}
-      />
+      <HomePageClient />
     </>
   );
 }
