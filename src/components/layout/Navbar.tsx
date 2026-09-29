@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
   X,
+  Bell,
   ArrowRight,
   RefreshCw,
   HelpCircle,
@@ -123,7 +124,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Mobile Menu & Theme Toggle (<= 990px) */}
-          <div className="nav-mobile-only items-center gap-2">
+          <div className="nav-mobile-only items-center gap-1.5">
+            <button
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('twd-open-notifications'));
+                }
+              }}
+              className="p-2 rounded-lg text-rose-900 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
+              title="Price Drop Alerts"
+              aria-label="Price Drop Alerts"
+            >
+              <Bell className="w-5 h-5" />
+            </button>
             {onStartTour && (
               <button
                 id="nav-tour-mobile-btn"
@@ -173,6 +186,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {link.name}
                 </button>
               ))}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('twd-open-notifications'));
+                  }
+                }}
+                className="flex items-center justify-between text-left px-4 py-3 rounded-lg text-base font-semibold text-rose-900 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/60 transition-colors"
+              >
+                <span>🔔 Price Drop Alerts</span>
+                <span className="text-xs bg-rose-900 text-white px-2 py-0.5 rounded-full font-bold">New</span>
+              </button>
               <div className="pt-2">
                 <Button
                   variant="gradient"
