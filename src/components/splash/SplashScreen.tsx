@@ -14,6 +14,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
   const glowPulseRef = useRef<HTMLDivElement | null>(null);
   const cartEmblemRef = useRef<HTMLDivElement | null>(null);
   const brandContainerRef = useRef<HTMLDivElement | null>(null);
+  const titleWrapperRef = useRef<HTMLDivElement | null>(null);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
   const lettersRef = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -33,15 +34,16 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         },
       });
 
-      // 1. Initial State: Strict hiding of text, set cart emblem in absolute center
+      // 1. Initial State: Strict hiding of text, set standalone cart in absolute center
       gsap.set(containerRef.current, { opacity: 1, visibility: 'visible' });
       gsap.set(cartEmblemRef.current, { scale: 0.3, rotation: 0, opacity: 0, display: 'flex', visibility: 'visible' });
       gsap.set(glowPulseRef.current, { scale: 0.8, opacity: 0.3 });
       gsap.set(brandContainerRef.current, { opacity: 0, display: 'none', visibility: 'hidden' });
-      gsap.set(lettersRef.current, { opacity: 0, y: 20, scale: 0.5, visibility: 'hidden' });
-      gsap.set(taglineRef.current, { opacity: 0, y: 15, visibility: 'hidden' });
+      gsap.set(titleWrapperRef.current, { y: 0 });
+      gsap.set(lettersRef.current, { opacity: 0, y: 22, scale: 0.5, visibility: 'hidden' });
+      gsap.set(taglineRef.current, { opacity: 0, y: 6, visibility: 'hidden' });
 
-      // 2. Cart Emblem Emerges in the Center with Radiant Burgundy Glow
+      // 2. Cart Icon Emerges in Center with Radiant Burgundy Glow
       tl.to(glowPulseRef.current, {
         scale: 1.3,
         opacity: 0.85,
@@ -77,7 +79,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           '<'
         )
 
-        // 4. Cart Emblem completely scales up and disappears (0% opacity, display none)
+        // 4. Cart Icon completely scales up and disappears (0% opacity, display none)
         .to(cartEmblemRef.current, {
           scale: 2.2,
           opacity: 0,
@@ -86,7 +88,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         })
         .set(cartEmblemRef.current, { display: 'none', visibility: 'hidden' })
 
-        // 5. Explicit pause to ensure the logo has COMPLETELY disappeared before text begins
+        // 5. Explicit pause ensuring the cart has COMPLETELY disappeared before text begins
         .to({}, { duration: 0.15 })
 
         // 6. Reveal Brand Container & Boot "iMart Devices" letter-by-letter in the Center
@@ -101,23 +103,33 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           ease: 'back.out(2.4)',
         })
 
-        // 7. Reveal "...gadgets you can trust..." right below in the center
+        // Short pause after title is fully written
+        .to({}, { duration: 0.3 })
+
+        // 7. Translate "iMart Devices" subtly upwards with reduced distance
+        .to(titleWrapperRef.current, {
+          y: -12,
+          duration: 0.45,
+          ease: 'power3.out',
+        })
+
+        // 8. Reveal "...gadgets you can trust..." directly under it in regular font
         .set(taglineRef.current, { visibility: 'visible' })
         .to(
           taglineRef.current,
           {
             opacity: 1,
             y: 0,
-            duration: 0.45,
+            duration: 0.4,
             ease: 'power2.out',
           },
-          '-=0.1'
+          '-=0.25'
         )
 
-        // 8. Hold full centered branding so user sees the stylish presentation
+        // 9. Hold full centered branding
         .to({}, { duration: 0.85 })
 
-        // 9. Smooth exit dissolve into the website
+        // 10. Smooth exit dissolve into the website
         .to(containerRef.current, {
           opacity: 0,
           duration: 0.5,
@@ -145,23 +157,20 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         className="absolute w-[360px] h-[360px] sm:w-[540px] sm:h-[540px] rounded-full bg-gradient-to-tr from-[#991B42] via-[#C51D52] to-[#E11D48]/30 blur-[90px] pointer-events-none opacity-60"
       />
 
-      {/* 1. Centered High-Quality Glossy Cart Emblem */}
+      {/* 1. Centered Standalone Pure White Cart Icon (No box or contrasting background) */}
       <div
         ref={cartEmblemRef}
         style={{ visibility: 'hidden' }}
-        className="absolute flex items-center justify-center w-22 h-22 sm:w-26 sm:h-26 rounded-3xl bg-gradient-to-br from-[#9E133E] via-[#7A0C2E] to-[#4F061C] text-white shadow-[0_12px_45px_rgba(45,2,14,0.7)] border border-rose-400/40 p-5 overflow-hidden"
+        className="absolute flex items-center justify-center pointer-events-none"
       >
-        {/* Subtle glass reflection highlight */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/15 to-transparent pointer-events-none" />
-
         <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.3"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-12 h-12 sm:w-14 sm:h-14 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]"
+          className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 text-white drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]"
         >
           {/* Shopping Cart Body */}
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
@@ -174,43 +183,45 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         </svg>
       </div>
 
-      {/* 2. Centered Ultra-Stylish Typography Container (Completely hidden until logo has disappeared) */}
+      {/* 2. Centered Brand Typography Container (Hidden until logo completely disappears) */}
       <div
         ref={brandContainerRef}
         style={{ display: 'none', opacity: 0, visibility: 'hidden' }}
         className="absolute inset-0 flex flex-col items-center justify-center text-center px-6"
       >
-        {/* "iMart Devices" Wordmark in Modern Stylish Font (Syne) */}
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight flex items-baseline justify-center drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-          {letters.map((char, index) => {
-            if (char === ' ') {
-              return <span key={index} className="w-3 sm:w-4 md:w-5" />;
-            }
-            const isSecondWord = index >= 6; // 'Devices'
-            return (
-              <span
-                key={index}
-                ref={(el) => {
-                  lettersRef.current[index] = el;
-                }}
-                style={{ opacity: 0, visibility: 'hidden' }}
-                className={`inline-block font-display transform-gpu ${
-                  isSecondWord
-                    ? 'text-rose-200 font-bold tracking-normal drop-shadow-[0_0_20px_rgba(254,205,211,0.4)]'
-                    : 'text-white font-extrabold tracking-tight drop-shadow-[0_0_25px_rgba(255,255,255,0.45)]'
-                }`}
-              >
-                {char}
-              </span>
-            );
-          })}
-        </h1>
+        {/* "iMart Devices" Wordmark with Translate-Y Animation & Space Grotesk Brand Font */}
+        <div ref={titleWrapperRef} className="flex items-center justify-center">
+          <h1 className="font-brand text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight flex items-baseline justify-center drop-shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+            {letters.map((char, index) => {
+              if (char === ' ') {
+                return <span key={index} className="w-3 sm:w-4 md:w-5" />;
+              }
+              const isSecondWord = index >= 6; // 'Devices'
+              return (
+                <span
+                  key={index}
+                  ref={(el) => {
+                    lettersRef.current[index] = el;
+                  }}
+                  style={{ opacity: 0, visibility: 'hidden' }}
+                  className={`inline-block font-brand transform-gpu ${
+                    isSecondWord
+                      ? 'text-rose-200 font-semibold tracking-normal drop-shadow-[0_0_20px_rgba(254,205,211,0.35)]'
+                      : 'text-white font-extrabold tracking-tight drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]'
+                  }`}
+                >
+                  {char}
+                </span>
+              );
+            })}
+          </h1>
+        </div>
 
-        {/* Tagline: "...gadgets you can trust..." */}
+        {/* Tagline: "...gadgets you can trust..." in Regular Font (Plus Jakarta Sans) */}
         <p
           ref={taglineRef}
           style={{ opacity: 0, visibility: 'hidden' }}
-          className="font-display text-xs sm:text-sm md:text-base font-semibold text-rose-100/90 tracking-[0.28em] sm:tracking-[0.35em] uppercase mt-4 sm:mt-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
+          className="font-sans text-xs sm:text-sm md:text-base font-normal text-rose-100/90 tracking-wider italic mt-0.5 sm:mt-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]"
         >
           ...gadgets you can trust...
         </p>

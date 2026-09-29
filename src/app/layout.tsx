@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Plus_Jakarta_Sans, Outfit, Syne } from 'next/font/google';
+import { Plus_Jakarta_Sans, Outfit, Space_Grotesk } from 'next/font/google';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
 import './globals.css';
@@ -19,10 +19,10 @@ const outfit = Outfit({
   display: 'swap',
 });
 
-const syne = Syne({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-syne',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-space-grotesk',
   display: 'swap',
 });
 
@@ -155,7 +155,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${outfit.variable} ${syne.variable} antialiased`}
+      className={`${plusJakartaSans.variable} ${outfit.variable} ${spaceGrotesk.variable} antialiased`}
       suppressHydrationWarning
     >
       <body
