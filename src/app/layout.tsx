@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
-import { Plus_Jakarta_Sans, Outfit } from 'next/font/google';
+import { Plus_Jakarta_Sans, Outfit, Syne } from 'next/font/google';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AppShell } from '@/components/layout/AppShell';
 import './globals.css';
@@ -16,6 +16,13 @@ const outfit = Outfit({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-outfit',
+  display: 'swap',
+});
+
+const syne = Syne({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-syne',
   display: 'swap',
 });
 
@@ -148,7 +155,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${outfit.variable} antialiased`}
+      className={`${plusJakartaSans.variable} ${outfit.variable} ${syne.variable} antialiased`}
       suppressHydrationWarning
     >
       <body
