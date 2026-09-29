@@ -47,7 +47,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
       tl.to(glowPulseRef.current, {
         scale: 1.3,
         opacity: 0.85,
-        duration: 0.5,
+        duration: 0.35,
         ease: 'power2.out',
       })
         .to(
@@ -55,17 +55,17 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           {
             scale: 1,
             opacity: 1,
-            duration: 0.4,
+            duration: 0.3,
             ease: 'back.out(1.8)',
           },
-          '-=0.4'
+          '-=0.25'
         )
 
         // 3. Cart 360-degree rotation & subtle scale
         .to(cartEmblemRef.current, {
           rotation: 360,
           scale: 1.25,
-          duration: 0.75,
+          duration: 0.5,
           ease: 'power2.inOut',
         })
         .to(
@@ -73,7 +73,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           {
             scale: 1.5,
             opacity: 1,
-            duration: 0.75,
+            duration: 0.5,
             ease: 'power2.inOut',
           },
           '<'
@@ -83,13 +83,13 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         .to(cartEmblemRef.current, {
           scale: 2.2,
           opacity: 0,
-          duration: 0.35,
+          duration: 0.22,
           ease: 'power2.in',
         })
         .set(cartEmblemRef.current, { display: 'none', visibility: 'hidden' })
 
         // 5. Explicit pause ensuring the cart has COMPLETELY disappeared before text begins
-        .to({}, { duration: 0.15 })
+        .to({}, { duration: 0.1 })
 
         // 6. Reveal Brand Container & Boot "iMart Devices" letter-by-letter in the Center
         .set(brandContainerRef.current, { display: 'flex', visibility: 'visible', opacity: 1 })
@@ -98,18 +98,18 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           opacity: 1,
           y: 0,
           scale: 1,
-          stagger: 0.04,
-          duration: 0.35,
+          stagger: 0.025,
+          duration: 0.25,
           ease: 'back.out(2.4)',
         })
 
         // Short pause after title is fully written
-        .to({}, { duration: 0.3 })
+        .to({}, { duration: 0.15 })
 
         // 7. Translate "iMart Devices" subtly upwards with reduced distance
         .to(titleWrapperRef.current, {
           y: -12,
-          duration: 0.45,
+          duration: 0.3,
           ease: 'power3.out',
         })
 
@@ -120,19 +120,19 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           {
             opacity: 1,
             y: 0,
-            duration: 0.4,
+            duration: 0.28,
             ease: 'power2.out',
           },
-          '-=0.25'
+          '-=0.18'
         )
 
         // 9. Hold full centered branding
-        .to({}, { duration: 0.85 })
+        .to({}, { duration: 0.4 })
 
         // 10. Smooth exit dissolve into the website
         .to(containerRef.current, {
           opacity: 0,
-          duration: 0.5,
+          duration: 0.35,
           ease: 'power2.inOut',
         });
     }, containerRef);
