@@ -1,7 +1,5 @@
-import type { ProductReview, ReviewStatus, ReviewStats } from '../types/review';
-
-const STORAGE_REVIEWS_KEY = 'twd_product_reviews';
-const STORAGE_HELPFUL_VOTES_KEY = 'twd_review_helpful_votes';
+import type { ProductReview, ReviewStatus, ReviewStats, ReviewMedia } from '../types/review';
+import { supabase, isSupabaseConfigured, STORAGE_BUCKETS, uploadDataUrlToStorage } from '../lib/supabase';
 
 /**
  * High-quality seed reviews with verified photos and video assets
@@ -125,28 +123,82 @@ const SEED_REVIEWS: ProductReview[] = [
   },
 ];
 
-function getStoredReviews(): ProductReview[] {
-  if (typeof window === 'undefined') return SEED_REVIEWS;
-  try {
-    const raw = localStorage.getItem(STORAGE_REVIEWS_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify(SEED_REVIEWS));
-      return SEED_REVIEWS;
-    }
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error('Failed to parse reviews from localStorage:', err);
-    return SEED_REVIEWS;
+let inMemoryReviews: ProductReview[] = [...SEED_REVIEWS];
+const votedReviewIds = new Set<string>();
+
+function mapDbReviewToReview(row: any): ProductReview {
+  return {
+    id: row.id,
+    productId: row.product_id || row.productId,
+    productName: row.product_name || row.productName,
+    authorName: row.author_name || row.authorName,
+    authorLocation: row.author_location || row.authorLocation,
+    rating: row.rating,
+    title: row.title || '',
+    comment: row.comment,
+    verifiedBuyer: row.verified_buyer ?? row.verifiedBuyer ?? true,
+    status: row.status,
+    media: row.media || [],
+    helpfulCount: row.helpful_count ?? row.helpfulCount ?? 0,
+    createdAt: row.created_at || row.createdAt,
+  };
+}
+
+function mapReviewToDb(r: Partial<ProductReview>): any {
+  const row: any = {};
+  if (r.id !== undefined) row.id = r.id;
+  if (r.productId !== undefined) row.product_id = r.productId;
+  if (r.productName !== undefined) row.product_name = r.productName;
+  if (r.authorName !== undefined) row.author_name = r.authorName;
+  if (r.authorLocation !== undefined) row.author_location = r.authorLocation;
+  if (r.rating !== undefined) row.rating = r.rating;
+  if (r.title !== undefined) row.title = r.title;
+  if (r.comment !== undefined) row.comment = r.comment;
+  if (r.verifiedBuyer !== undefined) row.verified_buyer = r.verifiedBuyer;
+  if (r.status !== undefined) row.status = r.status;
+  if (r.media !== undefined) row.media = r.media;
+  if (r.helpfulCount !== undefined) row.helpful_count = r.helpfulCount;
+  if (r.createdAt !== undefined) row.created_at = r.createdAt;
+  return row;
+}
+
+function broadcastUpdate(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('twd-reviews-updated'));
   }
 }
 
-function saveStoredReviews(reviews: ProductReview[]): void {
-  if (typeof window === 'undefined') return;
+/**
+ * Fetch all reviews from Supabase
+ */
+export async function syncReviewsFromSupabase(): Promise<ProductReview[]> {
+  if (!isSupabaseConfigured()) {
+    return inMemoryReviews;
+  }
+
   try {
-    localStorage.setItem(STORAGE_REVIEWS_KEY, JSON.stringify(reviews));
-    window.dispatchEvent(new CustomEvent('twd-reviews-updated'));
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('Supabase reviews fetch error:', error.message);
+      return inMemoryReviews;
+    }
+
+    if (data && data.length > 0) {
+      inMemoryReviews = data.map(mapDbReviewToReview);
+      return inMemoryReviews;
+    } else {
+      // Seed initial reviews to Supabase
+      const rows = SEED_REVIEWS.map(mapReviewToDb);
+      await supabase.from('reviews').upsert(rows, { onConflict: 'id' });
+      return inMemoryReviews;
+    }
   } catch (err) {
-    console.error('Failed to save reviews to localStorage:', err);
+    console.error('Error syncing reviews with Supabase:', err);
+    return inMemoryReviews;
   }
 }
 
@@ -154,10 +206,9 @@ function saveStoredReviews(reviews: ProductReview[]): void {
  * Public: Get approved reviews for a specific device
  */
 export function getApprovedReviewsForProduct(productId: string): ProductReview[] {
-  const all = getStoredReviews();
   const normalizedId = productId.toLowerCase();
 
-  return all
+  return inMemoryReviews
     .filter((r) => {
       const matchProd = r.productId.toLowerCase() === normalizedId ||
                         normalizedId.includes(r.productId.toLowerCase()) ||
@@ -165,6 +216,30 @@ export function getApprovedReviewsForProduct(productId: string): ProductReview[]
       return matchProd && r.status === 'approved';
     })
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+/**
+ * Async version to fetch directly from Supabase
+ */
+export async function fetchApprovedReviewsForProduct(productId: string): Promise<ProductReview[]> {
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('reviews')
+        .select('*')
+        .eq('status', 'approved')
+        .order('created_at', { ascending: false });
+
+      if (!error && data) {
+        const allReviews = data.map(mapDbReviewToReview);
+        inMemoryReviews = allReviews;
+        return getApprovedReviewsForProduct(productId);
+      }
+    } catch (err) {
+      console.warn('Error fetching approved reviews from Supabase:', err);
+    }
+  }
+  return getApprovedReviewsForProduct(productId);
 }
 
 /**
@@ -209,9 +284,9 @@ export function getReviewStats(productId: string): ReviewStats {
 }
 
 /**
- * Public Guest: Submit a review (Defaults to 'pending' verification)
+ * Public Guest: Submit a review to Supabase backend
  */
-export function submitGuestReview(
+export async function submitGuestReview(
   productId: string,
   reviewData: {
     productName?: string;
@@ -223,11 +298,32 @@ export function submitGuestReview(
     verifiedBuyer?: boolean;
     media?: { type: 'image' | 'video'; url: string; thumbnail?: string; name?: string; duration?: number }[];
   }
-): ProductReview {
-  const all = getStoredReviews();
+): Promise<ProductReview> {
+  const reviewId = `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  // Process media uploads to Supabase Storage if dataUrl
+  let processedMedia: ReviewMedia[] = [];
+  if (reviewData.media && reviewData.media.length > 0) {
+    processedMedia = await Promise.all(
+      reviewData.media.map(async (m, idx) => {
+        let finalUrl = m.url;
+        if (m.url.startsWith('data:') && isSupabaseConfigured()) {
+          finalUrl = await uploadDataUrlToStorage(STORAGE_BUCKETS.REVIEW_MEDIA, m.url, m.name || `review-${idx}.jpg`);
+        }
+        return {
+          id: `media-${Date.now()}-${idx}`,
+          type: m.type,
+          url: finalUrl,
+          thumbnail: m.thumbnail || (m.type === 'image' ? finalUrl : undefined),
+          name: m.name,
+          duration: m.duration,
+        };
+      })
+    );
+  }
 
   const newReview: ProductReview = {
-    id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: reviewId,
     productId,
     productName: reviewData.productName || 'Device',
     authorName: reviewData.authorName.trim() || 'Guest Customer',
@@ -236,21 +332,26 @@ export function submitGuestReview(
     title: reviewData.title.trim() || 'Great Purchase',
     comment: reviewData.comment.trim(),
     verifiedBuyer: Boolean(reviewData.verifiedBuyer ?? true),
-    status: 'pending', // Requires admin verification
-    media: reviewData.media?.map((m, idx) => ({
-      id: `media-${Date.now()}-${idx}`,
-      type: m.type,
-      url: m.url,
-      thumbnail: m.thumbnail || (m.type === 'image' ? m.url : undefined),
-      name: m.name,
-      duration: m.duration,
-    })),
+    status: 'pending',
+    media: processedMedia,
     helpfulCount: 0,
     createdAt: new Date().toISOString(),
   };
 
-  const updated = [newReview, ...all];
-  saveStoredReviews(updated);
+  if (isSupabaseConfigured()) {
+    try {
+      const dbRow = mapReviewToDb(newReview);
+      const { error } = await supabase.from('reviews').insert([dbRow]);
+      if (error) {
+        console.error('Supabase insert review error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to submit review to Supabase:', err);
+    }
+  }
+
+  inMemoryReviews = [newReview, ...inMemoryReviews];
+  broadcastUpdate();
   return newReview;
 }
 
@@ -258,57 +359,83 @@ export function submitGuestReview(
  * Admin: Get all reviews across all statuses (pending, approved, rejected)
  */
 export function getAllReviews(): ProductReview[] {
-  return getStoredReviews().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return inMemoryReviews.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
 /**
  * Admin: Update status of a review (Approve or Reject)
  */
-export function updateReviewStatus(reviewId: string, status: ReviewStatus): void {
-  const all = getStoredReviews();
-  const updated = all.map((r) => (r.id === reviewId ? { ...r, status } : r));
-  saveStoredReviews(updated);
+export async function updateReviewStatus(reviewId: string, status: ReviewStatus): Promise<void> {
+  if (isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase
+        .from('reviews')
+        .update({ status })
+        .eq('id', reviewId);
+
+      if (error) {
+        console.error('Supabase update review status error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to update review status in Supabase:', err);
+    }
+  }
+
+  inMemoryReviews = inMemoryReviews.map((r) => (r.id === reviewId ? { ...r, status } : r));
+  broadcastUpdate();
 }
 
 /**
  * Admin: Delete a review
  */
-export function deleteReview(reviewId: string): void {
-  const all = getStoredReviews();
-  const updated = all.filter((r) => r.id !== reviewId);
-  saveStoredReviews(updated);
+export async function deleteReview(reviewId: string): Promise<void> {
+  if (isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase.from('reviews').delete().eq('id', reviewId);
+      if (error) {
+        console.error('Supabase delete review error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to delete review in Supabase:', err);
+    }
+  }
+
+  inMemoryReviews = inMemoryReviews.filter((r) => r.id !== reviewId);
+  broadcastUpdate();
 }
 
 /**
  * User: Vote Helpful on a review
  */
 export function voteHelpful(reviewId: string): { voted: boolean; count: number } {
-  if (typeof window === 'undefined') return { voted: false, count: 0 };
-
-  const votesRaw = localStorage.getItem(STORAGE_HELPFUL_VOTES_KEY);
-  const votedIds: string[] = votesRaw ? JSON.parse(votesRaw) : [];
-
-  const all = getStoredReviews();
-  const target = all.find((r) => r.id === reviewId);
+  const target = inMemoryReviews.find((r) => r.id === reviewId);
   if (!target) return { voted: false, count: 0 };
 
-  const hasVoted = votedIds.includes(reviewId);
-
+  const hasVoted = votedReviewIds.has(reviewId);
   let newCount = target.helpfulCount;
-  let newVotedIds = [...votedIds];
 
   if (hasVoted) {
     newCount = Math.max(0, target.helpfulCount - 1);
-    newVotedIds = newVotedIds.filter((id) => id !== reviewId);
+    votedReviewIds.delete(reviewId);
   } else {
     newCount = target.helpfulCount + 1;
-    newVotedIds.push(reviewId);
+    votedReviewIds.add(reviewId);
   }
 
-  const updated = all.map((r) => (r.id === reviewId ? { ...r, helpfulCount: newCount } : r));
-  saveStoredReviews(updated);
-  localStorage.setItem(STORAGE_HELPFUL_VOTES_KEY, JSON.stringify(newVotedIds));
+  inMemoryReviews = inMemoryReviews.map((r) => (r.id === reviewId ? { ...r, helpfulCount: newCount } : r));
 
+  // Sync to Supabase in background
+  if (isSupabaseConfigured()) {
+    supabase
+      .from('reviews')
+      .update({ helpful_count: newCount })
+      .eq('id', reviewId)
+      .then(({ error }) => {
+        if (error) console.warn('Helpful vote update failed:', error.message);
+      });
+  }
+
+  broadcastUpdate();
   return { voted: !hasVoted, count: newCount };
 }
 
@@ -316,12 +443,5 @@ export function voteHelpful(reviewId: string): { voted: boolean; count: number }
  * Helper to check if current visitor has voted helpful
  */
 export function hasVotedHelpful(reviewId: string): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    const votesRaw = localStorage.getItem(STORAGE_HELPFUL_VOTES_KEY);
-    const votedIds: string[] = votesRaw ? JSON.parse(votesRaw) : [];
-    return votedIds.includes(reviewId);
-  } catch {
-    return false;
-  }
+  return votedReviewIds.has(reviewId);
 }

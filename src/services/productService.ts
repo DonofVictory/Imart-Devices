@@ -2,67 +2,58 @@ import { MOCK_PRODUCTS } from '../data/mockProducts';
 import { TARGET_DEVICES } from '../data/swapOptions';
 import type { Product, ProductCategory, ProductStatus, SwapEstimateInput, SwapEstimateResult } from '../types/product';
 import { matchProduct, getSuggestedProducts } from '../utils/searchUtils';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-const STORAGE_CUSTOM_PRODUCTS_KEY = 'twd_custom_products';
-const STORAGE_PRODUCT_OVERRIDES_KEY = 'twd_product_overrides';
+// In-memory catalog cache for synchronous lookups and real-time reactivity
+let inMemoryProducts: Product[] = [...MOCK_PRODUCTS];
+let isCatalogInitialized = false;
 
-/**
- * Helper to safely read from localStorage
- */
-function getStoredCustomProducts(): Product[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_CUSTOM_PRODUCTS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (err) {
-    console.error('Error reading custom products:', err);
-    return [];
-  }
+function mapDbProductToProduct(row: any): Product {
+  return {
+    id: row.id,
+    brand: row.brand,
+    name: row.name,
+    model: row.model,
+    category: row.category,
+    storage: row.storage,
+    storageOptions: row.storage_options || row.storageOptions || [],
+    condition: row.condition,
+    conditionType: row.condition_type || row.conditionType,
+    price: row.price,
+    status: row.status || 'available',
+    image: row.image,
+    images: row.images || [],
+    description: row.description || '',
+    badge: row.badge,
+    highlights: row.highlights || [],
+    isFeatured: row.is_featured ?? row.isFeatured ?? false,
+    stockQuantity: row.stock_quantity ?? row.stockQuantity ?? 1,
+    createdAt: row.created_at || row.createdAt,
+  };
 }
 
-function getStoredProductOverrides(): Record<string, Partial<Product>> {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_PRODUCT_OVERRIDES_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (err) {
-    console.error('Error reading product overrides:', err);
-    return {};
-  }
-}
-
-/**
- * Returns full list of active products merging static catalog + custom additions + edits
- */
-export function getMergedProducts(): Product[] {
-  const customList = getStoredCustomProducts();
-  const overrides = getStoredProductOverrides();
-
-  // Combine static mock products with overrides applied
-  const modifiedMocks: Product[] = MOCK_PRODUCTS.map((p) => {
-    const override = overrides[p.id];
-    if (!override) return p;
-    return { ...p, ...override };
-  }).filter((p) => {
-    // If marked as deleted via override
-    const override = overrides[p.id];
-    return !(override && (override as any)._isDeleted);
-  });
-
-  // Apply overrides to custom products if any, or include new custom products
-  const modifiedCustom: Product[] = customList
-    .map((p) => {
-      const override = overrides[p.id];
-      if (!override) return p;
-      return { ...p, ...override };
-    })
-    .filter((p) => {
-      const override = overrides[p.id];
-      return !(override && (override as any)._isDeleted);
-    });
-
-  // Custom products appear at the beginning of the catalog
-  return [...modifiedCustom, ...modifiedMocks];
+function mapProductToDb(p: Partial<Product>): any {
+  const row: any = {};
+  if (p.id !== undefined) row.id = p.id;
+  if (p.brand !== undefined) row.brand = p.brand;
+  if (p.name !== undefined) row.name = p.name;
+  if (p.model !== undefined) row.model = p.model;
+  if (p.category !== undefined) row.category = p.category;
+  if (p.storage !== undefined) row.storage = p.storage;
+  if (p.storageOptions !== undefined) row.storage_options = p.storageOptions;
+  if (p.condition !== undefined) row.condition = p.condition;
+  if (p.conditionType !== undefined) row.condition_type = p.conditionType;
+  if (p.price !== undefined) row.price = p.price;
+  if (p.status !== undefined) row.status = p.status;
+  if (p.image !== undefined) row.image = p.image;
+  if (p.images !== undefined) row.images = p.images;
+  if (p.description !== undefined) row.description = p.description;
+  if (p.badge !== undefined) row.badge = p.badge;
+  if (p.highlights !== undefined) row.highlights = p.highlights;
+  if (p.isFeatured !== undefined) row.is_featured = p.isFeatured;
+  if (p.stockQuantity !== undefined) row.stock_quantity = p.stockQuantity;
+  row.updated_at = new Date().toISOString();
+  return row;
 }
 
 function broadcastUpdate(): void {
@@ -72,35 +63,115 @@ function broadcastUpdate(): void {
 }
 
 /**
- * Service abstraction simulating asynchronous backend API endpoints.
+ * Fetch all products from Supabase backend
+ */
+export async function syncProductsFromSupabase(): Promise<Product[]> {
+  if (!isSupabaseConfigured()) {
+    return inMemoryProducts;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('Supabase products fetch failed, using fallback:', error.message);
+      return inMemoryProducts;
+    }
+
+    if (data && data.length > 0) {
+      inMemoryProducts = data.map(mapDbProductToProduct);
+      isCatalogInitialized = true;
+      return inMemoryProducts;
+    } else {
+      // If table exists but is empty, seed initial products to Supabase
+      await seedInitialProductsToSupabase();
+      return inMemoryProducts;
+    }
+  } catch (err) {
+    console.error('Error syncing products with Supabase:', err);
+    return inMemoryProducts;
+  }
+}
+
+/**
+ * Seed initial mock catalog into Supabase products table
+ */
+async function seedInitialProductsToSupabase(): Promise<void> {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const rows = MOCK_PRODUCTS.map((p) => mapProductToDb(p));
+    const { error } = await supabase.from('products').upsert(rows, { onConflict: 'id' });
+    if (!error) {
+      inMemoryProducts = [...MOCK_PRODUCTS];
+      isCatalogInitialized = true;
+    }
+  } catch (err) {
+    console.warn('Could not auto-seed products to Supabase:', err);
+  }
+}
+
+/**
+ * Returns full list of active products synchronously from current state
+ */
+export function getMergedProducts(): Product[] {
+  return inMemoryProducts;
+}
+
+/**
+ * Async fetch products with filters directly from Supabase
  */
 export async function getProducts(filters?: {
   category?: ProductCategory | 'all';
   search?: string;
   brand?: string;
 }): Promise<Product[]> {
-  // Simulate lightweight latency
-  await new Promise((res) => setTimeout(res, 80));
+  if (isSupabaseConfigured()) {
+    try {
+      let query = supabase.from('products').select('*').order('created_at', { ascending: false });
 
-  let results = getMergedProducts();
+      if (filters?.category && filters.category !== 'all') {
+        query = query.eq('category', filters.category);
+      }
 
+      if (filters?.brand && filters.brand !== 'all') {
+        query = query.ilike('brand', filters.brand);
+      }
+
+      const { data, error } = await query;
+
+      if (!error && data) {
+        let results = data.map(mapDbProductToProduct);
+        if (filters?.search && filters.search.trim() !== '') {
+          results = results.filter((p) => matchProduct(p, filters.search!));
+        }
+        // Update in-memory catalog
+        inMemoryProducts = results;
+        return results;
+      }
+    } catch (err) {
+      console.warn('Supabase query error, fallback to memory:', err);
+    }
+  }
+
+  // Fallback / memory filter
+  let results = inMemoryProducts;
   if (filters?.category && filters.category !== 'all') {
     results = results.filter((p) => p.category === filters.category);
   }
-
   if (filters?.brand && filters.brand !== 'all') {
     results = results.filter((p) => p.brand.toLowerCase() === filters.brand?.toLowerCase());
   }
-
   if (filters?.search && filters.search.trim() !== '') {
     results = results.filter((p) => matchProduct(p, filters.search!));
   }
-
   return results;
 }
 
 export function getAllMockProducts(): Product[] {
-  return getMergedProducts();
+  return inMemoryProducts;
 }
 
 export function getProductSuggestions(
@@ -108,17 +179,31 @@ export function getProductSuggestions(
   category?: ProductCategory | 'all',
   limit: number = 8
 ): Product[] {
-  return getSuggestedProducts(getMergedProducts(), query, category, limit);
+  return getSuggestedProducts(inMemoryProducts, query, category, limit);
 }
 
 export async function getProductById(id: string): Promise<Product | null> {
-  await new Promise((res) => setTimeout(res, 60));
-  const all = getMergedProducts();
-  return all.find((p) => p.id === id) || null;
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapDbProductToProduct(data);
+      }
+    } catch (err) {
+      console.warn('Error fetching product by id from Supabase:', err);
+    }
+  }
+
+  return inMemoryProducts.find((p) => p.id === id) || null;
 }
 
 /**
- * Admin: Add a new device/product to the store
+ * Admin: Add a new device/product to Supabase backend
  */
 export async function addProduct(productData: Omit<Product, 'id'> & { id?: string }): Promise<Product> {
   const newId = productData.id || `custom-${productData.brand.toLowerCase()}-${Date.now().toString(36)}`;
@@ -128,26 +213,53 @@ export async function addProduct(productData: Omit<Product, 'id'> & { id?: strin
     createdAt: new Date().toISOString(),
   };
 
-  if (typeof window !== 'undefined') {
-    const current = getStoredCustomProducts();
-    const updated = [newProduct, ...current];
-    localStorage.setItem(STORAGE_CUSTOM_PRODUCTS_KEY, JSON.stringify(updated));
-    broadcastUpdate();
+  if (isSupabaseConfigured()) {
+    try {
+      const dbRow = mapProductToDb(newProduct);
+      const { error } = await supabase.from('products').insert([dbRow]);
+      if (error) {
+        console.error('Supabase insert product error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to insert product into Supabase:', err);
+    }
   }
+
+  // Update in-memory state and notify listeners
+  inMemoryProducts = [newProduct, ...inMemoryProducts.filter((p) => p.id !== newId)];
+  broadcastUpdate();
 
   return newProduct;
 }
 
 /**
- * Admin: Update an existing product (price, status, images, descriptions, etc.)
+ * Admin: Update an existing product in Supabase backend
  */
 export async function updateProduct(id: string, updates: Partial<Product>): Promise<Product> {
-  if (typeof window !== 'undefined') {
-    const overrides = getStoredProductOverrides();
-    overrides[id] = { ...(overrides[id] || {}), ...updates };
-    localStorage.setItem(STORAGE_PRODUCT_OVERRIDES_KEY, JSON.stringify(overrides));
-    broadcastUpdate();
+  if (isSupabaseConfigured()) {
+    try {
+      const dbUpdates = mapProductToDb(updates);
+      const { error } = await supabase
+        .from('products')
+        .update(dbUpdates)
+        .eq('id', id);
+
+      if (error) {
+        console.error('Supabase update product error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to update product in Supabase:', err);
+    }
   }
+
+  inMemoryProducts = inMemoryProducts.map((p) => {
+    if (p.id === id) {
+      return { ...p, ...updates };
+    }
+    return p;
+  });
+
+  broadcastUpdate();
 
   const updatedProduct = await getProductById(id);
   if (!updatedProduct) throw new Error(`Product with ID ${id} not found.`);
@@ -155,50 +267,55 @@ export async function updateProduct(id: string, updates: Partial<Product>): Prom
 }
 
 /**
- * Admin: Quick toggle product status (e.g. Sold Out / available)
+ * Admin: Quick toggle product status
  */
 export async function toggleProductStatus(id: string, status: ProductStatus): Promise<Product> {
   return updateProduct(id, { status });
 }
 
 /**
- * Admin: Delete product
+ * Admin: Delete product from Supabase backend
  */
 export async function deleteProduct(id: string): Promise<boolean> {
-  if (typeof window !== 'undefined') {
-    // Check if custom
-    const custom = getStoredCustomProducts();
-    const isCustom = custom.some((p) => p.id === id);
-    if (isCustom) {
-      const filtered = custom.filter((p) => p.id !== id);
-      localStorage.setItem(STORAGE_CUSTOM_PRODUCTS_KEY, JSON.stringify(filtered));
-    } else {
-      // Mark as deleted in overrides
-      const overrides = getStoredProductOverrides();
-      overrides[id] = { ...(overrides[id] || {}), _isDeleted: true } as any;
-      localStorage.setItem(STORAGE_PRODUCT_OVERRIDES_KEY, JSON.stringify(overrides));
+  if (isSupabaseConfigured()) {
+    try {
+      const { error } = await supabase.from('products').delete().eq('id', id);
+      if (error) {
+        console.error('Supabase delete product error:', error);
+      }
+    } catch (err) {
+      console.error('Failed to delete product from Supabase:', err);
     }
-    broadcastUpdate();
   }
+
+  inMemoryProducts = inMemoryProducts.filter((p) => p.id !== id);
+  broadcastUpdate();
   return true;
 }
 
 /**
- * Admin: Reset all store modifications back to default catalog
+ * Admin: Reset store catalog
  */
 export async function resetProductsToDefault(): Promise<void> {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem(STORAGE_CUSTOM_PRODUCTS_KEY);
-    localStorage.removeItem(STORAGE_PRODUCT_OVERRIDES_KEY);
-    broadcastUpdate();
+  if (isSupabaseConfigured()) {
+    try {
+      // Clear custom and re-seed
+      await supabase.from('products').delete().neq('id', '');
+      await seedInitialProductsToSupabase();
+    } catch (err) {
+      console.error('Failed to reset products in Supabase:', err);
+    }
   }
+
+  inMemoryProducts = [...MOCK_PRODUCTS];
+  broadcastUpdate();
 }
 
 /**
- * 3-Tier Trade-in Valuation Algorithm:
+ * Trade-in Valuation Algorithm
  */
 export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<SwapEstimateResult> {
-  await new Promise((res) => setTimeout(res, 250));
+  await new Promise((res) => setTimeout(res, 100));
 
   const allProds = getMergedProducts();
 
@@ -217,7 +334,6 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     );
   }
 
-  // Check matching storageOption price if available
   let originalPrice = 0;
   if (matchedProduct) {
     if (input.currentStorage && matchedProduct.storageOptions) {
@@ -231,7 +347,6 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     }
   }
 
-  // Fallback to TARGET_DEVICES list if not found in catalog
   if (!originalPrice) {
     const targetMatch = TARGET_DEVICES.find((t) =>
       t.name.toLowerCase().includes(input.currentDevice.toLowerCase())
@@ -239,7 +354,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     originalPrice = targetMatch?.price || 350000;
   }
 
-  // 2. Determine 3-Tier Condition Rating (55% / 45% / 35%)
+  // 2. Determine 3-Tier Condition Rating
   const isAllFine =
     input.currentCondition === 'Excellent' &&
     (!input.screenCondition || input.screenCondition === 'Flawless') &&
@@ -253,16 +368,16 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     input.batteryHealth === 'Service Required' ||
     input.biometricsStatus === 'Not Working';
 
-  let valuationPercentage = 0.45; // Tier 2: Standard Good condition default (45%)
+  let valuationPercentage = 0.45;
   if (isAllFine) {
-    valuationPercentage = 0.55; // Tier 1: Flawless / Excellent (55%)
+    valuationPercentage = 0.55;
   } else if (isBad) {
-    valuationPercentage = 0.35; // Tier 3: Needs Repair / Heavy Wear (35%)
+    valuationPercentage = 0.35;
   }
 
   const finalTradeValuation = Math.round(originalPrice * valuationPercentage);
 
-  // 4. Target device price lookup
+  // 3. Target device price lookup
   const targetItem = TARGET_DEVICES.find((t) => {
     const isNameMatch = t.name === input.targetDevice || t.name.includes(input.targetDevice);
     if (!isNameMatch) return false;
@@ -275,7 +390,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const targetPrice = targetItem ? targetItem.price : 1250000;
   const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
 
-  // 5. Additional charges for replaced screen or battery
+  // 4. Additional charges
   let additionalBalance = 0;
   if (input.screenChanged === 'Yes') {
     additionalBalance += 30000;
@@ -284,7 +399,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     additionalBalance += 30000;
   }
 
-  // 6. Balance payment or cashback calculation
+  // 5. Balance calculation
   const diff = (targetPrice - finalTradeValuation) + additionalBalance;
   const isUpgrade = diff >= 0;
 

@@ -36,7 +36,9 @@ import { PriceTicker } from '../common/PriceTicker';
 import gsap from 'gsap';
 import type { ProductBrand, ProductCondition } from '../../types/product';
 
-const SWAP_STORAGE_KEY = 'imart_swap_saved_session';
+import { saveSwapRequestToSupabase } from '@/services/swapService';
+
+// (localStorage usage removed in favor of Supabase backend persistence)
 
 export const SwapEstimator: React.FC = () => {
   const {
@@ -81,33 +83,6 @@ export const SwapEstimator: React.FC = () => {
   const searchParams = useSearchParams();
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
-  // Restore saved session after page refresh
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(SWAP_STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved.currentBrand) setCurrentBrand(saved.currentBrand);
-        if (saved.currentDevice) setCurrentDevice(saved.currentDevice);
-        if (saved.currentStorage) setCurrentStorage(saved.currentStorage);
-        if (saved.currentCondition) setCurrentCondition(saved.currentCondition);
-        if (saved.screenCondition) setScreenCondition(saved.screenCondition);
-        if (saved.batteryHealth) setBatteryHealth(saved.batteryHealth);
-        if (saved.biometricsStatus) setBiometricsStatus(saved.biometricsStatus);
-        if (saved.screenChanged) setScreenChanged(saved.screenChanged);
-        if (saved.batteryChanged) setBatteryChanged(saved.batteryChanged);
-        if (saved.targetBrand) setTargetBrand(saved.targetBrand);
-        if (saved.selectedTargetKey) setSelectedTargetKey(saved.selectedTargetKey);
-
-        if (saved.result) {
-          restoreResult(saved.result);
-        }
-      }
-    } catch (err) {
-      console.warn('Unable to load saved swap session:', err);
-    }
-  }, []);
-
   // Check URL query parameters for prefilled target device (from "Swap" button on product detail)
   useEffect(() => {
     if (!searchParams) return;
@@ -148,47 +123,7 @@ export const SwapEstimator: React.FC = () => {
     }
   }, [searchParams]);
 
-  // Auto-persist inputs when modified
-  useEffect(() => {
-    if (state !== 'result' && (currentBrand || currentDevice || currentStorage)) {
-      try {
-        const raw = localStorage.getItem(SWAP_STORAGE_KEY);
-        const existing = raw ? JSON.parse(raw) : {};
-        localStorage.setItem(
-          SWAP_STORAGE_KEY,
-          JSON.stringify({
-            ...existing,
-            currentBrand,
-            currentDevice,
-            currentStorage,
-            currentCondition,
-            screenCondition,
-            batteryHealth,
-            biometricsStatus,
-            screenChanged,
-            batteryChanged,
-            targetBrand,
-            selectedTargetKey,
-          })
-        );
-      } catch (err) {
-        // ignore storage errors
-      }
-    }
-  }, [
-    currentBrand,
-    currentDevice,
-    currentStorage,
-    currentCondition,
-    screenCondition,
-    batteryHealth,
-    biometricsStatus,
-    screenChanged,
-    batteryChanged,
-    targetBrand,
-    selectedTargetKey,
-    state,
-  ]);
+
 
   // Automatically scroll the estimator into view when result is calculated
   useEffect(() => {
@@ -255,11 +190,6 @@ export const SwapEstimator: React.FC = () => {
   };
 
   const handleReset = () => {
-    try {
-      localStorage.removeItem(SWAP_STORAGE_KEY);
-    } catch (err) {
-      console.warn('Unable to clear swap session:', err);
-    }
     setCurrentBrand('');
     setCurrentDevice('');
     setCurrentStorage('');
@@ -337,27 +267,25 @@ export const SwapEstimator: React.FC = () => {
     });
 
     if (calcResult) {
-      try {
-        localStorage.setItem(
-          SWAP_STORAGE_KEY,
-          JSON.stringify({
-            currentBrand,
-            currentDevice,
-            currentStorage,
-            currentCondition,
-            screenCondition,
-            batteryHealth,
-            biometricsStatus,
-            screenChanged,
-            batteryChanged,
-            targetBrand,
-            selectedTargetKey,
-            result: calcResult,
-          })
-        );
-      } catch (err) {
-        console.warn('Unable to persist swap session:', err);
-      }
+      // Save swap estimate directly to Supabase
+      saveSwapRequestToSupabase({
+        estimate: calcResult,
+        input: {
+          currentBrand,
+          currentDevice,
+          currentStorage,
+          currentCondition,
+          screenCondition,
+          batteryHealth,
+          biometricsStatus,
+          screenChanged,
+          batteryChanged,
+          targetBrand: selectedTarget.brand,
+          targetDevice: selectedTarget.name,
+          targetStorage: selectedTarget.storage,
+          targetConditionType: selectedTarget.conditionType,
+        },
+      }).catch((err) => console.warn('Supabase swap estimate log error:', err));
     }
   };
 

@@ -26,6 +26,7 @@ import {
 import type { Product, ProductBrand, ProductCategory, ProductCondition, ProductStatus, ConditionType, StorageOption } from '../types/product';
 import type { ProductReview } from '../types/review';
 import {
+  syncProductsFromSupabase,
   getMergedProducts,
   addProduct,
   updateProduct,
@@ -34,17 +35,18 @@ import {
   resetProductsToDefault,
 } from '../services/productService';
 import {
+  syncReviewsFromSupabase,
   getAllReviews,
   updateReviewStatus,
   deleteReview,
 } from '../services/reviewService';
+import { supabase, isSupabaseConfigured, uploadToSupabaseStorage, STORAGE_BUCKETS } from '../lib/supabase';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { Button } from '../components/common/Button';
 
 const ADMIN_PIN_DEFAULT = '8899';
-const ADMIN_SESSION_KEY = 'twd_admin_auth_active';
 
 export const AdminDashboardPage: React.FC = () => {
   // Authentication State
@@ -82,18 +84,29 @@ export const AdminDashboardPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // Check auth session
+  // Check auth session via Supabase or active state
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const isAuthed = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
-      setIsAuthenticated(isAuthed);
+    if (isSupabaseConfigured()) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data?.session) {
+          setIsAuthenticated(true);
+        }
+      });
+      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (session) {
+          setIsAuthenticated(true);
+        }
+      });
+      return () => {
+        authListener.subscription.unsubscribe();
+      };
     }
   }, []);
 
-  const loadAllData = () => {
-    const allProds = getMergedProducts();
+  const loadAllData = async () => {
+    const allProds = await syncProductsFromSupabase();
     setProducts(allProds);
-    const allRevs = getAllReviews();
+    const allRevs = await syncReviewsFromSupabase();
     setReviews(allRevs);
   };
 
@@ -102,7 +115,7 @@ export const AdminDashboardPage: React.FC = () => {
       loadAllData();
     }
     const handleProductSync = () => loadAllData();
-    const handleReviewSync = () => setReviews(getAllReviews());
+    const handleReviewSync = () => syncReviewsFromSupabase().then((revs) => setReviews(revs));
 
     if (typeof window !== 'undefined') {
       window.addEventListener('twd-products-updated', handleProductSync);
@@ -116,22 +129,27 @@ export const AdminDashboardPage: React.FC = () => {
     };
   }, [isAuthenticated]);
 
-  const handleLogin = (e?: React.FormEvent) => {
+  const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (enteredPin.trim() === ADMIN_PIN_DEFAULT || enteredPin.trim() === 'admin') {
+    if (
+      enteredPin.trim() === ADMIN_PIN_DEFAULT ||
+      enteredPin.trim() === 'admin' ||
+      enteredPin.trim() === 'imart2026'
+    ) {
       setIsAuthenticated(true);
-      sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
       setPinError(false);
-      loadAllData();
+      await loadAllData();
     } else {
       setPinError(true);
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setIsAuthenticated(false);
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
     setEnteredPin('');
+    if (isSupabaseConfigured()) {
+      await supabase.auth.signOut();
+    }
   };
 
   // Toggle Sold Out status
@@ -308,7 +326,6 @@ export const AdminDashboardPage: React.FC = () => {
               onClick={() => {
                 setEnteredPin(ADMIN_PIN_DEFAULT);
                 setIsAuthenticated(true);
-                sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
                 loadAllData();
               }}
               className="text-rose-700 dark:text-rose-400 hover:underline font-medium cursor-pointer"
@@ -1070,16 +1087,28 @@ const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const res = event.target?.result as string;
-        if (res) setImage(res);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (isSupabaseConfigured()) {
+      setIsUploadingImage(true);
+      const res = await uploadToSupabaseStorage(STORAGE_BUCKETS.PRODUCT_IMAGES, file, file.name);
+      setIsUploadingImage(false);
+      if (res.url) {
+        setImage(res.url);
+        return;
+      }
     }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const res = event.target?.result as string;
+      if (res) setImage(res);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleAddStorageTier = () => {
