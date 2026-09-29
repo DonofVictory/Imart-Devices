@@ -8,6 +8,7 @@ import { NotifyModal } from '../common/NotifyModal';
 import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
 import { PushNotificationManager } from '../notifications/PushNotificationManager';
 import { AmbientCursorSpotlight } from './AmbientCursorSpotlight';
+import { SplashScreen } from '../splash/SplashScreen';
 import type { Product } from '../../types/product';
 
 interface AppShellProps {
@@ -127,6 +128,9 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* GSAP Ambient Cursor Spotlight */}
       <AmbientCursorSpotlight />
+
+      {/* Cinematic GSAP Animated Splash Screen */}
+      {!isAdminRoute && <SplashScreen />}
     </div>
   );
 }
