@@ -312,53 +312,110 @@ export async function resetProductsToDefault(): Promise<void> {
 }
 
 /**
+ * Helper to retrieve the UK Used benchmark price for a trade-in device.
+ * Strictly ignores brand new pricing and only evaluates against UK Used market value.
+ */
+export function getUkUsedBenchmarkPrice(deviceName: string, storage?: string): number {
+  if (!deviceName) return 300000;
+
+  const devLower = deviceName.toLowerCase().trim();
+  const storageLower = storage ? storage.toLowerCase().trim() : '';
+
+  // 1. Search in TARGET_DEVICES for UK Used condition
+  const ukUsedTargets = TARGET_DEVICES.filter((t) => t.conditionType === 'UK Used');
+
+  // 1a. Match both model name and exact storage in UK Used TARGET_DEVICES
+  if (storageLower) {
+    const matchWithStorage = ukUsedTargets.find((t) => {
+      const nameLower = t.name.toLowerCase();
+      const matchesModel = nameLower.includes(devLower) || devLower.includes(t.series?.toLowerCase() || '');
+      const matchesStorage = t.storage.toLowerCase() === storageLower || nameLower.includes(storageLower);
+      return matchesModel && matchesStorage;
+    });
+    if (matchWithStorage && typeof matchWithStorage.price === 'number' && matchWithStorage.price > 0) {
+      return matchWithStorage.price;
+    }
+  }
+
+  // 1b. Match model name in UK Used TARGET_DEVICES
+  const matchModelOnly = ukUsedTargets.find((t) => {
+    const nameLower = t.name.toLowerCase();
+    return nameLower.includes(devLower) || devLower.includes(t.series?.toLowerCase() || '');
+  });
+  if (matchModelOnly && typeof matchModelOnly.price === 'number' && matchModelOnly.price > 0) {
+    return matchModelOnly.price;
+  }
+
+  // 2. Search in current catalog products for UK Used items
+  const allProds = getMergedProducts();
+  const ukUsedProducts = allProds.filter(
+    (p) => p.conditionType === 'UK Used' || (p.condition && p.condition.toLowerCase().includes('used'))
+  );
+
+  let matchedUkProduct = ukUsedProducts.find((p) => {
+    const pModel = (p.model || '').toLowerCase();
+    const pName = (p.name || '').toLowerCase();
+    const matchesModel = pModel.includes(devLower) || devLower.includes(pModel) ||
+                         pName.includes(devLower) || devLower.includes(pName);
+    const matchesStorage = storageLower ? p.storage?.toLowerCase() === storageLower : true;
+    return matchesModel && matchesStorage;
+  });
+
+  if (!matchedUkProduct) {
+    matchedUkProduct = ukUsedProducts.find((p) => {
+      const pModel = (p.model || '').toLowerCase();
+      const pName = (p.name || '').toLowerCase();
+      return pModel.includes(devLower) || devLower.includes(pModel) ||
+             pName.includes(devLower) || devLower.includes(pName);
+    });
+  }
+
+  if (matchedUkProduct) {
+    if (storageLower && matchedUkProduct.storageOptions) {
+      const storageOpt = matchedUkProduct.storageOptions.find(
+        (o) => o.storage?.toLowerCase() === storageLower && typeof o.price === 'number' && o.price > 0
+      );
+      if (storageOpt && typeof storageOpt.price === 'number') {
+        return storageOpt.price;
+      }
+    }
+    if (typeof matchedUkProduct.price === 'number' && matchedUkProduct.price > 0) {
+      return matchedUkProduct.price;
+    }
+  }
+
+  // 3. Fallback: If device is only found in Brand New lists, convert to estimated UK Used equivalent (~72%)
+  const anyTarget = TARGET_DEVICES.find(
+    (t) => t.name.toLowerCase().includes(devLower) || devLower.includes(t.name.toLowerCase())
+  );
+  if (anyTarget && typeof anyTarget.price === 'number' && anyTarget.price > 0) {
+    return Math.round(anyTarget.price * 0.72);
+  }
+
+  const anyProduct = allProds.find(
+    (p) => (p.model || '').toLowerCase().includes(devLower) || (p.name || '').toLowerCase().includes(devLower)
+  );
+  if (anyProduct && typeof anyProduct.price === 'number' && anyProduct.price > 0) {
+    return Math.round(anyProduct.price * 0.72);
+  }
+
+  return 300000;
+}
+
+/**
  * Trade-in Valuation Algorithm
  */
 export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<SwapEstimateResult> {
   await new Promise((res) => setTimeout(res, 100));
 
-  const allProds = getMergedProducts();
+  // 1. Determine UK Used base benchmark price for current trade-in device
+  const ukUsedBasePrice = getUkUsedBenchmarkPrice(input.currentDevice, input.currentStorage);
 
-  // 1. Lookup matching original store price for current device
-  let matchedProduct = allProds.find((p) => {
-    const matchesModel = p.model.toLowerCase() === input.currentDevice.toLowerCase() ||
-                         p.name.toLowerCase().includes(input.currentDevice.toLowerCase());
-    const matchesStorage = input.currentStorage ? p.storage === input.currentStorage : true;
-    return matchesModel && matchesStorage;
-  });
-
-  if (!matchedProduct) {
-    matchedProduct = allProds.find((p) =>
-      p.name.toLowerCase().includes(input.currentDevice.toLowerCase()) ||
-      p.model.toLowerCase().includes(input.currentDevice.toLowerCase())
-    );
-  }
-
-  let originalPrice = 0;
-  if (matchedProduct) {
-    if (input.currentStorage && matchedProduct.storageOptions) {
-      const storageOpt = matchedProduct.storageOptions.find((o) => o.storage === input.currentStorage);
-      if (storageOpt && typeof storageOpt.price === 'number') {
-        originalPrice = storageOpt.price;
-      }
-    }
-    if (!originalPrice && typeof matchedProduct.price === 'number') {
-      originalPrice = matchedProduct.price;
-    }
-  }
-
-  if (!originalPrice) {
-    const targetMatch = TARGET_DEVICES.find((t) =>
-      t.name.toLowerCase().includes(input.currentDevice.toLowerCase())
-    );
-    originalPrice = targetMatch?.price || 350000;
-  }
-
-  // 2. Determine 3-Tier Condition Rating
-  const isAllFine =
+  // 2. Condition-based valuation percentage on UK Used benchmark
+  const isExcellent =
     input.currentCondition === 'Excellent' &&
-    (!input.screenCondition || input.screenCondition === 'Flawless') &&
-    (!input.batteryHealth || input.batteryHealth === 'Above 85%') &&
+    (!input.screenCondition || input.screenCondition === 'Flawless' || input.screenCondition === 'Original (Flawless)') &&
+    (!input.batteryHealth || input.batteryHealth === 'Above 85%' || input.batteryHealth === '85% - 100%') &&
     (!input.biometricsStatus || input.biometricsStatus === 'Working 100%');
 
   const isBad =
@@ -366,16 +423,19 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     input.screenCondition === 'Cracked Glass' ||
     input.screenCondition === 'Cracked / Damaged' ||
     input.batteryHealth === 'Service Required' ||
+    input.batteryHealth === 'Below 75%' ||
     input.biometricsStatus === 'Not Working';
 
-  let valuationPercentage = 0.45;
-  if (isAllFine) {
-    valuationPercentage = 0.55;
+  let valuationPercentage = 0.72; // Standard / Good condition: 72% of UK Used retail price
+  if (isExcellent) {
+    valuationPercentage = 0.82; // Excellent condition: 82% of UK Used retail price
+  } else if (input.currentCondition === 'Fair') {
+    valuationPercentage = 0.65;
   } else if (isBad) {
-    valuationPercentage = 0.35;
+    valuationPercentage = 0.50; // Needs Repair / Damaged: 50% of UK Used retail price
   }
 
-  const finalTradeValuation = Math.round(originalPrice * valuationPercentage);
+  const finalTradeValuation = Math.round(ukUsedBasePrice * valuationPercentage);
 
   // 3. Target device price lookup
   const targetItem = TARGET_DEVICES.find((t) => {
@@ -390,13 +450,13 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
   const targetPrice = targetItem ? targetItem.price : 1250000;
   const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
 
-  // 4. Additional charges
+  // 4. Additional adjustments for replaced / third-party parts
   let additionalBalance = 0;
   if (input.screenChanged === 'Yes') {
     additionalBalance += 30000;
   }
   if (input.batteryChanged === 'Yes') {
-    additionalBalance += 30000;
+    additionalBalance += 20000;
   }
 
   // 5. Balance calculation

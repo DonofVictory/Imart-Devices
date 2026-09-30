@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { ArrowRight, RefreshCw, ShoppingBag, ShieldCheck, BatteryCharging, Zap } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -34,6 +34,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const heroCardRef = useRef<HTMLDivElement>(null);
   const badge1Ref = useRef<HTMLDivElement>(null);
   const badge2Ref = useRef<HTMLDivElement>(null);
+
+  const isInView = useInView(heroContainerRef, { margin: "0px", amount: 0.1 });
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -96,6 +98,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, []);
 
   useEffect(() => {
+    if (!isInView) return;
+
     const fullPhrase = DYNAMIC_PHRASES[phraseIndex];
 
     let timer: ReturnType<typeof setTimeout>;
@@ -123,7 +127,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     }
 
     return () => clearTimeout(timer);
-  }, [currentText, isDeleting, phraseIndex]);
+  }, [currentText, isDeleting, phraseIndex, isInView]);
 
   return (
     <section
@@ -160,8 +164,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {currentText}
                 {/* Blinking Cursor */}
                 <motion.span
-                  animate={{ opacity: [1, 0, 1] }}
-                  transition={{ repeat: Infinity, duration: 0.75, ease: "easeInOut" }}
+                  animate={isInView ? { opacity: [1, 0, 1] } : { opacity: 0 }}
+                  transition={isInView ? { repeat: Infinity, duration: 0.75, ease: "easeInOut" } : undefined}
                   className="inline-block w-[3px] h-[0.8em] bg-rose-900 dark:bg-rose-400 ml-1 rounded-full align-baseline"
                 />
               </span>{" "}
