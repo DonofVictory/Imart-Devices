@@ -22,6 +22,7 @@ import {
   X,
   Upload,
   Image as ImageIcon,
+  RefreshCw,
 } from 'lucide-react';
 import type { Product, ProductBrand, ProductCategory, ProductCondition, ProductStatus, ConditionType, StorageOption } from '../types/product';
 import type { ProductReview } from '../types/review';
@@ -58,14 +59,15 @@ export const AdminDashboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'inventory' | 'reviews' | 'deals'>('inventory');
 
   // Inventory Data
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(() => getMergedProducts());
   const [searchQuery, setSearchQuery] = useState('');
   const [brandFilter, setBrandFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [conditionFilter, setConditionFilter] = useState<string>('all');
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // Review Data
-  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [reviews, setReviews] = useState<ProductReview[]>(() => getAllReviews());
   const [reviewStatusFilter, setReviewStatusFilter] = useState<string>('all');
 
   // Modal States
@@ -84,8 +86,34 @@ export const AdminDashboardPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  const loadAllData = async () => {
+    setIsSyncing(true);
+    try {
+      const allProds = await syncProductsFromSupabase();
+      if (allProds && allProds.length > 0) {
+        setProducts(allProds);
+      } else {
+        setProducts(getMergedProducts());
+      }
+      const allRevs = await syncReviewsFromSupabase();
+      if (allRevs && allRevs.length > 0) {
+        setReviews(allRevs);
+      } else {
+        setReviews(getAllReviews());
+      }
+    } catch (err) {
+      console.error('Error syncing Supabase data:', err);
+      setProducts(getMergedProducts());
+      setReviews(getAllReviews());
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
   // Check auth session via Supabase or active state
   useEffect(() => {
+    loadAllData();
+
     if (isSupabaseConfigured()) {
       supabase.auth.getSession().then(({ data }) => {
         if (data?.session) {
@@ -97,25 +125,50 @@ export const AdminDashboardPage: React.FC = () => {
           setIsAuthenticated(true);
         }
       });
+
+      // Real-time Postgres changes subscription
+      let channel: any;
+      try {
+        channel = supabase
+          .channel('schema-admin-sync')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'products' },
+            () => {
+              syncProductsFromSupabase().then((data) => setProducts(data));
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'reviews' },
+            () => {
+              syncReviewsFromSupabase().then((revs) => setReviews(revs));
+            }
+          )
+          .subscribe();
+      } catch (e) {
+        console.warn('Realtime channel error:', e);
+      }
+
       return () => {
         authListener.subscription.unsubscribe();
+        if (channel) {
+          supabase.removeChannel(channel);
+        }
       };
     }
   }, []);
-
-  const loadAllData = async () => {
-    const allProds = await syncProductsFromSupabase();
-    setProducts(allProds);
-    const allRevs = await syncReviewsFromSupabase();
-    setReviews(allRevs);
-  };
 
   useEffect(() => {
     if (isAuthenticated) {
       loadAllData();
     }
-    const handleProductSync = () => loadAllData();
-    const handleReviewSync = () => syncReviewsFromSupabase().then((revs) => setReviews(revs));
+    const handleProductSync = () => {
+      setProducts([...getMergedProducts()]);
+    };
+    const handleReviewSync = () => {
+      setReviews([...getAllReviews()]);
+    };
 
     if (typeof window !== 'undefined') {
       window.addEventListener('twd-products-updated', handleProductSync);
@@ -262,9 +315,9 @@ export const AdminDashboardPage: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative z-10 w-full max-w-md p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-6"
+          className="relative z-10 w-full max-w-md p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-6 shadow-xl"
         >
-          <div className="w-14 h-14 rounded-2xl bg-rose-900 text-white mx-auto flex items-center justify-center">
+          <div className="w-14 h-14 rounded-2xl bg-rose-900 text-white mx-auto flex items-center justify-center shadow-lg shadow-rose-950/30">
             <Lock className="w-7 h-7" />
           </div>
 
@@ -276,7 +329,7 @@ export const AdminDashboardPage: React.FC = () => {
               Admin Portal Login
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-              Enter the admin security PIN to manage device inventory, Good Deals, upload devices, and moderate reviews.
+              Enter your administrator security PIN to access device inventory, pricing controls, and review moderation.
             </p>
           </div>
 
@@ -286,7 +339,6 @@ export const AdminDashboardPage: React.FC = () => {
                 type="password"
                 maxLength={8}
                 autoFocus
-                placeholder="Enter PIN (Default: 8899)"
                 value={enteredPin}
                 onChange={(e) => {
                   setEnteredPin(e.target.value);
@@ -302,7 +354,7 @@ export const AdminDashboardPage: React.FC = () => {
 
             {pinError && (
               <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                Incorrect PIN. Please use default PIN: <span className="underline">8899</span>
+                Incorrect PIN. Please try again.
               </p>
             )}
 
@@ -317,21 +369,10 @@ export const AdminDashboardPage: React.FC = () => {
             </Button>
           </form>
 
-          {/* Quick Demo Access Trigger */}
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center text-xs text-slate-500">
             <Link href="/" className="hover:text-rose-700 dark:hover:text-rose-400 transition-colors">
               &larr; Back to store
             </Link>
-            <button
-              onClick={() => {
-                setEnteredPin(ADMIN_PIN_DEFAULT);
-                setIsAuthenticated(true);
-                loadAllData();
-              }}
-              className="text-rose-700 dark:text-rose-400 hover:underline font-medium cursor-pointer"
-            >
-              Quick unlock (8899)
-            </button>
           </div>
         </motion.div>
       </div>
@@ -350,7 +391,7 @@ export const AdminDashboardPage: React.FC = () => {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border ${
+            className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border shadow-lg ${
               toastMessage.type === 'error'
                 ? 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
                 : toastMessage.type === 'info'
@@ -376,7 +417,25 @@ export const AdminDashboardPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Supabase Connection & Live Sync Indicator */}
+            {isSupabaseConfigured() && (
+              <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Supabase Live ({products.length})</span>
+              </div>
+            )}
+
+            <button
+              onClick={() => loadAllData()}
+              disabled={isSyncing}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer disabled:opacity-50"
+              title="Sync catalog with Supabase database"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin text-rose-600' : ''}`} />
+              <span className="hidden sm:inline">{isSyncing ? 'Syncing...' : 'Sync with Supabase'}</span>
+            </button>
+
             {/* Active Theme Toggle */}
             <ThemeToggle />
 
@@ -602,169 +661,196 @@ export const AdminDashboardPage: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-800 dark:text-slate-200">
-                    {filteredProducts.map((p) => {
-                      const isSoldOut = p.status === 'out-of-stock';
-                      const isGoodDeal = p.conditionType === 'Good Deal' || p.condition === 'Good Deal' || p.badge?.toLowerCase().includes('good deal');
+                    {filteredProducts.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-12 text-center text-slate-500">
+                          <Package className="w-10 h-10 mx-auto text-slate-400 mb-2 opacity-60" />
+                          <p className="text-sm font-semibold text-slate-900 dark:text-white">No devices found</p>
+                          <p className="text-xs text-slate-500 mt-1">
+                            {searchQuery || brandFilter !== 'all' || statusFilter !== 'all' || conditionFilter !== 'all'
+                              ? 'No devices match your selected filters.'
+                              : 'No devices found in Supabase inventory.'}
+                          </p>
+                          {(searchQuery || brandFilter !== 'all' || statusFilter !== 'all' || conditionFilter !== 'all') && (
+                            <button
+                              onClick={() => {
+                                setBrandFilter('all');
+                                setStatusFilter('all');
+                                setConditionFilter('all');
+                                setSearchQuery('');
+                              }}
+                              className="mt-3 px-3.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            >
+                              Reset filters
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredProducts.map((p) => {
+                        const isSoldOut = p.status === 'out-of-stock';
+                        const isGoodDeal = p.conditionType === 'Good Deal' || p.condition === 'Good Deal' || p.badge?.toLowerCase().includes('good deal');
 
-                      return (
-                        <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
-                          {/* Device Image + Name */}
-                          <td className="p-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 shrink-0 overflow-hidden flex items-center justify-center">
-                                <img
-                                  src={p.image}
-                                  alt={p.name}
-                                  className="max-h-full max-w-full object-contain"
-                                />
+                        return (
+                          <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+                            {/* Device Image + Name */}
+                            <td className="p-4">
+                              <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 shrink-0 overflow-hidden flex items-center justify-center">
+                                  <img
+                                    src={p.image}
+                                    alt={p.name}
+                                    className="max-h-full max-w-full object-contain"
+                                  />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">{p.name}</h4>
+                                  <span className="text-[11px] text-slate-500 dark:text-slate-400">{p.model}</span>
+                                  {p.badge && (
+                                    <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                                      {p.badge}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                              <div>
-                                <h4 className="font-semibold text-slate-900 dark:text-white text-xs sm:text-sm">{p.name}</h4>
-                                <span className="text-[11px] text-slate-500 dark:text-slate-400">{p.model}</span>
-                                {p.badge && (
-                                  <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
-                                    {p.badge}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </td>
+                            </td>
 
-                          {/* Brand & Condition */}
-                          <td className="p-4">
-                            <div className="flex flex-col gap-1">
-                              <span className="font-semibold text-slate-700 dark:text-slate-300">{p.brand}</span>
-                              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block w-fit ${
-                                isGoodDeal
-                                  ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
-                                  : p.conditionType === 'Brand New' || p.condition === 'Brand New'
-                                  ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                              }`}>
-                                {p.conditionType || p.condition || 'UK Used'}
-                              </span>
-                            </div>
-                          </td>
-
-                          {/* Storage */}
-                          <td className="p-4">
-                            {p.storageOptions && p.storageOptions.length > 0 ? (
-                              <div className="flex flex-wrap gap-1 max-w-[180px]">
-                                {p.storageOptions.map((opt, idx) => (
-                                  <span key={idx} className="text-[10px] bg-slate-100 dark:bg-slate-950 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
-                                    {opt.storage}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-500 dark:text-slate-400">{p.storage || '128GB'}</span>
-                            )}
-                          </td>
-
-                          {/* Price with Inline Edit */}
-                          <td className="p-4">
-                            {inlinePriceEditId === p.id ? (
-                              <div className="flex items-center gap-1.5">
-                                <input
-                                  type="text"
-                                  autoFocus
-                                  value={inlinePriceValue}
-                                  onChange={(e) => setInlinePriceValue(e.target.value)}
-                                  className="w-28 px-2 py-1 rounded bg-white dark:bg-slate-950 border border-rose-600 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"
-                                />
-                                <button
-                                  onClick={() => handleSaveInlinePrice(p.id)}
-                                  className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer"
-                                  title="Save price"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => setInlinePriceEditId(null)}
-                                  className="p-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                                  title="Cancel"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-slate-900 dark:text-white font-mono text-xs sm:text-sm">
-                                  {formatCurrency(p.price)}
+                            {/* Brand & Condition */}
+                            <td className="p-4">
+                              <div className="flex flex-col gap-1">
+                                <span className="font-semibold text-slate-700 dark:text-slate-300">{p.brand}</span>
+                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block w-fit ${
+                                  isGoodDeal
+                                    ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                                    : p.conditionType === 'Brand New' || p.condition === 'Brand New'
+                                    ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                }`}>
+                                  {p.conditionType || p.condition || 'UK Used'}
                                 </span>
+                              </div>
+                            </td>
+
+                            {/* Storage */}
+                            <td className="p-4">
+                              {p.storageOptions && p.storageOptions.length > 0 ? (
+                                <div className="flex flex-wrap gap-1 max-w-[180px]">
+                                  {p.storageOptions.map((opt, idx) => (
+                                    <span key={idx} className="text-[10px] bg-slate-100 dark:bg-slate-950 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+                                      {opt.storage}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-xs text-slate-500 dark:text-slate-400">{p.storage || '128GB'}</span>
+                              )}
+                            </td>
+
+                            {/* Price with Inline Edit */}
+                            <td className="p-4">
+                              {inlinePriceEditId === p.id ? (
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="text"
+                                    autoFocus
+                                    value={inlinePriceValue}
+                                    onChange={(e) => setInlinePriceValue(e.target.value)}
+                                    className="w-28 px-2 py-1 rounded bg-white dark:bg-slate-950 border border-rose-600 text-xs font-mono text-slate-900 dark:text-white focus:outline-none"
+                                  />
+                                  <button
+                                    onClick={() => handleSaveInlinePrice(p.id)}
+                                    className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer"
+                                    title="Save price"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => setInlinePriceEditId(null)}
+                                    className="p-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                                    title="Cancel"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <span className="font-semibold text-slate-900 dark:text-white font-mono text-xs sm:text-sm">
+                                    {formatCurrency(p.price)}
+                                  </span>
+                                  <button
+                                    onClick={() => {
+                                      setInlinePriceEditId(p.id);
+                                      setInlinePriceValue(typeof p.price === 'number' ? String(p.price) : '');
+                                    }}
+                                    className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 transition-opacity cursor-pointer"
+                                    title="Quick edit price"
+                                  >
+                                    <Edit className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              )}
+                            </td>
+
+                            {/* Status / Sold Out Toggle Switch */}
+                            <td className="p-4 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleSoldOut(p)}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                                  isSoldOut
+                                    ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100'
+                                    : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                                }`}
+                                title="Click to toggle Available / Sold Out"
+                              >
+                                {isSoldOut ? (
+                                  <>
+                                    <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                                    <span>Sold out</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    <span>In stock</span>
+                                  </>
+                                )}
+                              </button>
+                            </td>
+
+                            {/* Actions */}
+                            <td className="p-4 text-right">
+                              <div className="flex items-center justify-end gap-2">
+                                <Link
+                                  href={`/products/${p.id}`}
+                                  target="_blank"
+                                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+                                  title="View live page"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </Link>
                                 <button
                                   onClick={() => {
-                                    setInlinePriceEditId(p.id);
-                                    setInlinePriceValue(typeof p.price === 'number' ? String(p.price) : '');
+                                    setEditingProduct(p);
+                                    setIsProductModalOpen(true);
                                   }}
-                                  className="opacity-0 group-hover:opacity-100 p-1 rounded text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 transition-opacity cursor-pointer"
-                                  title="Quick edit price"
+                                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                                  title="Edit device details"
                                 >
-                                  <Edit className="w-3.5 h-3.5" />
+                                  <Edit className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteProduct(p)}
+                                  className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-400 transition-colors cursor-pointer"
+                                  title="Delete device"
+                                >
+                                  <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
-                            )}
-                          </td>
-
-                          {/* Status / Sold Out Toggle Switch */}
-                          <td className="p-4 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleSoldOut(p)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                                isSoldOut
-                                  ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100'
-                                  : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
-                              }`}
-                              title="Click to toggle Available / Sold Out"
-                            >
-                              {isSoldOut ? (
-                                <>
-                                  <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                                  <span>Sold out</span>
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                  <span>In stock</span>
-                                </>
-                              )}
-                            </button>
-                          </td>
-
-                          {/* Actions */}
-                          <td className="p-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <Link
-                                href={`/products/${p.id}`}
-                                target="_blank"
-                                className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
-                                title="View live page"
-                              >
-                                <Eye className="w-4 h-4" />
-                              </Link>
-                              <button
-                                onClick={() => {
-                                  setEditingProduct(p);
-                                  setIsProductModalOpen(true);
-                                }}
-                                className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-                                title="Edit device details"
-                              >
-                                <Edit className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => handleDeleteProduct(p)}
-                                className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-400 transition-colors cursor-pointer"
-                                title="Delete device"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
