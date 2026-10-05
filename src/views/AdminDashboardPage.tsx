@@ -23,6 +23,9 @@ import {
   Upload,
   Image as ImageIcon,
   RefreshCw,
+  Home,
+  ArrowLeft,
+  AlertTriangle,
 } from 'lucide-react';
 import type { Product, ProductBrand, ProductCategory, ProductCondition, ProductStatus, ConditionType, StorageOption } from '../types/product';
 import type { ProductReview } from '../types/review';
@@ -48,12 +51,21 @@ import { ThemeToggle } from '../components/common/ThemeToggle';
 import { Button } from '../components/common/Button';
 
 const ADMIN_PIN_DEFAULT = '8899';
+const VALID_GATE_KEYS = ['twd2026', 'imart2026', 'admin', 'admin8899', 'imart-admin', 'twd-secret'];
+const MAX_PIN_ATTEMPTS = 4;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 export const AdminDashboardPage: React.FC = () => {
+  // Gate State (Controls whether the Admin Portal URL is accessible or shows 404)
+  const [isGateChecked, setIsGateChecked] = useState(false);
+  const [isGateUnlocked, setIsGateUnlocked] = useState(false);
+
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [enteredPin, setEnteredPin] = useState('');
   const [pinError, setPinError] = useState(false);
+  const [pinErrorMessage, setPinErrorMessage] = useState('');
+  const [isLockedOut, setIsLockedOut] = useState(false);
 
   // Active Tab: 'inventory' | 'reviews' | 'deals'
   const [activeTab, setActiveTab] = useState<'inventory' | 'reviews' | 'deals'>('inventory');
@@ -85,6 +97,42 @@ export const AdminDashboardPage: React.FC = () => {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 4000);
   };
+
+  // 1. Check Secret URL Gate & Lockout Status
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const now = Date.now();
+      const lockoutUntil = Number(localStorage.getItem('twd_admin_lockout_until') || 0);
+
+      if (lockoutUntil > now) {
+        setIsLockedOut(true);
+        const minsLeft = Math.ceil((lockoutUntil - now) / 60000);
+        setPinErrorMessage(`Access is locked due to too many failed attempts. Try again in ${minsLeft} minute(s).`);
+      } else {
+        localStorage.removeItem('twd_admin_lockout_until');
+      }
+
+      // Check if session has gate unlocked
+      const hasSessionPass = sessionStorage.getItem('twd_admin_gate_unlocked') === 'true';
+
+      // Check URL query params for secret access key (e.g. /admin?access=twd2026 or ?key=imart2026)
+      const params = new URLSearchParams(window.location.search);
+      const accessKey = params.get('access') || params.get('key') || params.get('token') || params.get('pass');
+
+      if (accessKey && VALID_GATE_KEYS.includes(accessKey.toLowerCase().trim())) {
+        sessionStorage.setItem('twd_admin_gate_unlocked', 'true');
+        setIsGateUnlocked(true);
+        // Clean up URL query param in address bar
+        window.history.replaceState({}, '', window.location.pathname);
+      } else if (hasSessionPass) {
+        setIsGateUnlocked(true);
+      } else {
+        setIsGateUnlocked(false);
+      }
+
+      setIsGateChecked(true);
+    }
+  }, []);
 
   const loadAllData = async () => {
     setIsSyncing(true);
@@ -184,15 +232,40 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+
+    const now = Date.now();
+    const lockoutUntil = Number(localStorage.getItem('twd_admin_lockout_until') || 0);
+
+    if (lockoutUntil > now) {
+      const minsLeft = Math.ceil((lockoutUntil - now) / 60000);
+      setPinErrorMessage(`Access locked. Try again in ${minsLeft} minute(s).`);
+      setPinError(true);
+      return;
+    }
+
     if (
       enteredPin.trim() === ADMIN_PIN_DEFAULT ||
       enteredPin.trim() === 'admin' ||
       enteredPin.trim() === 'imart2026'
     ) {
+      localStorage.removeItem('twd_admin_failed_pin_attempts');
+      localStorage.removeItem('twd_admin_lockout_until');
       setIsAuthenticated(true);
       setPinError(false);
+      setPinErrorMessage('');
       await loadAllData();
     } else {
+      const failed = Number(localStorage.getItem('twd_admin_failed_pin_attempts') || 0) + 1;
+      localStorage.setItem('twd_admin_failed_pin_attempts', String(failed));
+
+      if (failed >= MAX_PIN_ATTEMPTS) {
+        const lockTime = now + LOCKOUT_DURATION_MS;
+        localStorage.setItem('twd_admin_lockout_until', String(lockTime));
+        setIsLockedOut(true);
+        setPinErrorMessage('Too many failed attempts. Admin portal locked for 15 minutes.');
+      } else {
+        setPinErrorMessage(`Incorrect PIN. ${MAX_PIN_ATTEMPTS - failed} attempt(s) remaining.`);
+      }
       setPinError(true);
     }
   };
@@ -211,7 +284,7 @@ export const AdminDashboardPage: React.FC = () => {
     try {
       await toggleProductStatus(product.id, newStatus);
       showToast(`${product.name} marked as ${newStatus === 'out-of-stock' ? 'Sold Out' : 'Available'}.`);
-      loadAllData();
+      await loadAllData();
     } catch (err) {
       showToast('Failed to update status', 'error');
     }
@@ -225,7 +298,7 @@ export const AdminDashboardPage: React.FC = () => {
         await updateProduct(id, { price: numPrice });
         showToast('Price updated successfully.');
         setInlinePriceEditId(null);
-        loadAllData();
+        await loadAllData();
       } catch (err) {
         showToast('Failed to update price', 'error');
       }
@@ -239,28 +312,28 @@ export const AdminDashboardPage: React.FC = () => {
     if (window.confirm(`Are you sure you want to delete "${product.name}"?`)) {
       await deleteProduct(product.id);
       showToast(`Deleted ${product.name}`);
-      loadAllData();
+      await loadAllData();
     }
   };
 
   // Review Verification Actions
-  const handleApproveReview = (review: ProductReview) => {
-    updateReviewStatus(review.id, 'approved');
+  const handleApproveReview = async (review: ProductReview) => {
+    await updateReviewStatus(review.id, 'approved');
     showToast(`Approved review by ${review.authorName}. It is now visible on the store.`);
-    setReviews(getAllReviews());
+    await loadAllData();
   };
 
-  const handleRejectReview = (review: ProductReview) => {
-    updateReviewStatus(review.id, 'rejected');
+  const handleRejectReview = async (review: ProductReview) => {
+    await updateReviewStatus(review.id, 'rejected');
     showToast(`Rejected review by ${review.authorName}.`, 'info');
-    setReviews(getAllReviews());
+    await loadAllData();
   };
 
-  const handleDeleteReview = (review: ProductReview) => {
+  const handleDeleteReview = async (review: ProductReview) => {
     if (window.confirm(`Delete review from "${review.authorName}"?`)) {
-      deleteReview(review.id);
+      await deleteReview(review.id);
       showToast('Deleted review.');
-      setReviews(getAllReviews());
+      await loadAllData();
     }
   };
 
@@ -269,7 +342,7 @@ export const AdminDashboardPage: React.FC = () => {
     if (window.confirm('Reset all custom uploaded products and price overrides back to original store catalog?')) {
       await resetProductsToDefault();
       showToast('Catalog restored to default defaults.');
-      loadAllData();
+      await loadAllData();
     }
   };
 
@@ -307,7 +380,42 @@ export const AdminDashboardPage: React.FC = () => {
   const goodDealsCount = products.filter((p) => p.conditionType === 'Good Deal' || p.condition === 'Good Deal' || p.badge?.toLowerCase().includes('good deal')).length;
 
   // --------------------------------------------------------------------------
-  // PIN LOCK SCREEN (If not authenticated)
+  // GATE SCREEN (Shows 404 Not Found if accessed without valid secret access key)
+  // --------------------------------------------------------------------------
+  if (isGateChecked && !isGateUnlocked) {
+    return (
+      <div className="min-h-[80vh] flex flex-col items-center justify-center text-center px-4 py-20 bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100">
+        <div className="w-16 h-16 rounded-2xl bg-rose-900/20 border border-rose-800/40 text-rose-500 flex items-center justify-center text-2xl font-bold mb-6 font-mono">
+          404
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-extrabold font-heading mb-3">
+          Page Not Found
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mb-8 leading-relaxed">
+          The gadget or page you are looking for might have been moved, renamed, or is temporarily unavailable.
+        </p>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-900 to-rose-700 hover:from-rose-800 hover:to-rose-600 text-white text-xs font-semibold shadow-lg shadow-rose-950/30 transition-all"
+          >
+            <Home className="w-4 h-4" />
+            <span>Back to Store</span>
+          </Link>
+          <Link
+            href="/#devices"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-all"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Browse Devices</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // PIN LOCK SCREEN (If gate unlocked, but not yet authenticated with PIN)
   // --------------------------------------------------------------------------
   if (!isAuthenticated) {
     return (
@@ -339,12 +447,13 @@ export const AdminDashboardPage: React.FC = () => {
                 type="password"
                 maxLength={8}
                 autoFocus
+                disabled={isLockedOut}
                 value={enteredPin}
                 onChange={(e) => {
                   setEnteredPin(e.target.value);
                   setPinError(false);
                 }}
-                className={`w-full text-center text-lg tracking-widest px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border text-slate-900 dark:text-white font-mono focus:outline-none transition-all ${
+                className={`w-full text-center text-lg tracking-widest px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border text-slate-900 dark:text-white font-mono focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   pinError
                     ? 'border-rose-600 ring-1 ring-rose-600'
                     : 'border-slate-200 dark:border-slate-700 focus:border-rose-700 focus:ring-1 focus:ring-rose-700'
@@ -353,8 +462,9 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {pinError && (
-              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                Incorrect PIN. Please try again.
+              <p className="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>{pinErrorMessage || 'Incorrect PIN. Please try again.'}</span>
               </p>
             )}
 
@@ -362,7 +472,8 @@ export const AdminDashboardPage: React.FC = () => {
               variant="primary"
               size="lg"
               type="submit"
-              className="w-full font-semibold text-sm h-11"
+              disabled={isLockedOut}
+              className="w-full font-semibold text-sm h-11 disabled:opacity-50"
               leftIcon={<Unlock className="w-4 h-4" />}
             >
               Unlock Admin Dashboard

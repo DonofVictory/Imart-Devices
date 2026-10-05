@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import type { Product } from '../../types/product';
 import type { ProductReview, ReviewMedia, ReviewStats } from '../../types/review';
-import { getApprovedReviewsForProduct, getReviewStats } from '../../services/reviewService';
+import { getApprovedReviewsForProduct, getReviewStats, syncReviewsFromSupabase } from '../../services/reviewService';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { ReviewCard } from './ReviewCard';
 import { WriteReviewModal } from './WriteReviewModal';
 import { AllReviewsModal } from './AllReviewsModal';
@@ -25,8 +26,8 @@ interface ProductReviewsSectionProps {
 const MAX_INLINE_REVIEWS = 4;
 
 export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({ product }) => {
-  const [reviews, setReviews] = useState<ProductReview[]>([]);
-  const [stats, setStats] = useState<ReviewStats | null>(null);
+  const [reviews, setReviews] = useState<ProductReview[]>(() => getApprovedReviewsForProduct(product.id));
+  const [stats, setStats] = useState<ReviewStats | null>(() => getReviewStats(product.id));
   const [activeFilter, setActiveFilter] = useState<'all' | 'media' | '5' | '4' | '3'>('all');
   const [sortBy, setSortBy] = useState<'helpful' | 'recent' | 'rating'>('helpful');
   const [isWriteModalOpen, setIsWriteModalOpen] = useState(false);
@@ -43,12 +44,20 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({ pr
     initialIndex: 0,
   });
 
-  const loadReviewsData = () => {
+  const loadReviewsData = async () => {
     if (!product?.id) return;
-    const approved = getApprovedReviewsForProduct(product.id);
-    const reviewStats = getReviewStats(product.id);
-    setReviews(approved);
-    setStats(reviewStats);
+    setReviews(getApprovedReviewsForProduct(product.id));
+    setStats(getReviewStats(product.id));
+
+    try {
+      const allRevs = await syncReviewsFromSupabase();
+      if (allRevs) {
+        setReviews(getApprovedReviewsForProduct(product.id));
+        setStats(getReviewStats(product.id));
+      }
+    } catch (err) {
+      console.warn('Could not sync live reviews:', err);
+    }
   };
 
   useEffect(() => {
@@ -61,9 +70,31 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({ pr
     if (typeof window !== 'undefined') {
       window.addEventListener('twd-reviews-updated', handleSync);
     }
+
+    let channel: any;
+    if (isSupabaseConfigured()) {
+      try {
+        channel = supabase
+          .channel(`reviews-product-${product.id}`)
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'reviews' },
+            () => {
+              loadReviewsData();
+            }
+          )
+          .subscribe();
+      } catch (err) {
+        console.warn('Supabase reviews realtime subscription notice:', err);
+      }
+    }
+
     return () => {
       if (typeof window !== 'undefined') {
         window.removeEventListener('twd-reviews-updated', handleSync);
+      }
+      if (channel) {
+        supabase.removeChannel(channel);
       }
     };
   }, [product.id]);
