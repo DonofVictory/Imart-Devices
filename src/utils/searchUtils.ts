@@ -115,8 +115,73 @@ function tokenMatchesProduct(token: string, productData: {
  * - "128gb" -> matches "128GB"
  * - Multi-token queries where all meaningful tokens match the product.
  */
+/**
+ * Ensure that queries specifying a particular device generation (e.g. "iphone 16", "pixel 9", "s24")
+ * do not match unrelated device generations that happen to mention that number in descriptions or badges.
+ */
+function matchesGenerationConstraint(product: Product, query: string): boolean {
+  const qLower = query.toLowerCase();
+
+  // iPhone generation check
+  const qIphoneMatch = qLower.match(/\biphone\s*(\d+|xr|xs|x|se\s*\d*|air)\b/i);
+  if (qIphoneMatch) {
+    const qGen = qIphoneMatch[1].replace(/\s+/g, '').toLowerCase();
+    const pModelLower = (product.model || '').toLowerCase();
+    const pIphoneMatch = pModelLower.match(/\biphone\s*(\d+|xr|xs|x|se\s*\d*|air)\b/i);
+    if (pIphoneMatch) {
+      const pGen = pIphoneMatch[1].replace(/\s+/g, '').toLowerCase();
+      if (pGen !== qGen) {
+        return false;
+      }
+    }
+  }
+
+  // Samsung Galaxy S series check (e.g. s25, s24, s23, s22, s21, s20, s10)
+  const qSamsungMatch = qLower.match(/\b(s\d{1,2}|note\s*\d{1,2})\b/i);
+  if (qSamsungMatch && product.category === 'samsung') {
+    const qSeries = qSamsungMatch[1].replace(/\s+/g, '').toLowerCase();
+    const pModelLower = (product.model || '').toLowerCase();
+    const pSamsungMatch = pModelLower.match(/\b(s\d{1,2}|note\s*\d{1,2})\b/i);
+    if (pSamsungMatch) {
+      const pSeries = pSamsungMatch[1].replace(/\s+/g, '').toLowerCase();
+      if (pSeries !== qSeries) {
+        return false;
+      }
+    }
+  }
+
+  // Pixel series check (e.g. pixel 10, pixel 9, pixel 8, pixel 7, pixel 6)
+  const qPixelMatch = qLower.match(/\bpixel\s*(\d+)\b/i);
+  if (qPixelMatch && product.category === 'pixel') {
+    const qGen = qPixelMatch[1].toLowerCase();
+    const pModelLower = (product.model || '').toLowerCase();
+    const pPixelMatch = pModelLower.match(/\bpixel\s*(\d+)\b/i);
+    if (pPixelMatch) {
+      const pGen = pPixelMatch[1].toLowerCase();
+      if (pGen !== qGen) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Intelligent flexible product search matching:
+ * Supports:
+ * - "promax" -> matches "iPhone ... Pro Max"
+ * - "physical and esim" / "physical + esim" / "phy and esim" -> matches "(Physical + eSIM)"
+ * - "s24ultra" -> matches "Samsung Galaxy S24 Ultra"
+ * - "128gb" -> matches "128GB"
+ * - Multi-token queries where all meaningful tokens match the product.
+ */
 export function matchProduct(product: Product, query: string): boolean {
   if (!query || !query.trim()) return true;
+
+  if (!matchesGenerationConstraint(product, query)) {
+    return false;
+  }
 
   const rawQuery = query.trim().toLowerCase();
   const compactQuery = toCompactString(query);
@@ -165,6 +230,111 @@ export function matchProduct(product: Product, query: string): boolean {
   }
 
   return false;
+}
+
+/**
+ * Calculate relevance score to rank exact product model matches above higher-tier variants
+ * (e.g. searching "iphone 16" ranks base iPhone 16 at the top, then iPhone 16 Plus, Pro, Pro Max).
+ */
+export function calculateRelevanceScore(product: Product, query: string): number {
+  if (!query || !query.trim()) return 0;
+
+  const qClean = query.trim().toLowerCase();
+  const qTokens = normalizeQueryTokens(query);
+  const qCompact = toCompactString(query);
+
+  const nameClean = product.name.toLowerCase();
+  const modelClean = product.model.toLowerCase();
+  const nameCompact = toCompactString(product.name);
+  const modelCompact = toCompactString(product.model);
+
+  let score = 0;
+
+  // 1. Exact model match: e.g. "iphone 16" === "iphone 16"
+  if (modelClean === qClean || modelCompact === qCompact) {
+    score += 10000;
+  }
+
+  // 2. Starts with query in model or name
+  if (modelClean.startsWith(qClean) || modelCompact.startsWith(qCompact)) {
+    score += 5000;
+  } else if (nameClean.startsWith(qClean) || nameCompact.startsWith(qCompact)) {
+    score += 4000;
+  }
+
+  // 3. Word boundary match in model or name
+  const escapedQuery = qClean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const qRegex = new RegExp(`\\b${escapedQuery}\\b`, 'i');
+  if (qRegex.test(modelClean)) {
+    score += 3000;
+  } else if (qRegex.test(nameClean)) {
+    score += 2000;
+  }
+
+  // 4. Modifiers / Tier penalty:
+  // If the query does NOT specify 'pro', 'max', 'plus', 'ultra', but the product has them,
+  // penalize so the base model appears at the top!
+  const tierKeywords = [
+    { kw: 'max', penalty: 2500 },
+    { kw: 'ultra', penalty: 2500 },
+    { kw: 'pro', penalty: 2000 },
+    { kw: 'plus', penalty: 1000 },
+    { kw: 'fe', penalty: 1000 },
+  ];
+
+  for (const { kw, penalty } of tierKeywords) {
+    const queryHasKw = qTokens.includes(kw) || qClean.includes(kw);
+    const productHasKw = modelClean.includes(kw) || nameClean.includes(kw);
+    if (!queryHasKw && productHasKw) {
+      score -= penalty;
+    }
+  }
+
+  // 5. Token occurrence bonuses
+  for (const token of qTokens) {
+    if (modelClean.includes(token)) score += 100;
+    if (nameClean.includes(token)) score += 50;
+  }
+
+  // 6. Tie-breaker bonus for Brand New
+  if (product.conditionType === 'Brand New') {
+    score += 10;
+  }
+
+  return score;
+}
+
+/**
+ * Filter and intelligently rank products based on search query, category, and brand.
+ */
+export function filterAndRankProducts(
+  allProducts: Product[],
+  query?: string,
+  category?: ProductCategory | 'all',
+  brand?: string
+): Product[] {
+  if (!allProducts || allProducts.length === 0) return [];
+
+  let results = allProducts;
+
+  if (category && category !== 'all') {
+    results = results.filter((p) => p.category === category);
+  }
+
+  if (brand && brand !== 'all') {
+    results = results.filter((p) => p.brand.toLowerCase() === brand.toLowerCase());
+  }
+
+  if (query && query.trim() !== '') {
+    const trimmed = query.trim();
+    results = results
+      .filter((p) => matchProduct(p, trimmed))
+      .map((p) => ({ product: p, score: calculateRelevanceScore(p, trimmed) }))
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.product);
+  }
+
+  return results;
 }
 
 /**

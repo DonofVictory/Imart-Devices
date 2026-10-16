@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, Search, ArrowUpDown, Filter, X, RotateCcw } from 'lucide-react';
 import type { Product } from '../types/product';
 import { ProductCard } from '../components/products/ProductCard';
 import { Button } from '../components/common/Button';
-import { matchProduct, getSuggestedProducts } from '../utils/searchUtils';
+import { matchProduct, getSuggestedProducts, filterAndRankProducts } from '../utils/searchUtils';
 
 interface CategoryCollectionPageProps {
   title: string;
@@ -32,35 +32,45 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [title]);
 
-  const filteredProducts = products
-    .filter((p) => {
-      const matchesSearch = matchProduct(p, searchQuery);
+  const filteredProducts = useMemo(() => {
+    const matched = filterAndRankProducts(products, searchQuery);
 
-      const matchesCondition =
-        conditionFilter === 'all' ||
-        (conditionFilter === 'Brand New' &&
-          (p.conditionType === 'Brand New' || p.condition === 'Brand New')) ||
-        (conditionFilter === 'Good Deal' &&
-          (p.conditionType === 'Good Deal' || p.condition === 'Good Deal' || p.badge?.toLowerCase().includes('good deal'))) ||
-        (conditionFilter === 'UK Used' &&
-          p.conditionType !== 'Brand New' &&
-          p.condition !== 'Brand New' &&
-          p.conditionType !== 'Good Deal' &&
-          p.condition !== 'Good Deal' &&
-          !p.badge?.toLowerCase().includes('good deal'));
-
-      return matchesSearch && matchesCondition;
-    })
-    .sort((a, b) => {
-      const getNum = (p: typeof a) => (typeof p.price === 'number' ? p.price : 0);
-      if (sortBy === 'price-low') {
-        return getNum(a) - getNum(b);
-      }
-      if (sortBy === 'price-high') {
-        return getNum(b) - getNum(a);
-      }
-      return 0;
-    });
+    return matched
+      .filter((p) => {
+        if (conditionFilter === 'all') return true;
+        if (conditionFilter === 'Brand New') {
+          return p.conditionType === 'Brand New' || p.condition === 'Brand New';
+        }
+        if (conditionFilter === 'Good Deal') {
+          return (
+            p.conditionType === 'Good Deal' ||
+            p.condition === 'Good Deal' ||
+            p.badge?.toLowerCase().includes('good deal')
+          );
+        }
+        if (conditionFilter === 'UK Used') {
+          return (
+            p.conditionType !== 'Brand New' &&
+            p.condition !== 'Brand New' &&
+            p.conditionType !== 'Good Deal' &&
+            p.condition !== 'Good Deal' &&
+            !p.badge?.toLowerCase().includes('good deal')
+          );
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'default') return 0;
+        const getNum = (p: typeof a) => (typeof p.price === 'number' ? p.price : 0);
+        if (sortBy === 'price-low') {
+          return getNum(a) - getNum(b);
+        }
+        if (sortBy === 'price-high') {
+          return getNum(b) - getNum(a);
+        }
+        return 0;
+      });
+  }, [products, searchQuery, conditionFilter, sortBy]);
 
   const suggestedProducts = filteredProducts.length === 0 ? getSuggestedProducts(products, searchQuery, undefined, 4) : [];
 

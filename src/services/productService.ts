@@ -1,7 +1,7 @@
 import { MOCK_PRODUCTS } from '../data/mockProducts';
 import { TARGET_DEVICES } from '../data/swapOptions';
 import type { Product, ProductCategory, ProductStatus, SwapEstimateInput, SwapEstimateResult } from '../types/product';
-import { matchProduct, getSuggestedProducts } from '../utils/searchUtils';
+import { matchProduct, getSuggestedProducts, filterAndRankProducts } from '../utils/searchUtils';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 // In-memory catalog cache for synchronous lookups and real-time reactivity
@@ -128,46 +128,23 @@ export async function getProducts(filters?: {
   search?: string;
   brand?: string;
 }): Promise<Product[]> {
-  if (isSupabaseConfigured()) {
+  if (isSupabaseConfigured() && !isCatalogInitialized) {
     try {
-      let query = supabase.from('products').select('*').order('created_at', { ascending: false });
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-      if (filters?.category && filters.category !== 'all') {
-        query = query.eq('category', filters.category);
-      }
-
-      if (filters?.brand && filters.brand !== 'all') {
-        query = query.ilike('brand', filters.brand);
-      }
-
-      const { data, error } = await query;
-
-      if (!error && data) {
-        let results = data.map(mapDbProductToProduct);
-        if (filters?.search && filters.search.trim() !== '') {
-          results = results.filter((p) => matchProduct(p, filters.search!));
-        }
-        // Update in-memory catalog
-        inMemoryProducts = results;
-        return results;
+      if (!error && data && data.length > 0) {
+        inMemoryProducts = data.map(mapDbProductToProduct);
+        isCatalogInitialized = true;
       }
     } catch (err) {
       console.warn('Supabase query error, fallback to memory:', err);
     }
   }
 
-  // Fallback / memory filter
-  let results = inMemoryProducts;
-  if (filters?.category && filters.category !== 'all') {
-    results = results.filter((p) => p.category === filters.category);
-  }
-  if (filters?.brand && filters.brand !== 'all') {
-    results = results.filter((p) => p.brand.toLowerCase() === filters.brand?.toLowerCase());
-  }
-  if (filters?.search && filters.search.trim() !== '') {
-    results = results.filter((p) => matchProduct(p, filters.search!));
-  }
-  return results;
+  return filterAndRankProducts(inMemoryProducts, filters?.search, filters?.category, filters?.brand);
 }
 
 export function getAllMockProducts(): Product[] {

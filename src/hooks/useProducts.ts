@@ -1,45 +1,37 @@
-import { useEffect, useState, useCallback } from 'react';
-import { getProducts } from '../services/productService';
+import { useEffect, useState, useMemo, useCallback } from 'react';
+import { getMergedProducts, syncProductsFromSupabase } from '../services/productService';
+import { filterAndRankProducts } from '../utils/searchUtils';
 import type { Product, ProductCategory } from '../types/product';
 
 export function useProducts(initialCategory: ProductCategory | 'all' = 'all') {
   const [category, setCategory] = useState<ProductCategory | 'all'>(initialCategory);
   const [search, setSearch] = useState<string>('');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [allMasterProducts, setAllMasterProducts] = useState<Product[]>(() => getMergedProducts());
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchProducts = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // Synchronously compute filtered & ranked products on every search/category change (0ms latency!)
+  const products = useMemo(() => {
+    return filterAndRankProducts(allMasterProducts, search, category);
+  }, [allMasterProducts, search, category]);
+
+  const refreshFromSupabase = useCallback(async () => {
     try {
-      const data = await getProducts({ category, search });
-      setProducts(data);
+      const data = await syncProductsFromSupabase();
+      if (data && data.length > 0) {
+        setAllMasterProducts(data);
+      }
     } catch {
-      setError('We couldn’t load the devices. Please check your internet and try again.');
-    } finally {
-      setLoading(false);
+      // Keep existing memory fallback on network error
     }
-  }, [category, search]);
+  }, []);
 
   useEffect(() => {
-    let ignore = false;
-    getProducts({ category, search })
-      .then((data) => {
-        if (!ignore) {
-          setProducts(data);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setError('We couldn’t load the devices. Please check your internet and try again.');
-          setLoading(false);
-        }
-      });
+    // Background sync with Supabase
+    refreshFromSupabase();
 
     const handleSync = () => {
-      fetchProducts();
+      setAllMasterProducts(getMergedProducts());
     };
 
     if (typeof window !== 'undefined') {
@@ -47,12 +39,11 @@ export function useProducts(initialCategory: ProductCategory | 'all' = 'all') {
     }
 
     return () => {
-      ignore = true;
       if (typeof window !== 'undefined') {
         window.removeEventListener('twd-products-updated', handleSync);
       }
     };
-  }, [category, search, fetchProducts]);
+  }, [refreshFromSupabase]);
 
   return {
     products,
@@ -62,6 +53,6 @@ export function useProducts(initialCategory: ProductCategory | 'all' = 'all') {
     setCategory,
     search,
     setSearch,
-    refetch: fetchProducts,
+    refetch: refreshFromSupabase,
   };
 }

@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Search, ArrowUpDown, Filter, X } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { Modal } from '../common/Modal';
 import { ProductCard } from './ProductCard';
-import { matchProduct } from '../../utils/searchUtils';
+import { matchProduct, filterAndRankProducts } from '../../utils/searchUtils';
 
 interface CategoryGridModalProps {
   isOpen: boolean;
@@ -29,9 +29,10 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'default' | 'price-low' | 'price-high'>('default');
 
-  const filteredProducts = products
-    .filter((p) => matchProduct(p, searchQuery))
-    .sort((a, b) => {
+  const filteredProducts = useMemo(() => {
+    const matched = filterAndRankProducts(products, searchQuery);
+    if (sortBy === 'default') return matched;
+    return [...matched].sort((a, b) => {
       const getNum = (p: typeof a) => (typeof p.price === 'number' ? p.price : 0);
       if (sortBy === 'price-low') {
         return getNum(a) - getNum(b);
@@ -41,6 +42,7 @@ export const CategoryGridModal: React.FC<CategoryGridModalProps> = ({
       }
       return 0;
     });
+  }, [products, searchQuery, sortBy]);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="2xl">
