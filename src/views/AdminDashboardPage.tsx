@@ -53,7 +53,7 @@ import { Button } from '../components/common/Button';
 const ADMIN_PIN_DEFAULT = '8899';
 const VALID_GATE_KEYS = ['twd2026', 'imart2026', 'admin', 'admin8899', 'imart-admin', 'twd-secret'];
 const MAX_PIN_ATTEMPTS = 4;
-const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 
 export const AdminDashboardPage: React.FC = () => {
   // Gate State (Controls whether the Admin Portal URL is accessible or shows 404)
@@ -360,9 +360,9 @@ export const AdminDashboardPage: React.FC = () => {
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const match = p.name.toLowerCase().includes(q) ||
-                    p.model.toLowerCase().includes(q) ||
-                    p.brand.toLowerCase().includes(q) ||
-                    (p.storage && p.storage.toLowerCase().includes(q));
+        p.model.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        (p.storage && p.storage.toLowerCase().includes(q));
       if (!match) return false;
     }
 
@@ -453,11 +453,10 @@ export const AdminDashboardPage: React.FC = () => {
                   setEnteredPin(e.target.value);
                   setPinError(false);
                 }}
-                className={`w-full text-center text-lg tracking-widest px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border text-slate-900 dark:text-white font-mono focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
-                  pinError
+                className={`w-full text-center text-lg tracking-widest px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border text-slate-900 dark:text-white font-mono focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed ${pinError
                     ? 'border-rose-600 ring-1 ring-rose-600'
                     : 'border-slate-200 dark:border-slate-700 focus:border-rose-700 focus:ring-1 focus:ring-rose-700'
-                }`}
+                  }`}
               />
             </div>
 
@@ -502,13 +501,12 @@ export const AdminDashboardPage: React.FC = () => {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border shadow-lg ${
-              toastMessage.type === 'error'
+            className={`fixed top-4 right-4 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border shadow-lg ${toastMessage.type === 'error'
                 ? 'bg-rose-50 dark:bg-rose-950 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
                 : toastMessage.type === 'info'
-                ? 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
-                : 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-            }`}
+                  ? 'bg-amber-50 dark:bg-amber-950 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
+                  : 'bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+              }`}
           >
             <CheckCircle className="w-4 h-4 shrink-0" />
             <span>{toastMessage.text}</span>
@@ -626,11 +624,10 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setActiveTab('inventory')}
-              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === 'inventory'
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'inventory'
                   ? 'bg-rose-900 text-white'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-              }`}
+                }`}
             >
               <Package className="w-4 h-4" />
               <span>Device inventory ({products.length})</span>
@@ -638,11 +635,10 @@ export const AdminDashboardPage: React.FC = () => {
 
             <button
               onClick={() => setActiveTab('reviews')}
-              className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === 'reviews'
+              className={`relative px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'reviews'
                   ? 'bg-rose-900 text-white'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-              }`}
+                }`}
             >
               <ShieldCheck className="w-4 h-4" />
               <span>Reviews moderation</span>
@@ -658,11 +654,10 @@ export const AdminDashboardPage: React.FC = () => {
                 setActiveTab('inventory');
                 setConditionFilter('good-deal');
               }}
-              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === 'deals' || conditionFilter === 'good-deal'
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 ${activeTab === 'deals' || conditionFilter === 'good-deal'
                   ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
                   : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-              }`}
+                }`}
             >
               <Flame className="w-4 h-4 text-amber-500" />
               <span>Good deals &amp; sold out</span>
@@ -830,13 +825,12 @@ export const AdminDashboardPage: React.FC = () => {
                             <td className="p-4">
                               <div className="flex flex-col gap-1">
                                 <span className="font-semibold text-slate-700 dark:text-slate-300">{p.brand}</span>
-                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block w-fit ${
-                                  isGoodDeal
+                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block w-fit ${isGoodDeal
                                     ? 'bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                                     : p.conditionType === 'Brand New' || p.condition === 'Brand New'
-                                    ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                                }`}>
+                                      ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
+                                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                  }`}>
                                   {p.conditionType || p.condition || 'UK Used'}
                                 </span>
                               </div>
@@ -907,11 +901,10 @@ export const AdminDashboardPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleToggleSoldOut(p)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                                  isSoldOut
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${isSoldOut
                                     ? 'bg-rose-50 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100'
                                     : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
-                                }`}
+                                  }`}
                                 title="Click to toggle Available / Sold Out"
                               >
                                 {isSoldOut ? (
@@ -990,42 +983,38 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setReviewStatusFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    reviewStatusFilter === 'all'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${reviewStatusFilter === 'all'
                       ? 'bg-rose-900 text-white'
                       : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   All reviews ({reviews.length})
                 </button>
                 <button
                   onClick={() => setReviewStatusFilter('pending')}
-                  className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    reviewStatusFilter === 'pending'
+                  className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${reviewStatusFilter === 'pending'
                       ? 'bg-amber-600 text-white'
                       : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   <Clock className="w-3.5 h-3.5 text-amber-300" />
                   <span>Pending verification ({pendingReviewsCount})</span>
                 </button>
                 <button
                   onClick={() => setReviewStatusFilter('approved')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    reviewStatusFilter === 'approved'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${reviewStatusFilter === 'approved'
                       ? 'bg-emerald-700 text-white'
                       : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   Approved ({reviews.filter((r) => r.status === 'approved').length})
                 </button>
                 <button
                   onClick={() => setReviewStatusFilter('rejected')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                    reviewStatusFilter === 'rejected'
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${reviewStatusFilter === 'rejected'
                       ? 'bg-rose-800 text-white'
                       : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   Rejected ({reviews.filter((r) => r.status === 'rejected').length})
                 </button>
@@ -1042,26 +1031,24 @@ export const AdminDashboardPage: React.FC = () => {
                 {filteredReviews.map((rev) => (
                   <div
                     key={rev.id}
-                    className={`p-5 sm:p-6 rounded-2xl border transition-all ${
-                      rev.status === 'pending'
+                    className={`p-5 sm:p-6 rounded-2xl border transition-all ${rev.status === 'pending'
                         ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/80'
                         : rev.status === 'rejected'
-                        ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/60'
-                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
-                    }`}
+                          ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/60'
+                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                      }`}
                   >
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-4">
                       <div>
                         {/* Status Badge & Product Target */}
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                              rev.status === 'pending'
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${rev.status === 'pending'
                                 ? 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
                                 : rev.status === 'approved'
-                                ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
-                                : 'bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
-                            }`}
+                                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                                  : 'bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
+                              }`}
                           >
                             Status: {rev.status === 'pending' ? 'Pending verification' : rev.status === 'approved' ? 'Approved' : 'Rejected'}
                           </span>
@@ -1235,6 +1222,7 @@ const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
   const [newOptSim, setNewOptSim] = useState('Physical + eSIM');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -1283,8 +1271,6 @@ const DeviceFormModal: React.FC<DeviceFormModalProps> = ({
   }, [editingProduct, isOpen]);
 
   if (!isOpen) return null;
-
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const handleImageFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

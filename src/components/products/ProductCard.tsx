@@ -94,10 +94,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const isComingSoon = activeStatus === 'coming-soon';
   const isOutOfStock = activeStatus === 'out-of-stock';
 
-  const conditionBadgeVariant =
+  const normalizedCondition: 'Brand New' | 'Good Deal' | 'UK Used' =
     product.conditionType === 'Brand New' || product.condition === 'Brand New'
-      ? 'rose'
+      ? 'Brand New'
       : product.conditionType === 'Good Deal' || product.condition === 'Good Deal'
+        ? 'Good Deal'
+        : 'UK Used';
+
+  const conditionBadgeVariant =
+    normalizedCondition === 'Brand New'
+      ? 'rose'
+      : normalizedCondition === 'Good Deal'
         ? 'success'
         : 'secondary';
 
@@ -117,27 +124,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Top Badges & Share button */}
         <div className="flex items-center justify-between gap-2 mb-3 min-h-[26px]">
           <Badge variant={conditionBadgeVariant} size="sm" className="font-normal">
-            {product.conditionType || product.condition || 'UK Used'}
+            {normalizedCondition}
           </Badge>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {activeBadge && (
-              <span className="text-[10px] font-normal uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-900 dark:text-rose-300">
-                {activeBadge}
-              </span>
-            )}
-
-            {isComingSoon && (
-              <Badge variant="warning" size="sm" className="font-normal">
-                Coming Soon
-              </Badge>
-            )}
-            {isOutOfStock && (
-              <Badge variant="neutral" size="sm" className="font-normal">
-                Sold Out
-              </Badge>
-            )}
-
             {/* Quick Share Button */}
             <button
               onClick={(e) => {
@@ -215,11 +205,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                           e.stopPropagation();
                           setSelectedStorageIndex(idx);
                         }}
-                        className={`px-2.5 py-1 text-xs rounded-md font-medium transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-rose-900 text-white shadow-sm ring-1 ring-rose-900'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
-                        }`}
+                        className={`px-2.5 py-1 text-xs rounded-md font-medium transition-all cursor-pointer ${isSelected
+                          ? 'bg-rose-900 text-white shadow-sm ring-1 ring-rose-900'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
+                          }`}
                       >
                         {opt.storage}
                       </button>

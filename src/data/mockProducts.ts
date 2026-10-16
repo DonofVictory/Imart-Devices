@@ -156,21 +156,21 @@ export const MOCK_PRODUCTS: Product[] = [
   {
     "id": "bn-iphone-17-promax-phy",
     "brand": "Apple",
-    "name": "iPhone 17 Pro Max",
+    "name": "iPhone 17 Pro Max (eSIM Unlocked)",
     "model": "iPhone 17 Pro Max",
     "category": "iphone",
     "storage": "256GB",
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1890000,
+        "price": 1735000,
         "badge": "Flagship Sealed",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 1890000,
+    "price": 1735000,
     "status": "available",
     "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
     "description": "Brand new non-active iPhone 17 Pro Max in Silver edition with dual SIM setup (Physical SIM + eSIM). Sealed box.",
@@ -186,21 +186,21 @@ export const MOCK_PRODUCTS: Product[] = [
   {
     "id": "bn-iphone-17-pro-phy",
     "brand": "Apple",
-    "name": "iPhone 17 Pro",
+    "name": "iPhone 17 Pro (Physical + eSIM)",
     "model": "iPhone 17 Pro",
     "category": "iphone",
     "storage": "256GB",
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1760000,
+        "price": 1755000,
         "badge": "Brand New",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 1760000,
+    "price": 1755000,
     "status": "available",
     "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
     "description": "Brand new non-active iPhone 17 Pro 256GB with Physical SIM + eSIM support in Silver finish.",
@@ -222,14 +222,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1310000,
+        "price": 1290000,
         "badge": "Ultra Thin",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 1310000,
+    "price": 1290000,
     "status": "available",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
     "description": "Ultra-thin Brand New Non-Active iPhone Air 256GB eSIM Unlocked.",
@@ -250,14 +250,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1200000,
+        "price": 1190000,
         "badge": "Special Offer",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 1200000,
+    "price": 1190000,
     "status": "available",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
     "description": "Brand New active condition iPhone Air 256GB eSIM Unlocked.",
@@ -278,14 +278,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 640000,
+        "price": 645000,
         "badge": "Tablet Sealed",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 640000,
+    "price": 645000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80",
     "description": "Brand new sealed iPad 11th Generation 128GB WiFi version.",
@@ -306,14 +306,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 300000,
+        "price": 310000,
         "badge": "Premium Audio",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 300000,
+    "price": 310000,
     "status": "available",
     "image": "/images/onyx image.jpg",
     "description": "Brand new premium Harman Kardon Onyx Studio 9 Bluetooth speaker with deep bass.",
@@ -334,14 +334,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 210000,
+        "price": 205000,
         "badge": "JBL Audio",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 210000,
+    "price": 205000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
     "description": "Brand new JBL Charge 6 waterproof portable speaker with built-in powerbank.",
@@ -362,14 +362,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 195000,
+        "price": 190000,
         "badge": "JBL Audio",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 195000,
+    "price": 190000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
     "description": "Brand new JBL Charge 5 high-clarity wireless speaker.",
@@ -390,14 +390,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 170000,
+        "price": 160000,
         "badge": "JBL Audio",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 170000,
+    "price": 160000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
     "description": "Brand new compact JBL Flip 7 bluetooth speaker.",
@@ -418,14 +418,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 115000,
+        "price": 125000,
         "badge": "Gadget",
         "status": "available"
       }
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 115000,
+    "price": 125000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=800&q=80",
     "description": "Brand new multifunctional desk gadget audio pad.",
@@ -697,14 +697,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1640000,
+        "price": 1590000,
         "badge": "Open Box",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1640000,
+    "price": 1590000,
     "status": "available",
     "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
     "description": "Open Box UK Used iPhone 17 Pro Max 256GB eSIM Unlocked in pristine condition.",
@@ -719,21 +719,21 @@ export const MOCK_PRODUCTS: Product[] = [
   {
     "id": "uk-iphone-17-pro-phy",
     "brand": "Apple",
-    "name": "iPhone 17 Pro (Physical + eSIM - All Silver)",
+    "name": "iPhone 17 Pro (Silver)",
     "model": "iPhone 17 Pro",
     "category": "iphone",
     "storage": "256GB",
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1640000,
+        "price": 1480000,
         "badge": "UK Import",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1640000,
+    "price": 1480000,
     "status": "available",
     "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
     "description": "UK Used iPhone 17 Pro 256GB with Physical SIM + eSIM support. All Silver edition.",
@@ -747,21 +747,21 @@ export const MOCK_PRODUCTS: Product[] = [
   {
     "id": "uk-iphone-17-pro-esim",
     "brand": "Apple",
-    "name": "iPhone 17 Pro",
+    "name": "iPhone 17 Pro (eSIM - Blue & Orange)",
     "model": "iPhone 17 Pro",
     "category": "iphone",
     "storage": "256GB",
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1500000,
+        "price": 1460000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1500000,
+    "price": 1460000,
     "status": "available",
     "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
     "description": "UK Used iPhone 17 Pro 256GB eSIM Unlocked with clean IMEI.",
@@ -810,14 +810,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1280000,
+        "price": 1270000,
         "badge": "Popular Choice",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1380000,
+        "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1280000,
+    "price": 1270000,
     "status": "available",
     "image": "/images/Back_view_of_iPhone_16_Pro_Max_Natural_Titanium.jpg",
     "description": "Grade A+ UK Used iPhone 16 Pro Max 256GB with Physical SIM + eSIM slot.",
@@ -839,20 +845,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 1030000,
+        "price": 1070000,
         "badge": "UK Used",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 1180000,
+        "price": 1170000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1030000,
+    "price": 1070000,
     "status": "available",
     "image": "/images/Back_view_of_iPhone_16_Pro_White_Titanium.jpg",
     "description": "UK Used iPhone 16 Pro 256GB with Physical SIM and eSIM.",
@@ -879,7 +885,7 @@ export const MOCK_PRODUCTS: Product[] = [
       },
       {
         "storage": "256GB",
-        "price": 1055000,
+        "price": 1095000,
         "badge": "UK Used",
         "status": "available"
       }
@@ -907,14 +913,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 955000,
+        "price": 970000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 955000,
+    "price": 970000,
     "status": "available",
     "image": "/images/Back_of_iPhone_16.jpg",
     "description": "UK Used iPhone 16 256GB with Physical SIM + eSIM capability.",
@@ -935,14 +941,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 885000,
+        "price": 900000,
         "badge": "Color Editions",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 885000,
+    "price": 900000,
     "status": "available",
     "image": "/images/Back_of_iPhone_16.jpg",
     "description": "UK Used iPhone 16 128GB Physical SIM + eSIM (Teal/Pink/White).",
@@ -963,14 +969,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 875000,
+        "price": 895000,
         "badge": "Black Edition",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 875000,
+    "price": 895000,
     "status": "available",
     "image": "/images/IPhone_16e_black_rear_view.jpg",
     "description": "UK Used iPhone 16 128GB Physical SIM + eSIM in Black finish.",
@@ -991,14 +997,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 805000,
+        "price": 815000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 805000,
+    "price": 815000,
     "status": "available",
     "image": "/images/Back_of_iPhone_16.jpg",
     "description": "UK Used iPhone 16 128GB eSIM Unlocked in various colors.",
@@ -1018,14 +1024,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 795000,
+        "price": 805000,
         "badge": "Great Value",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 795000,
+    "price": 805000,
     "status": "available",
     "image": "/images/IPhone_16e_black_rear_view.jpg",
     "description": "UK Used iPhone 16 128GB eSIM Unlocked in Black edition.",
@@ -1046,14 +1052,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1170000,
+        "price": 1160000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1260000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1170000,
+    "price": 1160000,
     "status": "available",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
     "description": "UK Used iPhone Air 256GB eSIM Unlocked in color options.",
@@ -1074,14 +1086,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1140000,
+        "price": 1110000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1260000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1140000,
+    "price": 1110000,
     "status": "available",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
     "description": "UK Used iPhone Air 256GB eSIM Unlocked in Black.",
@@ -1130,14 +1148,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 995000,
+        "price": 1035000,
         "badge": "Top Seller",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1085000,
+        "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 995000,
+    "price": 1035000,
     "status": "available",
     "image": "/images/IPhone_15_pro_max.png",
     "description": "UK Used iPhone 15 Pro Max 256GB with Physical SIM + eSIM slot in Grade A+ condition.",
@@ -1187,20 +1211,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 825000,
+        "price": 835000,
         "badge": "UK Used",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 900000,
+        "price": 920000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 825000,
+    "price": 835000,
     "status": "available",
     "image": "/images/IPhone_15_Pro.jpeg",
     "description": "UK Used iPhone 15 Pro 256GB Physical SIM + eSIM in clean Titanium finish.",
@@ -1221,20 +1245,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 715000,
+        "price": 705000,
         "badge": "UK Used",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 780000,
+        "price": 770000,
         "badge": "Big Battery",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 715000,
+    "price": 705000,
     "status": "available",
     "image": "/images/IPhone_15_plus.jpg",
     "description": "UK Used iPhone 15 Plus 128GB Physical SIM + eSIM.",
@@ -1283,20 +1307,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 710000,
+        "price": 790000,
         "badge": "eSIM Special",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 850000,
+        "price": 860000,
         "badge": "Popular",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 710000,
+    "price": 790000,
     "status": "available",
     "image": "/images/Back_of_the_iPhone_14_Pro.jpg",
     "description": "UK Used iPhone 14 Pro Max 256GB Physical SIM + eSIM in Space Black/Deep Purple.",
@@ -1317,7 +1341,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 700000,
+        "price": 695000,
         "badge": "UK Used",
         "status": "available"
       },
@@ -1330,7 +1354,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 700000,
+    "price": 695000,
     "status": "available",
     "image": "/images/Back_of_the_iPhone_14_Pro.jpg",
     "description": "UK Used iPhone 14 Pro 256GB with Physical SIM + eSIM.",
@@ -1350,20 +1374,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 525000,
+        "price": 520000,
         "badge": "UK Used",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 585000,
+        "price": 590000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 525000,
+    "price": 520000,
     "status": "available",
     "image": "/images/IPhone_14_Plus_yellow.jpg",
     "description": "UK Used iPhone 14 Plus 256GB Physical SIM + eSIM.",
@@ -1383,14 +1407,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 470000,
+        "price": 460000,
         "badge": "Hot Deal",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 530000,
+        "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 470000,
+    "price": 460000,
     "status": "available",
     "image": "/images/IPhone_14_Product_Red.jpg",
     "description": "UK Used iPhone 14 128GB Physical SIM + eSIM in clean condition.",
@@ -1439,13 +1469,13 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 405000,
+        "price": 395000,
         "badge": "Top Value",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 435000,
+        "price": 425000,
         "badge": "UK Used",
         "status": "available"
       },
@@ -1458,7 +1488,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 405000,
+    "price": 395000,
     "status": "available",
     "image": "/images/IPhone_13.jpg",
     "description": "UK Used iPhone 13 512GB with massive storage.",
@@ -1512,13 +1542,13 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 400000,
+        "price": 385000,
         "badge": "UK Used",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 420000,
+        "price": 410000,
         "badge": "UK Used",
         "status": "available"
       },
@@ -1531,7 +1561,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 400000,
+    "price": 385000,
     "status": "available",
     "image": "/images/20191227_iPhone_11_Pro_1.jpg",
     "description": "UK Used iPhone 12 Pro 512GB.",
@@ -1551,7 +1581,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "64GB",
-        "price": 275000,
+        "price": 280000,
         "badge": "Budget 5G",
         "status": "available"
       },
@@ -1563,14 +1593,14 @@ export const MOCK_PRODUCTS: Product[] = [
       },
       {
         "storage": "256GB",
-        "price": 355000,
+        "price": 340000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 275000,
+    "price": 280000,
     "status": "available",
     "image": "/images/Back_view_of_iPhone_11_white.jpg",
     "description": "UK Used iPhone 12 256GB.",
@@ -1623,7 +1653,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "64GB",
-        "price": 305000,
+        "price": 310000,
         "badge": "UK Used",
         "status": "available"
       },
@@ -1642,7 +1672,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 305000,
+    "price": 310000,
     "status": "available",
     "image": "/images/20191227_iPhone_11_Pro_1.jpg",
     "description": "UK Used iPhone 11 Pro 512GB.",
@@ -1662,20 +1692,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "64GB",
-        "price": 250000,
+        "price": 260000,
         "badge": "Bestseller",
         "status": "available"
       },
       {
         "storage": "128GB",
-        "price": 290000,
+        "price": 295000,
         "badge": "Top Pick",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 250000,
+    "price": 260000,
     "status": "available",
     "image": "/images/Back_view_of_iPhone_11_white.jpg",
     "description": "UK Used iPhone 11 128GB clean import.",
@@ -1701,13 +1731,13 @@ export const MOCK_PRODUCTS: Product[] = [
       },
       {
         "storage": "128GB",
-        "price": 240000,
+        "price": 250000,
         "badge": "Great Battery",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 255000,
+        "price": 265000,
         "badge": "Max Storage",
         "status": "available"
       }
@@ -1796,7 +1826,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "64GB",
-        "price": 135000,
+        "price": 120000,
         "badge": "iOS 16",
         "status": "available"
       },
@@ -1809,7 +1839,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 135000,
+    "price": 120000,
     "status": "available",
     "image": "/images/IPhone_SE(第2世代)とiPhone_8の比較.jpg",
     "description": "UK Used iPhone 8 256GB running iOS 16.",
@@ -1956,7 +1986,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 410000,
+        "price": 400000,
         "badge": "Flagship",
         "status": "available"
       },
@@ -1969,7 +1999,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 410000,
+    "price": 400000,
     "status": "available",
     "image": "/images/samsung_galaxy_s23.jpg",
     "description": "Samsung Galaxy S23 256GB with Physical SIM + eSIM and Snapdragon 8 Gen 2.",
@@ -2164,7 +2194,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 260000,
+        "price": 250000,
         "badge": "Popular",
         "status": "available"
       },
@@ -2177,7 +2207,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 260000,
+    "price": 250000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
     "description": "Samsung Galaxy S21 256GB Physical SIM + eSIM.",
@@ -2282,14 +2312,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 240000,
+        "price": 230000,
         "badge": "Budget Flagship",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 240000,
+    "price": 230000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy S20 128GB Physical SIM + eSIM with high resolution Space Zoom.",
@@ -2367,14 +2397,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 225000,
+        "price": 215000,
         "badge": "Saver",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 225000,
+    "price": 215000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Samsung Galaxy S10 128GB Physical SIM + eSIM with ultrasonic fingerprint and Curved AMOLED screen.",
@@ -2645,7 +2675,7 @@ export const MOCK_PRODUCTS: Product[] = [
       },
       {
         "storage": "256GB",
-        "price": 790000,
+        "price": 800000,
         "badge": "Pixel Flagship",
         "status": "available"
       }
@@ -2674,7 +2704,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 700000,
+        "price": 690000,
         "badge": "Pixel Pro",
         "status": "available"
       },
@@ -2687,7 +2717,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 700000,
+    "price": 690000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     "description": "Google Pixel 9 Pro 256GB compact flagship.",
@@ -2707,7 +2737,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 580000,
+        "price": 590000,
         "badge": "Pixel 9",
         "status": "available"
       },
@@ -2720,7 +2750,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 580000,
+    "price": 590000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     "description": "Google Pixel 9 256GB.",
@@ -2740,14 +2770,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 480000,
+        "price": 470000,
         "badge": "Best Camera Value",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 480000,
+    "price": 470000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     "description": "Google Pixel 8 Pro 128GB with Tensor G3 and temperature sensor.",
@@ -2767,14 +2797,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 325000,
+        "price": 335000,
         "badge": "Pixel Value",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 325000,
+    "price": 335000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     "description": "Google Pixel 8 128GB.",
@@ -2794,14 +2824,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 390000,
+        "price": 365000,
         "badge": "Pixel 7 Pro",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 390000,
+    "price": 365000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     "description": "Google Pixel 7 Pro 128GB with 30x Super Res Zoom.",
@@ -2821,14 +2851,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 300000,
+        "price": 295000,
         "badge": "Budget Pixel",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 300000,
+    "price": 295000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
     "description": "Google Pixel 7 128GB.",
@@ -2988,5 +3018,395 @@ export const MOCK_PRODUCTS: Product[] = [
       "256GB Fast SSD",
       "Dual External Monitor Support"
     ]
+  },
+  {
+    "id": "bn-iphone-17-pro-esim",
+    "brand": "Apple",
+    "name": "iPhone 17 Pro (eSIM Unlocked)",
+    "model": "iPhone 17 Pro",
+    "category": "iphone",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1635000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 1635000,
+    "status": "available",
+    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "description": "Brand new non-active iPhone 17 Pro 256GB eSIM Unlocked factory sealed pack.",
+    "badge": "Brand New",
+    "highlights": [
+      "eSIM Unlocked",
+      "256GB Storage",
+      "Brand New Sealed Pack",
+      "A19 Pro Chip"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "uk-iphone-17-pro-phy-esim",
+    "brand": "Apple",
+    "name": "iPhone 17 Pro (Physical + eSIM)",
+    "model": "iPhone 17 Pro",
+    "category": "iphone",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1610000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 1610000,
+    "status": "available",
+    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "description": "iPhone 17 Pro 256GB dual SIM (Physical + eSIM) in pristine UK Used condition.",
+    "badge": "UK Import",
+    "highlights": [
+      "Dual SIM (Physical + eSIM)",
+      "256GB Storage",
+      "Grade A Condition",
+      "Tested & Verified"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "uk-iphone-17-promax-esim",
+    "brand": "Apple",
+    "name": "iPhone 17 Pro Max (eSIM Unlocked)",
+    "model": "iPhone 17 Pro Max",
+    "category": "iphone",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1530000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 1530000,
+    "status": "available",
+    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "description": "iPhone 17 Pro Max 256GB eSIM Unlocked in excellent UK used condition.",
+    "badge": "Popular Choice",
+    "highlights": [
+      "eSIM Unlocked",
+      "256GB Storage",
+      "Super Retina XDR",
+      "Grade A+"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "uk-iphone-17-promax-phy-esim",
+    "brand": "Apple",
+    "name": "iPhone 17 Pro Max (Physical + eSIM)",
+    "model": "iPhone 17 Pro Max",
+    "category": "iphone",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1680000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 1680000,
+    "status": "available",
+    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "description": "iPhone 17 Pro Max 256GB Physical + eSIM edition, tested 100% operational.",
+    "badge": "Flagship Deal",
+    "highlights": [
+      "Dual SIM (Physical + eSIM)",
+      "256GB Storage",
+      "Pro Camera System",
+      "Premium Condition"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "spk-jbl-boombox-4",
+    "brand": "Other",
+    "name": "JBL Boombox 4 Portable Bluetooth Speaker",
+    "model": "Boombox 4",
+    "category": "accessories",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "Standard",
+        "price": 695000,
+        "badge": "Massive Bass",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 695000,
+    "status": "available",
+    "image": "/images/speakers.png",
+    "description": "Brand new JBL Boombox 4 portable Bluetooth speaker featuring monstrous bass, 24+ hour playtime, and IP67 waterproof design.",
+    "badge": "Massive Bass",
+    "highlights": [
+      "Monstrous JBL Original Pro Sound",
+      "Long Battery Playtime",
+      "IP67 Waterproof & Dustproof",
+      "PartyBoost Compatible"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "acc-airpod-5-anc",
+    "brand": "Apple",
+    "name": "AirPods 5 ANC with Wireless Charging Case",
+    "model": "AirPods 5",
+    "category": "accessories",
+    "storage": "Standard",
+    "storageOptions": [
+      {
+        "storage": "Standard",
+        "price": 290000,
+        "badge": "Active Noise Cancelling",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 290000,
+    "status": "available",
+    "image": "/images/airpods.png",
+    "description": "Brand new AirPods 5 with Active Noise Cancellation, Adaptive Audio, and wireless MagSafe charging case.",
+    "badge": "Active Noise Cancelling",
+    "highlights": [
+      "Active Noise Cancellation",
+      "Wireless Charging Case",
+      "Spatial Audio with Dynamic Head Tracking",
+      "Sweat & Water Resistant"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "gd-iphone-7-32-gradeb",
+    "brand": "Apple",
+    "name": "iPhone 7 32GB (Grade B)",
+    "model": "iPhone 7",
+    "category": "iphone",
+    "storage": "32GB",
+    "storageOptions": [
+      {
+        "storage": "32GB",
+        "price": 90000,
+        "badge": "Grade B Deal",
+        "status": "available"
+      }
+    ],
+    "condition": "Fair",
+    "conditionType": "Good Deal",
+    "price": 90000,
+    "status": "available",
+    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "description": "iPhone 7 32GB Grade B value deal. 100% functional with minor aesthetic signs of usage.",
+    "badge": "Value Deal",
+    "highlights": [
+      "Grade B Savings",
+      "32GB Storage",
+      "Tested & Verified",
+      "Unlocked"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "gd-iphone-14-128-gradeb",
+    "brand": "Apple",
+    "name": "iPhone 14 128GB (Grade B)",
+    "model": "iPhone 14",
+    "category": "iphone",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 435000,
+        "badge": "Grade B Deal",
+        "status": "available"
+      }
+    ],
+    "condition": "Fair",
+    "conditionType": "Good Deal",
+    "price": 435000,
+    "status": "available",
+    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "description": "iPhone 14 128GB Grade B condition. Great battery health, full functional warranty with minor body scuffs.",
+    "badge": "Budget Value",
+    "highlights": [
+      "Grade B Discount",
+      "128GB Storage",
+      "Fully Tested Hardware",
+      "Unlocked"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "uk-iphone-16-plus-128-esim-black",
+    "brand": "Apple",
+    "name": "iPhone 16 Plus (eSIM Unlocked - Black)",
+    "model": "iPhone 16 Plus",
+    "category": "iphone",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 870000,
+        "badge": "eSIM Black",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 870000,
+    "status": "available",
+    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "description": "iPhone 16 Plus 128GB eSIM Unlocked in sleek Black finish.",
+    "badge": "eSIM Edition",
+    "highlights": [
+      "eSIM Unlocked",
+      "Large 6.7-inch Display",
+      "Black Finish",
+      "UK Used Grade A"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "uk-iphone-16-plus-128-esim-other",
+    "brand": "Apple",
+    "name": "iPhone 16 Plus (eSIM Unlocked - Colors)",
+    "model": "iPhone 16 Plus",
+    "category": "iphone",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 880000,
+        "badge": "eSIM Colors",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 880000,
+    "status": "available",
+    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "description": "iPhone 16 Plus 128GB eSIM Unlocked in stylish assorted color finishes.",
+    "badge": "Color Edition",
+    "highlights": [
+      "eSIM Unlocked",
+      "Color Finish Options",
+      "A18 Chip",
+      "UK Used Grade A"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "px-10-128-esim",
+    "brand": "Google",
+    "name": "Google Pixel 10 128GB (eSIM)",
+    "model": "Pixel 10",
+    "category": "pixel",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 690000,
+        "badge": "Next-Gen Pixel",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 690000,
+    "status": "available",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
+    "description": "Google Pixel 10 128GB eSIM with Tensor G5 processor, advanced Google AI, and pro camera system.",
+    "badge": "Next-Gen Pixel",
+    "highlights": [
+      "eSIM Configuration",
+      "Google Tensor G5",
+      "Advanced Gemini AI",
+      "Pristine UK Used"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "px-10-pro-256-esim",
+    "brand": "Google",
+    "name": "Google Pixel 10 Pro 256GB (eSIM)",
+    "model": "Pixel 10 Pro",
+    "category": "pixel",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 920000,
+        "badge": "Next-Gen Pro",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 920000,
+    "status": "available",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
+    "description": "Google Pixel 10 Pro 256GB eSIM featuring LTPO OLED display, triple camera with periscope zoom, and Google AI.",
+    "badge": "Next-Gen Pro",
+    "highlights": [
+      "eSIM Configuration",
+      "256GB High Storage",
+      "Pro Camera Array",
+      "Pristine Condition"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "px-10-pro-xl-256-esim",
+    "brand": "Google",
+    "name": "Google Pixel 10 Pro XL 256GB (eSIM)",
+    "model": "Pixel 10 Pro XL",
+    "category": "pixel",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1020000,
+        "badge": "Flagship Pixel",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 1020000,
+    "status": "available",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
+    "description": "Google Pixel 10 Pro XL 256GB eSIM maximum display and battery with flagship camera capabilities.",
+    "badge": "Flagship Pixel",
+    "highlights": [
+      "eSIM Configuration",
+      "Large XL Display",
+      "256GB Storage",
+      "Peak AI Performance"
+    ],
+    "isFeatured": true
   }
 ];

@@ -46,7 +46,6 @@ export const SwapEstimator: React.FC = () => {
     result,
     errorMessage,
     runEstimate,
-    restoreResult,
     resetEstimator: baseResetEstimator,
   } = useSwapEstimator();
   const containerRef = useRef<HTMLDivElement>(null);
