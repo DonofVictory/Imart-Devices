@@ -14,6 +14,7 @@ import {
   Play,
 } from 'lucide-react';
 import { Button } from '../common/Button';
+import { AppImage } from '../common/AppImage';
 import { submitGuestReview } from '../../services/reviewService';
 import type { Product } from '../../types/product';
 
@@ -367,7 +368,9 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <img src={item.url} alt="upload preview" className="w-full h-full object-cover" />
+                        <div className="relative w-full h-full">
+                          <AppImage src={item.url} alt="upload preview" fill sizes="64px" className="object-cover" />
+                        </div>
                       )}
 
                       <button

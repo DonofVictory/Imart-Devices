@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Star, CheckCircle, ThumbsUp, Play, Image as ImageIcon } from 'lucide-react';
 import type { ProductReview, ReviewMedia } from '../../types/review';
 import { voteHelpful, hasVotedHelpful } from '../../services/reviewService';
+import { AppImage } from '../common/AppImage';
 
 interface ReviewCardProps {
   review: ProductReview;
@@ -87,7 +88,13 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review, onOpenMedia }) =
                 {item.type === 'video' ? (
                   <>
                     {item.thumbnail ? (
-                      <img src={item.thumbnail} alt="video thumbnail" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <AppImage
+                        src={item.thumbnail}
+                        alt="video thumbnail"
+                        fill
+                        sizes="80px"
+                        className="object-cover group-hover:scale-105 transition-transform"
+                      />
                     ) : (
                       <div className="w-full h-full bg-slate-900 flex items-center justify-center">
                         <ImageIcon className="w-5 h-5 text-slate-500" />
@@ -105,11 +112,12 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review, onOpenMedia }) =
                     )}
                   </>
                 ) : (
-                  <img
+                  <AppImage
                     src={item.url}
                     alt={item.name || 'review photo'}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    loading="lazy"
+                    fill
+                    sizes="80px"
+                    className="object-cover group-hover:scale-105 transition-transform"
                   />
                 )}
               </button>

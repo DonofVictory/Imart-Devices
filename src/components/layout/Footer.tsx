@@ -3,6 +3,7 @@
 import React from 'react';
 import { BrandLogo } from '../common/BrandLogo';
 import { Phone, Mail, MapPin, MessageSquare, ShieldCheck, Heart } from 'lucide-react';
+import { SectionLink } from './SectionLink';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
@@ -15,9 +16,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand Col */}
           <div className="space-y-4">
-            <button onClick={() => onNavigate('hero')} className="cursor-pointer text-left">
+            <SectionLink
+              section="hero"
+              onSamePageScroll={onNavigate}
+              aria-label="iMart Devices home"
+              className="inline-block cursor-pointer text-left"
+            >
               <BrandLogo size="md" variant="white" />
-            </button>
+            </SectionLink>
             <p className="text-xs text-slate-400 leading-relaxed">
               Your trusted partner for Brand New & UK Used iPhones, Samsung devices, Google Pixels, and instant trade-in device swaps.
             </p>
@@ -34,28 +40,31 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <button
-                  onClick={() => onNavigate('devices')}
+                <SectionLink
+                  section="devices"
+                  onSamePageScroll={onNavigate}
                   className="hover:text-rose-300 transition-colors cursor-pointer"
                 >
                   Store Catalog
-                </button>
+                </SectionLink>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('swap')}
+                <SectionLink
+                  section="swap"
+                  onSamePageScroll={onNavigate}
                   className="hover:text-rose-300 transition-colors cursor-pointer"
                 >
                   Device Swap Estimator
-                </button>
+                </SectionLink>
               </li>
               <li>
-                <button
-                  onClick={() => onNavigate('contact')}
+                <SectionLink
+                  section="contact"
+                  onSamePageScroll={onNavigate}
                   className="hover:text-rose-300 transition-colors cursor-pointer"
                 >
                   Store Location & Contact
-                </button>
+                </SectionLink>
               </li>
             </ul>
           </div>

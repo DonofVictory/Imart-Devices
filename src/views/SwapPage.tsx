@@ -5,6 +5,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { SwapEstimator } from "../components/swap/SwapEstimator";
+import { SwapEstimatorSkeleton } from "../components/skeletons/PageSkeletons";
 import { Button } from "../components/common/Button";
 import { FaqAccordion } from "../components/common/FaqAccordion";
 
@@ -60,11 +61,7 @@ export const SwapPage: React.FC<SwapPageProps> = ({ onBackToHome }) => {
         {/* Dedicated Swap Estimator Module with scroll target */}
         <div id="swap-estimator" className="scroll-mt-24 sm:scroll-mt-28">
           <React.Suspense
-            fallback={
-              <div className="p-12 text-center text-slate-400">
-                Loading trade-in estimator...
-              </div>
-            }
+            fallback={<SwapEstimatorSkeleton />}
           >
             <SwapEstimator />
           </React.Suspense>

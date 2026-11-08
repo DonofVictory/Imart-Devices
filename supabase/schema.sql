@@ -129,9 +129,10 @@ CREATE POLICY "Public can delete reviews" ON public.reviews FOR DELETE USING (tr
 DROP POLICY IF EXISTS "Public can manage helpful votes" ON public.review_helpful_votes;
 CREATE POLICY "Public can manage helpful votes" ON public.review_helpful_votes FOR ALL USING (true);
 
--- Swap Requests: Anyone can submit swap request
+-- Swap Requests: Anyone can submit a swap request, but nobody can read them
+-- with the public key, because rows contain customer emails and phone numbers.
 DROP POLICY IF EXISTS "Public can submit swap requests" ON public.swap_requests;
-CREATE POLICY "Public can submit swap requests" ON public.swap_requests FOR ALL USING (true);
+CREATE POLICY "Public can submit swap requests" ON public.swap_requests FOR INSERT TO anon, authenticated WITH CHECK (true);
 
 -- 7. Create Storage Buckets for Images & Media
 INSERT INTO storage.buckets (id, name, public) 

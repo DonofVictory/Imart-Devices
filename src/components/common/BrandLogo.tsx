@@ -7,6 +7,30 @@ interface BrandLogoProps {
   className?: string;
 }
 
+/** The iMart shopping cart mark, drawn in the current text colour. */
+export const BrandCartIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    {/* Shopping Cart Body */}
+    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+    {/* Wheel 1 */}
+    <circle cx="10" cy="20.5" r="1.5" fill="currentColor" />
+    {/* Wheel 2 */}
+    <circle cx="18" cy="20.5" r="1.5" fill="currentColor" />
+    {/* Internal speed shelf lines */}
+    <line x1="8.5" y1="9.5" x2="19.5" y2="9.5" strokeWidth="1.8" />
+    <line x1="8.5" y1="13" x2="19.5" y2="13" strokeWidth="1.8" />
+  </svg>
+);
+
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 'md',
   showTagline = true,
@@ -39,25 +63,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div
         className={`${iconSizes[size]} rounded-lg bg-[#7A0C2E] flex items-center justify-center text-white shrink-0`}
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="w-5 h-5"
-        >
-          {/* Shopping Cart Body */}
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-          {/* Wheel 1 */}
-          <circle cx="10" cy="20.5" r="1.5" fill="currentColor" />
-          {/* Wheel 2 */}
-          <circle cx="18" cy="20.5" r="1.5" fill="currentColor" />
-          {/* Internal speed shelf lines */}
-          <line x1="8.5" y1="9.5" x2="19.5" y2="9.5" strokeWidth="1.8" />
-          <line x1="8.5" y1="13" x2="19.5" y2="13" strokeWidth="1.8" />
-        </svg>
+        <BrandCartIcon />
       </div>
 
       {/* Brand Typography */}

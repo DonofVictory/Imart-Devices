@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { calculateSwapEstimate } from '../services/productService';
+import { calculateSwapEstimate, SwapPriceNotFoundError } from '../services/productService';
 import type { SwapEstimateInput, SwapEstimateResult } from '../types/product';
 
 export type EstimatorState = 'initial' | 'selecting' | 'calculating' | 'result' | 'error';
@@ -17,8 +17,12 @@ export function useSwapEstimator() {
       setResult(res);
       setState('result');
       return res;
-    } catch {
-      setErrorMessage('Unable to calculate estimate right now. Please verify your selected options and try again.');
+    } catch (error) {
+      setErrorMessage(
+        error instanceof SwapPriceNotFoundError
+          ? "We don't have a price on file for one of these phones yet. Message us on WhatsApp for a quote."
+          : 'Your estimate could not be calculated. Check your selections and try again.'
+      );
       setState('error');
       return null;
     }

@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "../common/BrandLogo";
 import { ThemeToggle } from "../common/ThemeToggle";
-import { Button } from "../common/Button";
+import { buttonClassName } from "../common/Button";
+import { SectionLink, type SiteSection } from "./SectionLink";
 
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
@@ -35,15 +36,17 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navLinks = [
+  const navLinks: { name: string; id: SiteSection }[] = [
     { name: "Home", id: "hero" },
     { name: "Devices", id: "devices" },
     { name: "Swap Estimator", id: "swap" },
     { name: "Contact Us", id: "contact" },
   ];
 
-  const handleNavClick = (id: string) => {
-    setMobileMenuOpen(false);
+  const closeMenu = () => setMobileMenuOpen(false);
+
+  // Only used for sections already on the current page; other links navigate.
+  const scrollToSection = (id: SiteSection) => {
     setTimeout(() => {
       onNavigate(id);
     }, 60);
@@ -59,23 +62,29 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Brand Logo */}
-          <button
+          <SectionLink
+            section="hero"
             id="nav-brand-logo"
-            onClick={() => handleNavClick("hero")}
+            onClick={closeMenu}
+            onSamePageScroll={scrollToSection}
+            aria-label="iMart Devices home"
             className="text-left group cursor-pointer"
           >
             <BrandLogo size="md" />
-          </button>
+          </SectionLink>
 
           {/* Desktop Navigation Links (>= 991px) */}
           <nav className="nav-desktop-only items-center gap-1 bg-rose-50/60 dark:bg-rose-950/40 p-1.5 rounded-full border border-rose-200/50 dark:border-rose-900/40">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
-                <button
+                <SectionLink
                   key={link.id}
+                  section={link.id}
                   id={`nav-link-${link.id}`}
-                  onClick={() => handleNavClick(link.id)}
+                  onClick={closeMenu}
+                  onSamePageScroll={scrollToSection}
+                  aria-current={isActive ? "page" : undefined}
                   className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all cursor-pointer relative ${isActive
                       ? "text-rose-950 dark:text-rose-200 font-semibold"
                       : "text-slate-600 dark:text-slate-300 hover:text-rose-900 dark:hover:text-rose-300"
@@ -89,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     />
                   )}
                   <span className="relative z-10">{link.name}</span>
-                </button>
+                </SectionLink>
               );
             })}
           </nav>
@@ -111,14 +120,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ThemeToggle />
             </div>
             <div id="nav-swap-btn">
-              <Button
-                variant="gradient"
-                size="md"
-                leftIcon={<RefreshCw className="w-4 h-4" />}
-                onClick={() => handleNavClick("swap")}
+              <SectionLink
+                section="swap"
+                onClick={closeMenu}
+                onSamePageScroll={scrollToSection}
+                className={buttonClassName("gradient", "md")}
               >
+                <span className="inline-flex shrink-0">
+                  <RefreshCw className="w-4 h-4" />
+                </span>
                 Get a Swap Estimate
-              </Button>
+              </SectionLink>
             </div>
           </div>
 
@@ -162,27 +174,32 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
-                <button
+                <SectionLink
                   key={link.id}
-                  onClick={() => handleNavClick(link.id)}
+                  section={link.id}
+                  onClick={closeMenu}
+                  onSamePageScroll={scrollToSection}
+                  aria-current={activeSection === link.id ? "page" : undefined}
                   className={`text-left px-4 py-3 rounded-lg text-base font-medium transition-colors ${activeSection === link.id
                       ? "bg-rose-100 dark:bg-rose-950/80 text-rose-950 dark:text-rose-300 font-bold"
                       : "text-slate-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                     }`}
                 >
                   {link.name}
-                </button>
+                </SectionLink>
               ))}
               <div className="pt-2">
-                <Button
-                  variant="gradient"
-                  size="lg"
-                  className="w-full justify-between"
-                  rightIcon={<ArrowRight className="w-5 h-5" />}
-                  onClick={() => handleNavClick("swap")}
+                <SectionLink
+                  section="swap"
+                  onClick={closeMenu}
+                  onSamePageScroll={scrollToSection}
+                  className={buttonClassName("gradient", "lg", "w-full justify-between")}
                 >
                   Get a Swap Estimate
-                </Button>
+                  <span className="inline-flex shrink-0">
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                </SectionLink>
               </div>
             </div>
           </motion.div>

@@ -15,6 +15,8 @@ import { formatCurrency } from '../../utils/currencyFormatter';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { ShareModal } from '../common/ShareModal';
+import { AppImage } from '../common/AppImage';
+import { getProductFallbackImage } from '../../utils/imageUtils';
 
 interface ProductDetailModalProps {
   isOpen: boolean;
@@ -81,11 +83,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center mb-6">
                 {/* Image Preview */}
                 <div className="w-full h-64 rounded-xl bg-slate-50 dark:bg-slate-800/60 p-4 flex items-center justify-center">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="max-h-full max-w-full object-contain"
-                  />
+                  <div className="relative w-full h-full">
+                    <AppImage
+                      src={product.image}
+                      fallbackSrc={getProductFallbackImage(product.category, product.brand)}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 320px"
+                      className="object-contain"
+                    />
+                  </div>
                 </div>
 
                 {/* Header & Specs */}

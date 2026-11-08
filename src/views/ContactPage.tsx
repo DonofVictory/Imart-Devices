@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, MapPin, Clock, MessageSquare, CheckCircle, Send, Phone, Navigation, ExternalLink, Loader2, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { Button } from '../components/common/Button';
+import { AppImage } from '../components/common/AppImage';
 
 const STORE_IMAGES = [
   {
@@ -210,10 +211,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBackToHome }) => {
               key={idx}
               className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group shadow-md"
             >
-              <img
+              <AppImage
                 src={img.src}
                 alt={img.alt}
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
             </div>

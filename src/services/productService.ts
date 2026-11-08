@@ -1,6 +1,6 @@
 import { MOCK_PRODUCTS } from '../data/mockProducts';
-import { TARGET_DEVICES } from '../data/swapOptions';
-import type { Product, ProductCategory, ProductStatus, SwapEstimateInput, SwapEstimateResult } from '../types/product';
+import { getTradeInBenchmark, findTargetByName } from '../utils/swapPricing';
+import type { ConditionType, Product, ProductCategory, ProductStatus, SwapEstimateInput, SwapEstimateResult } from '../types/product';
 import { matchProduct, getSuggestedProducts, filterAndRankProducts } from '../utils/searchUtils';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
@@ -8,7 +8,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 let inMemoryProducts: Product[] = [...MOCK_PRODUCTS];
 let isCatalogInitialized = false;
 
-function mapDbProductToProduct(row: any): Product {
+export function mapDbProductToProduct(row: any): Product {
   return {
     id: row.id,
     brand: row.brand,
@@ -288,107 +288,38 @@ export async function resetProductsToDefault(): Promise<void> {
   broadcastUpdate();
 }
 
+/** Thrown when a device has no price on file, so no estimate can be given. */
+export class SwapPriceNotFoundError extends Error {}
+
 /**
- * Helper to retrieve the UK Used benchmark price for a trade-in device.
- * Strictly ignores brand new pricing and only evaluates against UK Used market value.
+ * Prices a swap from exact price-list matches only. If either phone has no
+ * price on file this throws instead of guessing, because a made-up figure
+ * would be saved as a customer's quote.
  */
-export function getUkUsedBenchmarkPrice(deviceName: string, storage?: string): number {
-  if (!deviceName) return 300000;
-
-  const devLower = deviceName.toLowerCase().trim();
-  const storageLower = storage ? storage.toLowerCase().trim() : '';
-
-  // 1. Search in TARGET_DEVICES for UK Used condition
-  const ukUsedTargets = TARGET_DEVICES.filter((t) => t.conditionType === 'UK Used');
-
-  // 1a. Match both model name and exact storage in UK Used TARGET_DEVICES
-  if (storageLower) {
-    const matchWithStorage = ukUsedTargets.find((t) => {
-      const nameLower = t.name.toLowerCase();
-      const matchesModel = nameLower.includes(devLower) || devLower.includes(t.series?.toLowerCase() || '');
-      const matchesStorage = t.storage.toLowerCase() === storageLower || nameLower.includes(storageLower);
-      return matchesModel && matchesStorage;
-    });
-    if (matchWithStorage && typeof matchWithStorage.price === 'number' && matchWithStorage.price > 0) {
-      return matchWithStorage.price;
-    }
+export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<SwapEstimateResult> {
+  const ukUsedBasePrice = getTradeInBenchmark(input.currentDevice, input.currentStorage);
+  if (ukUsedBasePrice === null) {
+    throw new SwapPriceNotFoundError(`No UK Used price for ${input.currentDevice} ${input.currentStorage}.`);
   }
 
-  // 1b. Match model name in UK Used TARGET_DEVICES
-  const matchModelOnly = ukUsedTargets.find((t) => {
-    const nameLower = t.name.toLowerCase();
-    return nameLower.includes(devLower) || devLower.includes(t.series?.toLowerCase() || '');
-  });
-  if (matchModelOnly && typeof matchModelOnly.price === 'number' && matchModelOnly.price > 0) {
-    return matchModelOnly.price;
+  const target = findTargetByName(input.targetDevice, input.targetConditionType);
+  if (!target) {
+    throw new SwapPriceNotFoundError(`No price for ${input.targetDevice}.`);
   }
 
-  // 2. Search in current catalog products for UK Used items
-  const allProds = getMergedProducts();
-  const ukUsedProducts = allProds.filter(
-    (p) => p.conditionType === 'UK Used' || (p.condition && p.condition.toLowerCase().includes('used'))
-  );
-
-  let matchedUkProduct = ukUsedProducts.find((p) => {
-    const pModel = (p.model || '').toLowerCase();
-    const pName = (p.name || '').toLowerCase();
-    const matchesModel = pModel.includes(devLower) || devLower.includes(pModel) ||
-                         pName.includes(devLower) || devLower.includes(pName);
-    const matchesStorage = storageLower ? p.storage?.toLowerCase() === storageLower : true;
-    return matchesModel && matchesStorage;
-  });
-
-  if (!matchedUkProduct) {
-    matchedUkProduct = ukUsedProducts.find((p) => {
-      const pModel = (p.model || '').toLowerCase();
-      const pName = (p.name || '').toLowerCase();
-      return pModel.includes(devLower) || devLower.includes(pModel) ||
-             pName.includes(devLower) || devLower.includes(pName);
-    });
-  }
-
-  if (matchedUkProduct) {
-    if (storageLower && matchedUkProduct.storageOptions) {
-      const storageOpt = matchedUkProduct.storageOptions.find(
-        (o) => o.storage?.toLowerCase() === storageLower && typeof o.price === 'number' && o.price > 0
-      );
-      if (storageOpt && typeof storageOpt.price === 'number') {
-        return storageOpt.price;
-      }
-    }
-    if (typeof matchedUkProduct.price === 'number' && matchedUkProduct.price > 0) {
-      return matchedUkProduct.price;
-    }
-  }
-
-  // 3. Fallback: If device is only found in Brand New lists, convert to estimated UK Used equivalent (~72%)
-  const anyTarget = TARGET_DEVICES.find(
-    (t) => t.name.toLowerCase().includes(devLower) || devLower.includes(t.name.toLowerCase())
-  );
-  if (anyTarget && typeof anyTarget.price === 'number' && anyTarget.price > 0) {
-    return Math.round(anyTarget.price * 0.72);
-  }
-
-  const anyProduct = allProds.find(
-    (p) => (p.model || '').toLowerCase().includes(devLower) || (p.name || '').toLowerCase().includes(devLower)
-  );
-  if (anyProduct && typeof anyProduct.price === 'number' && anyProduct.price > 0) {
-    return Math.round(anyProduct.price * 0.72);
-  }
-
-  return 300000;
+  return buildSwapEstimate(input, ukUsedBasePrice, target.price, target.conditionType);
 }
 
 /**
- * Trade-in Valuation Algorithm
+ * Shared valuation maths. Callers supply prices they have already resolved, so
+ * the swap page and the chat assistant apply the same condition rules.
  */
-export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<SwapEstimateResult> {
-  await new Promise((res) => setTimeout(res, 100));
-
-  // 1. Determine UK Used base benchmark price for current trade-in device
-  const ukUsedBasePrice = getUkUsedBenchmarkPrice(input.currentDevice, input.currentStorage);
-
-  // 2. Condition-based valuation percentage on UK Used benchmark
+export function buildSwapEstimate(
+  input: SwapEstimateInput,
+  ukUsedBasePrice: number,
+  targetPrice: number,
+  actualTargetCondition: ConditionType
+): SwapEstimateResult {
   const isExcellent =
     input.currentCondition === 'Excellent' &&
     (!input.screenCondition || input.screenCondition === 'Flawless' || input.screenCondition === 'Original (Flawless)') &&
@@ -414,20 +345,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
 
   const finalTradeValuation = Math.round(ukUsedBasePrice * valuationPercentage);
 
-  // 3. Target device price lookup
-  const targetItem = TARGET_DEVICES.find((t) => {
-    const isNameMatch = t.name === input.targetDevice || t.name.includes(input.targetDevice);
-    if (!isNameMatch) return false;
-    if (input.targetConditionType) {
-      return t.conditionType === input.targetConditionType;
-    }
-    return true;
-  }) || TARGET_DEVICES.find((t) => t.name === input.targetDevice || t.name.includes(input.targetDevice));
-
-  const targetPrice = targetItem ? targetItem.price : 1250000;
-  const actualTargetCondition = targetItem?.conditionType || input.targetConditionType || 'Brand New';
-
-  // 4. Additional adjustments for replaced / third-party parts
+  // Additional adjustments for replaced / third-party parts
   let additionalBalance = 0;
   if (input.screenChanged === 'Yes') {
     additionalBalance += 30000;
@@ -436,7 +354,7 @@ export async function calculateSwapEstimate(input: SwapEstimateInput): Promise<S
     additionalBalance += 20000;
   }
 
-  // 5. Balance calculation
+  // Balance calculation
   const diff = (targetPrice - finalTradeValuation) + additionalBalance;
   const isUpgrade = diff >= 0;
 

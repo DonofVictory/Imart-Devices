@@ -170,14 +170,14 @@ export default function RootLayout({
             __html: JSON.stringify(localBusinessSchema),
           }}
         />
-        {/* OneSignal Web Push SDK */}
+        {/* OneSignal Web Push SDK: loaded once the page is idle so it doesn't compete with first render */}
         <Script
           src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script
           id="onesignal-init"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               window.OneSignalDeferred = window.OneSignalDeferred || [];

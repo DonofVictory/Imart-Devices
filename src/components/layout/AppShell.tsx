@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { Navbar } from './Navbar';
+import { ChatLauncher } from '../chat/ChatLauncher';
 import { Footer } from './Footer';
 import { NotifyModal } from '../common/NotifyModal';
 import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
@@ -10,6 +12,13 @@ import { PushNotificationManager } from '../notifications/PushNotificationManage
 import { AmbientCursorSpotlight } from './AmbientCursorSpotlight';
 import { SplashScreen } from '../splash/SplashScreen';
 import type { Product } from '../../types/product';
+
+const loadChatWidget = () => import('../chat/ChatWidget');
+
+const ChatWidget = dynamic(
+  () => loadChatWidget().then((module) => module.ChatWidget),
+  { ssr: false }
+);
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -21,6 +30,8 @@ export function AppShell({ children }: AppShellProps) {
   const [activeSection, setActiveSection] = useState('hero');
   const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
   const [isTourOpen, setIsTourOpen] = useState(false);
+  // The chat code is only downloaded once someone opens it.
+  const [isChatLoaded, setIsChatLoaded] = useState(false);
 
   // Auto-launch walkthrough tour for first-time visitors
   useEffect(() => {
@@ -125,6 +136,14 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Web Push Notification Manager & One-Tap Opt-In */}
       <PushNotificationManager />
+
+      {/* AI Chat Assistant (Hidden on Admin portal) */}
+      {!isAdminRoute &&
+        (isChatLoaded ? (
+          <ChatWidget initiallyOpen />
+        ) : (
+          <ChatLauncher onOpen={() => setIsChatLoaded(true)} onPreload={() => void loadChatWidget()} />
+        ))}
 
       {/* GSAP Ambient Cursor Spotlight */}
       <AmbientCursorSpotlight />

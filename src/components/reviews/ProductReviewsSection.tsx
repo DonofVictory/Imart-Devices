@@ -18,6 +18,7 @@ import { WriteReviewModal } from './WriteReviewModal';
 import { AllReviewsModal } from './AllReviewsModal';
 import { MediaLightboxModal } from './MediaLightboxModal';
 import { Button } from '../common/Button';
+import { AppImage } from '../common/AppImage';
 
 interface ProductReviewsSectionProps {
   product: Product;
@@ -214,10 +215,12 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({ pr
                   {item.media.type === 'video' ? (
                     <>
                       {item.media.thumbnail ? (
-                        <img
+                        <AppImage
                           src={item.media.thumbnail}
                           alt="video thumbnail"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          fill
+                          sizes="96px"
+                          className="object-cover group-hover:scale-105 transition-transform duration-200"
                         />
                       ) : (
                         <div className="w-full h-full bg-slate-900 flex items-center justify-center">
@@ -234,10 +237,12 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({ pr
                       </span>
                     </>
                   ) : (
-                    <img
+                    <AppImage
                       src={item.media.url}
                       alt="customer photo"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      fill
+                      sizes="96px"
+                      className="object-cover group-hover:scale-105 transition-transform duration-200"
                     />
                   )}
                 </button>

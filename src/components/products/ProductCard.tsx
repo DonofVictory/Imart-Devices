@@ -4,11 +4,22 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ShoppingCart, Bell, Eye, Share2 } from 'lucide-react';
 import gsap from 'gsap';
 import type { Product } from '../../types/product';
-import { formatCurrency } from '../../utils/currencyFormatter';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { ShareModal } from '../common/ShareModal';
 import { PriceTicker } from '../common/PriceTicker';
+import { AppImage } from '../common/AppImage';
+import { getProductFallbackImage } from '../../utils/imageUtils';
+
+type TiltSetter = (value: number) => void;
+
+interface TiltControls {
+  rotateX: TiltSetter;
+  rotateY: TiltSetter;
+  sheenX: TiltSetter;
+  sheenY: TiltSetter;
+  sheenOpacity: TiltSetter;
+}
 
 interface ProductCardProps {
   product: Product;
@@ -27,51 +38,60 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const [selectedStorageIndex, setSelectedStorageIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const sheenRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<TiltControls | null>(null);
+
+  // The tilt is set up on first mouse hover rather than when the card mounts,
+  // so a page full of cards no longer pays that cost before it can appear.
+  // Touch screens never hover, so they skip it entirely.
+  const getTilt = (): TiltControls | null => {
+    if (tiltRef.current) return tiltRef.current;
+    const card = cardRef.current;
+    const sheen = sheenRef.current;
+    if (!card || !sheen) return null;
+
+    gsap.set(card, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
+    tiltRef.current = {
+      rotateX: gsap.quickTo(card, 'rotationX', { duration: 0.35, ease: 'power2.out' }),
+      rotateY: gsap.quickTo(card, 'rotationY', { duration: 0.35, ease: 'power2.out' }),
+      sheenX: gsap.quickTo(sheen, 'x', { duration: 0.35, ease: 'power2.out' }),
+      sheenY: gsap.quickTo(sheen, 'y', { duration: 0.35, ease: 'power2.out' }),
+      sheenOpacity: gsap.quickTo(sheen, 'opacity', { duration: 0.25, ease: 'power2.out' }),
+    };
+    return tiltRef.current;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const tilt = getTilt();
+    if (!tilt) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    // Subtle tilt max 8deg
+    tilt.rotateX(-((y - centerY) / centerY) * 7);
+    tilt.rotateY(((x - centerX) / centerX) * 7);
+    tilt.sheenX(x - 120);
+    tilt.sheenY(y - 120);
+    tilt.sheenOpacity(0.4);
+  };
+
+  const handlePointerLeave = () => {
+    const tilt = tiltRef.current;
+    if (!tilt) return;
+    tilt.rotateX(0);
+    tilt.rotateY(0);
+    tilt.sheenOpacity(0);
+  };
 
   useEffect(() => {
     const card = cardRef.current;
     const sheen = sheenRef.current;
-    if (!card || !sheen) return;
-
-    // Set 3D transform style
-    gsap.set(card, { transformPerspective: 1000, transformStyle: 'preserve-3d' });
-
-    const rotateX = gsap.quickTo(card, 'rotationX', { duration: 0.35, ease: 'power2.out' });
-    const rotateY = gsap.quickTo(card, 'rotationY', { duration: 0.35, ease: 'power2.out' });
-    const sheenX = gsap.quickTo(sheen, 'x', { duration: 0.35, ease: 'power2.out' });
-    const sheenY = gsap.quickTo(sheen, 'y', { duration: 0.35, ease: 'power2.out' });
-    const sheenOpacity = gsap.quickTo(sheen, 'opacity', { duration: 0.25, ease: 'power2.out' });
-
-    const onMouseMove = (e: MouseEvent) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      // Subtle tilt max 8deg
-      const rotX = -((y - centerY) / centerY) * 7;
-      const rotY = ((x - centerX) / centerX) * 7;
-
-      rotateX(rotX);
-      rotateY(rotY);
-      sheenX(x - 120);
-      sheenY(y - 120);
-      sheenOpacity(0.4);
-    };
-
-    const onMouseLeave = () => {
-      rotateX(0);
-      rotateY(0);
-      sheenOpacity(0);
-    };
-
-    card.addEventListener('mousemove', onMouseMove);
-    card.addEventListener('mouseleave', onMouseLeave);
-
     return () => {
-      card.removeEventListener('mousemove', onMouseMove);
-      card.removeEventListener('mouseleave', onMouseLeave);
+      if (tiltRef.current) gsap.killTweensOf([card, sheen]);
     };
   }, []);
 
@@ -112,6 +132,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <>
       <div
         ref={cardRef}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         className={`group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col justify-between hover:border-rose-300 dark:hover:border-rose-900 transition-[border-color,box-shadow] duration-200 h-full overflow-hidden shadow-sm hover:shadow-xl dark:hover:shadow-rose-950/20 ${className}`}
       >
         {/* Specular Glare Overlay */}
@@ -128,7 +150,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </Badge>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Quick Share Button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -143,17 +164,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
 
-        {/* Product Image Container */}
         <div
           onClick={() => onSelectProduct(currentConfiguredProduct)}
           className="relative w-full h-48 sm:h-52 rounded-lg bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center p-3 mb-4 overflow-hidden cursor-pointer shrink-0"
         >
-          <img
-            src={product.image}
-            alt={product.name}
-            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-            loading="lazy"
-          />
+          <div className="relative w-full h-full">
+            <AppImage
+              src={product.image}
+              fallbackSrc={getProductFallbackImage(product.category, product.brand)}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
+              className="object-contain group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
 
           <div className="absolute inset-0 bg-slate-950/20 dark:bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <span className="px-3 py-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-xs font-normal text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -163,7 +187,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
 
-        {/* Details Section */}
         <div className="flex-1 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1 min-h-[1.25rem]">

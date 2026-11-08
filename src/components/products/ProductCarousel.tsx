@@ -1,10 +1,18 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import type { Product } from '../../types/product';
 import { ProductCard } from './ProductCard';
+
+/**
+ * Cards rendered up front per carousel. More are added as the user nears the
+ * end of the track, so the home page no longer builds every card on arrival.
+ */
+const INITIAL_CARDS = 6;
+const CARDS_PER_BATCH = 6;
+const LOAD_MORE_DISTANCE_PX = 700;
 
 interface ProductCarouselProps {
   title: string;
@@ -26,7 +34,8 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
   onViewAll,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_CARDS);
+  const hasMoreCards = visibleCount < products.length;
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -37,6 +46,11 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
 
     const handleScroll = () => {
       const currentScrollLeft = container.scrollLeft;
+
+      const distanceToEnd = container.scrollWidth - (currentScrollLeft + container.clientWidth);
+      if (distanceToEnd < LOAD_MORE_DISTANCE_PX) {
+        setVisibleCount((count) => count + CARDS_PER_BATCH);
+      }
       const delta = currentScrollLeft - lastScrollLeft;
       lastScrollLeft = currentScrollLeft;
 
@@ -73,6 +87,9 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
   }, []);
 
   const scroll = (direction: 'left' | 'right') => {
+    if (direction === 'right' && hasMoreCards) {
+      setVisibleCount((count) => count + CARDS_PER_BATCH);
+    }
     if (scrollContainerRef.current) {
       const scrollAmount = direction === 'left' ? -340 : 340;
       scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
@@ -82,7 +99,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
   if (products.length === 0) return null;
 
   return (
-    <div className="mb-14 relative">
+    <div className="mb-14 relative defer-offscreen">
 
       {/* Section Header with Title, Badge, and View All CTA */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3 border-b border-rose-100 dark:border-rose-950/60 pb-4">
@@ -144,7 +161,7 @@ export const ProductCarousel: React.FC<ProductCarouselProps> = ({
         className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto scrollbar-none scroll-smooth pb-4 pt-1 px-1 max-w-full"
         style={{ scrollSnapType: 'x mandatory' }}
       >
-        {products.map((product) => (
+        {products.slice(0, visibleCount).map((product) => (
           <div key={product.id} className="carousel-item-card scroll-snap-align-start shrink-0 flex self-stretch will-change-transform">
             <ProductCard
               product={product}

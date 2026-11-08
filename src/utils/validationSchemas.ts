@@ -46,3 +46,22 @@ export const notifySchema = z.object({
 });
 
 export type NotifyFormData = z.infer<typeof notifySchema>;
+
+/** Contact details a visitor gives before seeing their swap estimate. */
+export const swapLeadSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Please enter your email address to see your estimate.')
+    .max(254, 'That email address is too long.')
+    .email('Please enter a valid email address.'),
+  phone: z
+    .string()
+    .trim()
+    .max(20, 'That phone number is too long.')
+    .refine((value) => value === '' || /^\+?[0-9][0-9\s-]{6,19}$/.test(value), {
+      message: 'Please enter a valid WhatsApp number, or leave it empty.',
+    }),
+});
+
+export type SwapLeadData = z.infer<typeof swapLeadSchema>;

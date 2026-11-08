@@ -28,6 +28,8 @@ import { ProductCard } from '../components/products/ProductCard';
 import { ShareModal } from '../components/common/ShareModal';
 import { PriceTicker } from '../components/common/PriceTicker';
 import { RecentlyViewedSection } from '../components/home/RecentlyViewedSection';
+import { AppImage } from '../components/common/AppImage';
+import { getProductFallbackImage } from '../utils/imageUtils';
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection';
 
 interface ProductDetailPageProps {
@@ -149,11 +151,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   )}
                 </div>
 
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                />
+                <div className="relative w-full h-full">
+                  <AppImage
+                    src={product.image}
+                    fallbackSrc={getProductFallbackImage(product.category, product.brand)}
+                    alt={product.name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 480px"
+                    className="object-contain group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
               </div>
 
               {/* Verified Trust Assurances */}

@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { SwapPageClient } from './SwapPageClient';
+import { SwapSkeleton } from '@/components/skeletons/PageSkeletons';
 
 export const metadata: Metadata = {
   title: 'Device Swap & Trade-In Estimator Lagos',
@@ -79,13 +80,7 @@ export default function SwapPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Suspense
-        fallback={
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="w-8 h-8 border-3 border-rose-900 border-t-transparent rounded-full animate-spin" />
-          </div>
-        }
-      >
+      <Suspense fallback={<SwapSkeleton />}>
         <SwapPageClient />
       </Suspense>
     </>

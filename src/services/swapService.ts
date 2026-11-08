@@ -19,11 +19,17 @@ export async function saveSwapRequestToSupabase(
     return { success: true };
   }
 
+  // The ID is generated here so the insert doesn't need to read the row back.
+  // That lets the database allow the public key to insert swap requests
+  // without being able to read anyone's contact details.
+  const id = crypto.randomUUID();
+
   try {
-    const { data, error } = await supabase
+    const { error } = await supabase
       .from('swap_requests')
       .insert([
         {
+          id,
           calculation_id: payload.estimate.calculationId,
           current_brand: payload.input.currentBrand,
           current_device: payload.estimate.currentDeviceName,
@@ -47,16 +53,14 @@ export async function saveSwapRequestToSupabase(
           customer_email: payload.customerEmail || null,
           status: 'pending',
         },
-      ])
-      .select('id')
-      .single();
+      ]);
 
     if (error) {
       console.warn('Failed to insert swap request into Supabase:', error.message);
       return { success: false, error: error.message };
     }
 
-    return { success: true, id: data?.id };
+    return { success: true, id };
   } catch (err: any) {
     console.error('Error saving swap request:', err);
     return { success: false, error: err.message };

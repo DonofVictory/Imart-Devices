@@ -6,6 +6,7 @@ import { ArrowRight, RefreshCw, ShoppingBag, ShieldCheck, BatteryCharging, Zap }
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "../common/Button";
+import { AppImage } from "../common/AppImage";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -22,14 +23,68 @@ const DYNAMIC_PHRASES = [
   "Get Instant Valuation",
 ];
 
+const LONGEST_PHRASE = DYNAMIC_PHRASES.reduce((a, b) => (b.length > a.length ? b : a));
+
+/**
+ * The typing effect lives in its own component so each keystroke re-renders
+ * only this span, not the whole hero. The invisible longest phrase underneath
+ * reserves the final width and height, so the headline never shifts layout.
+ */
+const TypewriterPhrase: React.FC<{ isActive: boolean }> = ({ isActive }) => {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  // Start with the first phrase fully written: the headline is the page's
+  // largest content, and typing it in from empty delayed LCP until it finished.
+  const [currentText, setCurrentText] = useState(DYNAMIC_PHRASES[0]);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!isActive) return;
+
+    const fullPhrase = DYNAMIC_PHRASES[phraseIndex];
+    let timer: ReturnType<typeof setTimeout>;
+
+    if (!isDeleting && currentText === fullPhrase) {
+      // Pause at full phrase
+      timer = setTimeout(() => setIsDeleting(true), 2200);
+    } else if (isDeleting && currentText === "") {
+      // Move to next phrase with brief pause
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % DYNAMIC_PHRASES.length);
+      }, 400);
+    } else {
+      // Typing or deleting next character
+      timer = setTimeout(() => {
+        setCurrentText(
+          isDeleting
+            ? fullPhrase.substring(0, currentText.length - 1)
+            : fullPhrase.substring(0, currentText.length + 1)
+        );
+      }, isDeleting ? 45 : 85);
+    }
+
+    return () => clearTimeout(timer);
+  }, [currentText, isDeleting, phraseIndex, isActive]);
+
+  return (
+    <span className="relative inline-grid text-rose-900 dark:text-rose-400 font-semibold text-left align-bottom">
+      <span className="sr-only">{DYNAMIC_PHRASES[0]}</span>
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap pr-2">
+        {LONGEST_PHRASE}
+      </span>
+      <span aria-hidden="true" className="col-start-1 row-start-1 whitespace-nowrap">
+        {currentText}
+        {/* Blinking cursor: a CSS animation, so no JavaScript runs every frame */}
+        <span className="inline-block w-[3px] h-[0.8em] bg-rose-900 dark:bg-rose-400 ml-1 rounded-full align-baseline animate-caret-blink" />
+      </span>
+    </span>
+  );
+};
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onExplore,
   onSwap,
 }) => {
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [currentText, setCurrentText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
   const heroContainerRef = useRef<HTMLElement>(null);
   const heroCardRef = useRef<HTMLDivElement>(null);
   const badge1Ref = useRef<HTMLDivElement>(null);
@@ -97,38 +152,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
-    if (!isInView) return;
-
-    const fullPhrase = DYNAMIC_PHRASES[phraseIndex];
-
-    let timer: ReturnType<typeof setTimeout>;
-
-    if (!isDeleting && currentText === fullPhrase) {
-      // Pause at full phrase
-      timer = setTimeout(() => {
-        setIsDeleting(true);
-      }, 2200);
-    } else if (isDeleting && currentText === "") {
-      // Move to next phrase with brief pause
-      timer = setTimeout(() => {
-        setIsDeleting(false);
-        setPhraseIndex((prev) => (prev + 1) % DYNAMIC_PHRASES.length);
-      }, 400);
-    } else {
-      // Typing or deleting next character
-      const speed = isDeleting ? 45 : 85;
-      timer = setTimeout(() => {
-        const nextChar = isDeleting
-          ? fullPhrase.substring(0, currentText.length - 1)
-          : fullPhrase.substring(0, currentText.length + 1);
-        setCurrentText(nextChar);
-      }, speed);
-    }
-
-    return () => clearTimeout(timer);
-  }, [currentText, isDeleting, phraseIndex, isInView]);
-
   return (
     <section
       ref={heroContainerRef}
@@ -141,9 +164,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Column: Hero Copy & Actions */}
+          {/* No opacity fade here: the headline must be visible at first paint (LCP). */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 15 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 flex flex-col gap-6 text-center lg:text-left"
           >
@@ -160,15 +184,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Main Headline with Typewriter Animation */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-medium text-slate-900 dark:text-white leading-[1.2] tracking-tight font-heading min-h-[120px] sm:min-h-[135px] lg:min-h-[150px]">
               Window Shop or{" "}
-              <span className="relative inline-block text-rose-900 dark:text-rose-400 font-semibold">
-                {currentText}
-                {/* Blinking Cursor */}
-                <motion.span
-                  animate={isInView ? { opacity: [1, 0, 1] } : { opacity: 0 }}
-                  transition={isInView ? { repeat: Infinity, duration: 0.75, ease: "easeInOut" } : undefined}
-                  className="inline-block w-[3px] h-[0.8em] bg-rose-900 dark:bg-rose-400 ml-1 rounded-full align-baseline"
-                />
-              </span>{" "}
+              <TypewriterPhrase isActive={isInView} />{" "}
               in Seconds
             </h1>
 
@@ -289,10 +305,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
 
               <div className="relative w-full h-full rounded-xl overflow-hidden">
-                <img
+                <AppImage
                   src="/images/hero_smartphones.png"
                   alt="iMart devices. Flagship Devices"
-                  className="w-full h-full object-cover rounded-xl transform group-hover:scale-105 transition-transform duration-700"
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 550px"
+                  className="object-cover rounded-xl transform group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
             </div>

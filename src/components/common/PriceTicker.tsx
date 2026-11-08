@@ -34,13 +34,26 @@ export const PriceTicker: React.FC<PriceTickerProps> = ({
 
   const containerRef = useRef<HTMLSpanElement>(null);
   const prevValueRef = useRef<number | null>(null);
+  const hasMountedRef = useRef(false);
   const [displayValue, setDisplayValue] = useState<number>(parsedNumber);
 
   useEffect(() => {
     if (isTBD) {
       prevValueRef.current = null;
+      hasMountedRef.current = true;
       return;
     }
+
+    // Show the first price as-is. Animating on mount made every card on a
+    // page tween at once, which blocked page navigation for seconds.
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      prevValueRef.current = parsedNumber;
+      return;
+    }
+
+    // Unchanged price (such as React re-running effects in development).
+    if (prevValueRef.current === parsedNumber) return;
 
     // Determine start value for tween (if previous was TBD or null, start close or at 0)
     const startVal =

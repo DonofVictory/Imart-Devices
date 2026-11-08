@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/currencyFormatter';
+import { AppImage } from './AppImage';
+import { getProductFallbackImage } from '../../utils/imageUtils';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -114,11 +116,16 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <div className="mb-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-3.5 overflow-hidden">
             <div className="flex gap-3 items-center">
               <div className="w-16 h-16 rounded-lg bg-white dark:bg-slate-900 p-1.5 border border-slate-200/60 dark:border-slate-800 flex items-center justify-center shrink-0">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="max-h-full max-w-full object-contain"
-                />
+                <div className="relative w-full h-full">
+                  <AppImage
+                    src={product.image}
+                    fallbackSrc={getProductFallbackImage(product.category, product.brand)}
+                    alt={product.name}
+                    fill
+                    sizes="64px"
+                    className="object-contain"
+                  />
+                </div>
               </div>
               <div className="flex-1 min-w-0">
                 <span className="text-[10px] text-slate-400 block truncate">

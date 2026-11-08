@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, Play, Star, CheckCircle } from 'lucide-react';
 import type { ReviewMedia, ProductReview } from '../../types/review';
+import { AppImage } from '../common/AppImage';
 
 interface MediaLightboxModalProps {
   isOpen: boolean;
@@ -90,12 +91,16 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
                 className="max-h-full max-w-full rounded-xl object-contain"
               />
             ) : (
-              <img
-                key={media.url}
-                src={media.url}
-                alt={media.name || 'Customer review photo'}
-                className="max-h-full max-w-full rounded-xl object-contain select-none"
-              />
+              <div className="relative w-full h-full">
+                <AppImage
+                  key={media.url}
+                  src={media.url}
+                  alt={media.name || 'Customer review photo'}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 800px"
+                  className="object-contain rounded-xl select-none"
+                />
+              </div>
             )}
 
             {/* Previous Arrow */}
@@ -183,7 +188,9 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
                           <Play className="w-4 h-4 text-white fill-white" />
                         </div>
                       ) : (
-                        <img src={m.url} alt="thumbnail" className="w-full h-full object-cover" />
+                        <div className="relative w-full h-full">
+                          <AppImage src={m.url} alt="thumbnail" fill sizes="48px" className="object-cover" />
+                        </div>
                       )}
                     </div>
                   ))}

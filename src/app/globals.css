@@ -13,32 +13,59 @@
     font-family: var(--font-sans);
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
   }
+}
+
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-caret-blink {
+  animation: caret-blink 0.75s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-caret-blink { animation: none; }
+}
+
+/* Lets the browser skip styling and layout for off-screen sections until they near the viewport. */
+.defer-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 
 .font-brand {
   font-family: var(--font-space-grotesk), 'Space Grotesk', var(--font-outfit), sans-serif;
 }
 
-/* Custom Scrollbar Utilities */
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Responsive Navbar Breakpoint (990px) */
+
 @media (max-width: 990px) {
   .nav-desktop-only {
     display: none !important;
   }
+
   .nav-mobile-only {
     display: flex !important;
   }
+
   .nav-mobile-drawer {
     display: block !important;
   }
@@ -48,11 +75,12 @@
   .nav-desktop-only {
     display: flex !important;
   }
+
   .nav-mobile-only {
     display: none !important;
   }
+
   .nav-mobile-drawer {
     display: none !important;
   }
 }
-

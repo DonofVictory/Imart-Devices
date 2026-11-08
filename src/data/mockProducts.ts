@@ -2684,7 +2684,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 720000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 9 Pro XL 256GB with Tensor G4 & advanced AI camera.",
     "badge": "Pixel Flagship",
     "highlights": [
@@ -2719,7 +2719,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 690000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 9 Pro 256GB compact flagship.",
     "badge": "Pixel Pro",
     "highlights": [
@@ -2752,7 +2752,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 590000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 9 256GB.",
     "badge": "Pixel 9",
     "highlights": [
@@ -2779,7 +2779,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 470000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 8 Pro 128GB with Tensor G3 and temperature sensor.",
     "badge": "Best Camera Value",
     "highlights": [
@@ -2806,7 +2806,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 335000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 8 128GB.",
     "badge": "Pixel Value",
     "highlights": [
@@ -2833,7 +2833,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 365000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 7 Pro 128GB with 30x Super Res Zoom.",
     "badge": "Pixel 7 Pro",
     "highlights": [
@@ -2860,7 +2860,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 295000,
     "status": "available",
-    "image": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+    "image": "/images/Google_Pixel_9_-_Backside.jpg",
     "description": "Google Pixel 7 128GB.",
     "badge": "Budget Pixel",
     "highlights": [
@@ -3218,7 +3218,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Good Deal",
     "price": 90000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/Apple_iphone_7_(52674004688).jpg",
     "description": "iPhone 7 32GB Grade B value deal. 100% functional with minor aesthetic signs of usage.",
     "badge": "Value Deal",
     "highlights": [
@@ -3248,7 +3248,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Good Deal",
     "price": 435000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/IPhone_14_Product_Red.jpg",
     "description": "iPhone 14 128GB Grade B condition. Great battery health, full functional warranty with minor body scuffs.",
     "badge": "Budget Value",
     "highlights": [
