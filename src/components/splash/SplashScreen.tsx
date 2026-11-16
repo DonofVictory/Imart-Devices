@@ -7,8 +7,19 @@ interface SplashScreenProps {
   onComplete?: () => void;
 }
 
+const SPLASH_SESSION_KEY = 'imart_splash_seen';
+
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
-  const [isRendered, setIsRendered] = useState(true);
+  const [isRendered, setIsRendered] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return !sessionStorage.getItem(SPLASH_SESSION_KEY);
+      } catch {
+        return true;
+      }
+    }
+    return true;
+  });
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const glowPulseRef = useRef<HTMLDivElement | null>(null);
@@ -22,6 +33,17 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
   const letters = titleString.split('');
 
   useEffect(() => {
+    // If already displayed in this active browser session, skip immediately
+    try {
+      if (sessionStorage.getItem(SPLASH_SESSION_KEY)) {
+        setIsRendered(false);
+        return;
+      }
+      sessionStorage.setItem(SPLASH_SESSION_KEY, 'true');
+    } catch {
+      // Gracefully continue if storage is restricted
+    }
+
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -147,6 +169,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
 
   return (
     <div
+      id="splash-screen-container"
       ref={containerRef}
       className="fixed inset-0 z-[99999] pointer-events-none flex items-center justify-center bg-[#6B0A27] overflow-hidden select-none"
       aria-label="Loading iMart Devices"

@@ -162,6 +162,30 @@ export function ChatWidget({ initiallyOpen = false }: { initiallyOpen?: boolean 
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [hasLead, setHasLead] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolling(true);
+
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+
+      scrollTimeoutRef.current = setTimeout(() => {
+        setIsScrolling(false);
+      }, 1500);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setHasLead(readSavedLead() !== null);
@@ -242,10 +266,19 @@ export function ChatWidget({ initiallyOpen = false }: { initiallyOpen?: boolean 
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            aria-label="Open chat assistant"
-            className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#7A0C2E] text-white shadow-lg hover:bg-[#8E1037] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 mb-[env(safe-area-inset-bottom,0px)]"
+            aria-label="Ask iMart Assistant"
+            className={`fixed bottom-5 right-5 z-40 flex h-14 items-center rounded-full bg-[#7A0C2E] text-white shadow-xl hover:bg-[#8E1037] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 mb-[env(safe-area-inset-bottom,0px)] transition-all duration-300 ease-out cursor-pointer group ${
+              isScrolling ? 'pl-4 pr-5 gap-2.5' : 'w-14 justify-center'
+            }`}
           >
-            <MessageCircle className="h-6 w-6" />
+            <MessageCircle className="h-6 w-6 shrink-0" />
+            <span
+              className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-out ${
+                isScrolling ? 'max-w-[200px] opacity-100' : 'max-w-0 opacity-0'
+              }`}
+            >
+              Ask iMart Assistant
+            </span>
           </motion.button>
         )}
       </AnimatePresence>

@@ -9,6 +9,14 @@
     --font-brand: var(--font-space-grotesk), 'Space Grotesk', var(--font-outfit), sans-serif;
   }
 
+  html {
+    background-color: #6B0A27;
+  }
+
+  html.dark {
+    background-color: #0B0914;
+  }
+
   body {
     font-family: var(--font-sans);
   }
@@ -21,6 +29,11 @@
   h6 {
     font-family: var(--font-heading);
   }
+}
+
+/* Prevent any momentary flash of the splash screen on reload within the same active session */
+html.splash-dismissed #splash-screen-container {
+  display: none !important;
 }
 
 @keyframes caret-blink {

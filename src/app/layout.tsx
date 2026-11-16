@@ -155,11 +155,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${outfit.variable} ${spaceGrotesk.variable} antialiased`}
+      className={`${plusJakartaSans.variable} ${outfit.variable} ${spaceGrotesk.variable} antialiased bg-[#6B0A27] dark:bg-[#0B0914]`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Check if splash was already shown in this active browser session to prevent flash on reload */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('imart_splash_seen')){document.documentElement.classList.add('splash-dismissed')}}catch(_){}`,
+          }}
+        />
+      </head>
       <body
-        className="bg-slate-50 text-slate-900 dark:bg-[#0B0914] dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200"
+        className="bg-slate-50 text-slate-900 dark:bg-[#0B0914] dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200 min-h-screen"
         suppressHydrationWarning
       >
         <Script

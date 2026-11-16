@@ -289,7 +289,7 @@ export async function resetProductsToDefault(): Promise<void> {
 }
 
 /** Thrown when a device has no price on file, so no estimate can be given. */
-export class SwapPriceNotFoundError extends Error {}
+export class SwapPriceNotFoundError extends Error { }
 
 /**
  * Prices a swap from exact price-list matches only. If either phone has no
@@ -320,32 +320,34 @@ export function buildSwapEstimate(
   targetPrice: number,
   actualTargetCondition: ConditionType
 ): SwapEstimateResult {
+  const isBad =
+    input.currentCondition === 'Needs Repair' ||
+    input.screenCondition === 'Cracked Glass' ||
+    input.screenCondition === 'Cracked / Damaged' ||
+    input.batteryHealth === 'Below 75%' ||
+    input.biometricsStatus === 'Not Working';
+
   const isExcellent =
     input.currentCondition === 'Excellent' &&
     (!input.screenCondition || input.screenCondition === 'Flawless' || input.screenCondition === 'Original (Flawless)') &&
     (!input.batteryHealth || input.batteryHealth === 'Above 85%' || input.batteryHealth === '85% - 100%') &&
     (!input.biometricsStatus || input.biometricsStatus === 'Working 100%');
 
-  const isBad =
-    input.currentCondition === 'Needs Repair' ||
-    input.screenCondition === 'Cracked Glass' ||
-    input.screenCondition === 'Cracked / Damaged' ||
-    input.batteryHealth === 'Service Required' ||
-    input.batteryHealth === 'Below 75%' ||
-    input.biometricsStatus === 'Not Working';
 
-  let valuationPercentage = 0.72; // Standard / Good condition: 72% of UK Used retail price
-  if (isExcellent) {
-    valuationPercentage = 0.82; // Excellent condition: 82% of UK Used retail price
+  let valuationPercentage = 0.45;
+  if (isBad || input.currentCondition === 'Needs Repair') {
+    valuationPercentage = 0.35;
   } else if (input.currentCondition === 'Fair') {
-    valuationPercentage = 0.65;
-  } else if (isBad) {
-    valuationPercentage = 0.50; // Needs Repair / Damaged: 50% of UK Used retail price
+    valuationPercentage = 0.40;
+  } else if (isExcellent || input.currentCondition === 'Excellent') {
+    valuationPercentage = 0.50;
+  } else if (input.currentCondition === 'Good') {
+    valuationPercentage = 0.45;
   }
 
   const finalTradeValuation = Math.round(ukUsedBasePrice * valuationPercentage);
 
-  // Additional adjustments for replaced / third-party parts
+
   let additionalBalance = 0;
   if (input.screenChanged === 'Yes') {
     additionalBalance += 30000;
