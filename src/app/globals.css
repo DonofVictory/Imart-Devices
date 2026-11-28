@@ -9,12 +9,27 @@
     --font-brand: var(--font-space-grotesk), 'Space Grotesk', var(--font-outfit), sans-serif;
   }
 
-  html {
-    background-color: #6B0A27;
+  /* One plain page colour: white, or true black in dark mode. Maroon is the brand accent only. */
+  :root {
+    --page: #FFFFFF;
+    --panel: #F5F5F7;
+    --ink: #1D1D1F;
+    --ink-muted: #6E6E73;
+    --brand: #7A0C2E;
+    --brand-hover: #5E0923;
+    --brand-link: #7A0C2E;
   }
 
   html.dark {
-    background-color: #0B0914;
+    --page: #000000;
+    --panel: #1D1D1F;
+    --ink: #F5F5F7;
+    --ink-muted: #86868B;
+    --brand-link: #FDA4AF;
+  }
+
+  html {
+    background-color: var(--page);
   }
 
   body {
@@ -96,4 +111,10 @@ html.splash-dismissed #splash-screen-container {
   .nav-mobile-drawer {
     display: none !important;
   }
+}
+/* Apple's system type stack (SF on Apple devices), falling back to the site sans elsewhere. */
+.apple-nav,
+.apple-type {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
 }

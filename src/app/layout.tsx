@@ -155,7 +155,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${outfit.variable} ${spaceGrotesk.variable} antialiased bg-[#6B0A27] dark:bg-[#0B0914]`}
+      className={`${plusJakartaSans.variable} ${outfit.variable} ${spaceGrotesk.variable} antialiased bg-white dark:bg-black`}
       suppressHydrationWarning
     >
       <head>
@@ -167,7 +167,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="bg-slate-50 text-slate-900 dark:bg-[#0B0914] dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200 min-h-screen"
+        className="bg-white text-slate-900 dark:bg-black dark:text-slate-100 antialiased selection:bg-rose-800 selection:text-white transition-colors duration-200 min-h-screen"
         suppressHydrationWarning
       >
         <Script

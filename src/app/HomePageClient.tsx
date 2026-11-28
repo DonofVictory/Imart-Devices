@@ -1,90 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { HeroSection } from '@/components/hero/HeroSection';
-import { RecentlyViewedSection } from '@/components/home/RecentlyViewedSection';
-import { ProductSection } from '@/components/products/ProductSection';
-import { SwapCTA } from '@/components/swap/SwapCTA';
-import { TrustSection } from '@/components/trust/TrustSection';
-import { NotifyModal } from '@/components/common/NotifyModal';
-import { useProducts } from '@/hooks/useProducts';
-import type { Product } from '@/types/product';
+import React, { useMemo } from 'react';
+import { HeroBlock, SwapBlock, SwapRibbon, TileBlock } from '@/components/home/HomeBlocks';
+import { LatestRow } from '@/components/home/LatestRow';
+import { VisitStore } from '@/components/home/VisitStore';
+import { HOME_HERO, HOME_TILES } from '@/data/homeContent';
+import { useCatalog } from '@/hooks/useCatalog';
 
 export function HomePageClient() {
-  const router = useRouter();
-  const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
-
-  const {
-    products,
-    loading,
-    error,
-    category,
-    setCategory,
-    search,
-    setSearch,
-    refetch,
-  } = useProducts('all');
-
-  const handleSelectProduct = (product: Product) => {
-    router.push(`/products/${product.id}`);
-  };
-
-  const handleViewAllCollection = (collection: {
-    title: string;
-    subtitle?: string;
-    products: Product[];
-  }) => {
-    const slug = encodeURIComponent(collection.title.toLowerCase().replace(/\s+/g, '-'));
-    router.push(`/collections/${slug}?title=${encodeURIComponent(collection.title)}`);
-  };
-
-  const handleNotifyMe = (product: Product) => {
-    setNotifyProduct(product);
-  };
+  const products = useCatalog();
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
   return (
-    <>
-      {/* 1. HERO SECTION */}
-      <HeroSection
-        onExplore={() => {
-          const el = document.getElementById('devices');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
-        onSwap={() => router.push('/swap')}
-      />
+    <div className="apple-type bg-white dark:bg-black">
+      <SwapRibbon />
 
-      {/* 2. PRODUCT SHOWCASE SECTION */}
-      <ProductSection
-        products={products}
-        loading={loading}
-        error={error}
-        selectedCategory={category}
-        onCategoryChange={setCategory}
-        searchQuery={search}
-        onSearchChange={setSearch}
-        onSelectProduct={handleSelectProduct}
-        onNotifyMe={handleNotifyMe}
-        onRetry={refetch}
-        onViewAllCollection={handleViewAllCollection}
-      />
-      <RecentlyViewedSection
-        onSelectProduct={handleSelectProduct}
-        onNotifyMe={handleNotifyMe}
-      />
+      <HeroBlock block={HOME_HERO} product={byId.get(HOME_HERO.productId)} />
 
-      {/* 3. DEVICE SWAP BANNER CTA */}
-      <SwapCTA onSwapClick={() => router.push('/swap')} />
+      {/* Blocks sit 12px apart on the white page, like apple.com's tiles. */}
+      <div className="px-3 pt-3 grid gap-3">
+        <SwapBlock />
+        <div className="grid md:grid-cols-2 gap-3">
+          {HOME_TILES.map((tile) => (
+            <TileBlock key={tile.productId} block={tile} product={byId.get(tile.productId)} />
+          ))}
+        </div>
+      </div>
 
-      {/* 4. WHY IMART DEVICES TRUST SECTION */}
-      <TrustSection />
+      <LatestRow products={products} />
 
-      {/* Out of Stock Notify Modal */}
-      <NotifyModal
-        isOpen={Boolean(notifyProduct)}
-        onClose={() => setNotifyProduct(null)}
-        product={notifyProduct}
-      />
-    </>
+      <VisitStore />
+    </div>
   );
 }

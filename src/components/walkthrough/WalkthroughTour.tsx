@@ -15,38 +15,24 @@ export interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     id: 'hero',
-    targetId: 'nav-link-hero',
+    targetId: 'nav-brand-logo',
     mobileTargetId: 'nav-brand-logo',
     title: 'Home',
     description: 'Explore our latest flagship device offers, quick search, and Computer Village deals.',
   },
   {
     id: 'devices',
-    targetId: 'nav-link-devices',
+    targetId: 'nav-link-iphone',
     mobileTargetId: 'mobile-nav-toggle',
-    title: 'Devices Catalogue',
-    description: 'Browse Brand New & UK Used iPhones, Samsung, Pixels, iPads, and Laptops with transparent Naira pricing.',
+    title: 'Shop by brand',
+    description: 'Hover iPhone, Samsung, Google Pixel, Mac or HP to see the newest models, or open the full collection with transparent Naira pricing.',
   },
   {
     id: 'swap',
     targetId: 'nav-link-swap',
-    mobileTargetId: 'nav-swap-btn',
+    mobileTargetId: 'mobile-nav-toggle',
     title: 'Swap Estimator',
     description: 'Trade in your old smartphone and calculate your instant top-up or cash-back quote in seconds.',
-  },
-  {
-    id: 'contact',
-    targetId: 'nav-link-contact',
-    mobileTargetId: 'mobile-nav-toggle',
-    title: 'Contact & Store Location',
-    description: 'Find our physical store at 41B Adejoke Plaza, Computer Village Ikeja, or chat directly on WhatsApp.',
-  },
-  {
-    id: 'swap-action',
-    targetId: 'nav-swap-btn',
-    mobileTargetId: 'mobile-nav-toggle',
-    title: 'Quick Swap Access',
-    description: 'Quickly access our instant device valuation tool at any time from anywhere on the website.',
   },
 ];
 

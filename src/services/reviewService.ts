@@ -445,3 +445,71 @@ export function voteHelpful(reviewId: string): { voted: boolean; count: number }
 export function hasVotedHelpful(reviewId: string): boolean {
   return votedReviewIds.has(reviewId);
 }
+
+/* ------------------------------------------------------------------ */
+/* Reviews grouped by model                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * One key per phone model, whatever form the name arrives in:
+ * "iPhone 16 Pro Max 256GB", "iphone-16-pro-max" and "uk-iphone-16-promax-256-phy"
+ * all become "iphone16promax". Storage, SIM/colour notes, condition prefixes and
+ * brand words are dropped so every listing of a model shares its reviews.
+ */
+export function reviewModelKey(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[-_]/g, ' ')
+    .replace(/^px\s+/, 'pixel ')
+    .replace(/^(bn|uk|gd|sam)\s+/, ' ')
+    .replace(/\bopen ?box\b/g, ' ')
+    .replace(/\b(\d+)(st|nd|rd|th) gen\b/g, '$1')
+    .replace(/\b\d+\s?(gb|tb)\b.*$/, ' ')
+    // Listing ids carry bare numbers: "macbook-air-m3-8-256", "iphone-16-128-esim".
+    .replace(/\b(m\d+)\s+(8|16|24)\b.*$/, '$1')
+    .replace(/\b(32|64|128|256|512|1024)\b.*$/, ' ')
+    .replace(/\b(phy|esim|physical|unlocked|locked|active|gradeb|grade)\b.*$/, ' ')
+    .replace(/promax/g, 'pro max')
+    .replace(/\b(apple|samsung|google|galaxy)\b/g, ' ')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+/** The model a stored review belongs to: its product name when present, else its product id. */
+function modelKeyOfReview(review: ProductReview): string {
+  return reviewModelKey(review.productName || review.productId);
+}
+
+/** Approved reviews for every listing of a model, newest first. */
+export function getApprovedReviewsForModel(modelName: string): ProductReview[] {
+  const key = reviewModelKey(modelName);
+  if (!key) return [];
+  return inMemoryReviews
+    .filter((r) => r.status === 'approved' && modelKeyOfReview(r) === key)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+/** Star breakdown for an already-filtered list of reviews. */
+export function getReviewStatsFor(reviews: ProductReview[]): ReviewStats {
+  const starCounts: Record<1 | 2 | 3 | 4 | 5, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  if (reviews.length === 0) {
+    return { averageRating: 0, totalReviews: 0, totalWithMedia: 0, starCounts, recommendPercentage: 0 };
+  }
+  let sum = 0;
+  let withMedia = 0;
+  let recommend = 0;
+  for (const r of reviews) {
+    const star = Math.min(5, Math.max(1, Math.round(r.rating))) as 1 | 2 | 3 | 4 | 5;
+    starCounts[star]++;
+    sum += r.rating;
+    if (r.media?.length) withMedia++;
+    if (r.rating >= 4) recommend++;
+  }
+  return {
+    averageRating: Number((sum / reviews.length).toFixed(1)),
+    totalReviews: reviews.length,
+    totalWithMedia: withMedia,
+    starCounts,
+    recommendPercentage: Math.round((recommend / reviews.length) * 100),
+  };
+}

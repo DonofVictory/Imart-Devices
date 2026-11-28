@@ -1,10 +1,32 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Star, CheckCircle, ThumbsUp, Play, Image as ImageIcon } from 'lucide-react';
+import { Star, ThumbsUp, Play, Image as ImageIcon } from 'lucide-react';
 import type { ProductReview, ReviewMedia } from '../../types/review';
 import { voteHelpful, hasVotedHelpful } from '../../services/reviewService';
 import { AppImage } from '../common/AppImage';
+
+const focusRing =
+  'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]';
+
+/** Five stars, filled to the rating. Decorative: callers state the rating in text. */
+export function ReviewStars({ rating, className = 'w-4 h-4' }: { rating: number; className?: string }) {
+  return (
+    <span className="inline-flex gap-0.5" aria-hidden="true">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          className={`${className} ${
+            i < Math.round(rating)
+              ? 'fill-[#1D1D1F] text-[#1D1D1F] dark:fill-[#F5F5F7] dark:text-[#F5F5F7]'
+              : 'fill-transparent text-[#C7C7CC] dark:text-[#48484A]'
+          }`}
+          strokeWidth={1.5}
+        />
+      ))}
+    </span>
+  );
+}
 
 interface ReviewCardProps {
   review: ProductReview;
@@ -21,127 +43,90 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review, onOpenMedia }) =
     setHelpfulCount(res.count);
   };
 
+  const date = new Date(review.createdAt).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+
   return (
-    <div className="py-6 border-b border-slate-200 dark:border-slate-800/80 last:border-b-0 flex flex-col justify-between">
-      <div>
-        {/* Header: Author + Verified Badge + Date */}
-        <div className="flex items-start justify-between gap-3 mb-2.5">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-rose-900 text-white font-bold flex items-center justify-center text-xs">
-              {review.authorName.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <span className="font-semibold text-sm text-slate-900 dark:text-white">
-                {review.authorName}
-              </span>
-              {review.authorLocation && (
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
-                  {review.authorLocation}
-                </span>
+    <article className="py-7 border-b border-black/[0.08] dark:border-white/[0.12] last:border-b-0">
+      <div className="flex items-center justify-between gap-4">
+        <span className="inline-flex items-center gap-2">
+          <ReviewStars rating={review.rating} />
+          <span className="sr-only">Rated {review.rating} out of 5</span>
+        </span>
+        <time dateTime={review.createdAt} className="text-sm text-[#6E6E73] dark:text-[#86868B] shrink-0">
+          {date}
+        </time>
+      </div>
+
+      {review.title && (
+        <h3 className="mt-3 text-[17px] font-semibold leading-snug text-[#1D1D1F] dark:text-[#F5F5F7]">{review.title}</h3>
+      )}
+      <p className="mt-1.5 text-[15px] leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7] whitespace-pre-wrap">
+        {review.comment}
+      </p>
+
+      {review.media && review.media.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {review.media.map((item, idx) => (
+            <button
+              key={item.id || idx}
+              type="button"
+              onClick={() => onOpenMedia(item, review)}
+              aria-label={item.type === 'video' ? 'Play customer video' : 'View customer photo'}
+              className={`group relative w-20 h-20 rounded-xl overflow-hidden bg-[#F5F5F7] dark:bg-[#1D1D1F] shrink-0 cursor-pointer ${focusRing}`}
+            >
+              {item.type === 'video' ? (
+                <>
+                  {item.thumbnail ? (
+                    <AppImage src={item.thumbnail} alt="" fill sizes="80px" className="object-cover" />
+                  ) : (
+                    <span className="w-full h-full flex items-center justify-center">
+                      <ImageIcon className="w-5 h-5 text-[#86868B]" />
+                    </span>
+                  )}
+                  <span className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                    <span className="w-8 h-8 rounded-full bg-white/90 text-[#1D1D1F] flex items-center justify-center">
+                      <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <AppImage
+                  src={item.url}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
               )}
-            </div>
-          </div>
-
-          <span className="text-xs text-slate-400 shrink-0">
-            {new Date(review.createdAt).toLocaleDateString(undefined, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-            })}
-          </span>
-        </div>
-
-        {/* Rating Stars */}
-        <div className="flex items-center gap-1 mb-2">
-          {[...Array(5)].map((_, i) => (
-            <Star
-              key={i}
-              className={`w-3.5 h-3.5 ${
-                i < review.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 dark:text-slate-700'
-              }`}
-            />
+            </button>
           ))}
         </div>
+      )}
 
-        {/* Title */}
-        {review.title && (
-          <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-1.5">
-            {review.title}
-          </h4>
-        )}
-
-        {/* Comment */}
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap mb-3.5">
-          {review.comment}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
+        <p className="text-[#6E6E73] dark:text-[#86868B]">
+          <span className="text-[#1D1D1F] dark:text-[#F5F5F7]">{review.authorName}</span>
+          {review.authorLocation && <>, {review.authorLocation}</>}
+          {review.productName && <span className="block mt-0.5">Bought {review.productName}</span>}
         </p>
-
-        {/* Media Thumbnails (Photos & Videos) */}
-        {review.media && review.media.length > 0 && (
-          <div className="flex flex-wrap gap-2.5 mb-3.5">
-            {review.media.map((item, idx) => (
-              <button
-                key={item.id || idx}
-                type="button"
-                onClick={() => onOpenMedia(item, review)}
-                className="group relative w-18 h-18 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-rose-600 transition-all cursor-pointer shrink-0"
-              >
-                {item.type === 'video' ? (
-                  <>
-                    {item.thumbnail ? (
-                      <AppImage
-                        src={item.thumbnail}
-                        alt="video thumbnail"
-                        fill
-                        sizes="80px"
-                        className="object-cover group-hover:scale-105 transition-transform"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-slate-900 flex items-center justify-center">
-                        <ImageIcon className="w-5 h-5 text-slate-500" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-black/35 flex items-center justify-center group-hover:bg-black/20 transition-colors">
-                      <div className="w-7 h-7 rounded-full bg-rose-700 text-white flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
-                      </div>
-                    </div>
-                    {item.duration && (
-                      <span className="absolute bottom-1 right-1 text-[8px] font-semibold bg-black/80 text-white px-1 py-0.2 rounded">
-                        0:{item.duration < 10 ? `0${item.duration}` : item.duration}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <AppImage
-                    src={item.url}
-                    alt={item.name || 'review photo'}
-                    fill
-                    sizes="80px"
-                    className="object-cover group-hover:scale-105 transition-transform"
-                  />
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Footer: Helpful Vote */}
-      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
-        <span className="text-[11px]">Genuine customer feedback</span>
         <button
+          type="button"
           onClick={handleHelpfulClick}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
+          aria-pressed={isVoted}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors cursor-pointer ${focusRing} ${
             isVoted
-              ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 font-semibold'
-              : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              ? 'text-[#7A0C2E] dark:text-[#FDA4AF]'
+              : 'text-[#6E6E73] dark:text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
           }`}
-          title="Mark as helpful"
         >
-          <ThumbsUp className={`w-3.5 h-3.5 ${isVoted ? 'fill-rose-700 dark:fill-rose-300 text-rose-700 dark:text-rose-300' : ''}`} />
-          <span>Helpful ({helpfulCount})</span>
+          <ThumbsUp className={`w-4 h-4 ${isVoted ? 'fill-current' : ''}`} strokeWidth={1.75} />
+          Helpful ({helpfulCount})
         </button>
       </div>
-    </div>
+    </article>
   );
 };

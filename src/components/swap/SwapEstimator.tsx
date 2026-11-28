@@ -3,17 +3,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  AlertCircle,
-  ArrowLeft,
-  Check,
-  Lock,
-  MessageSquare,
-  RotateCcw,
-  Share2,
-  ShieldCheck,
-  Smartphone,
-} from 'lucide-react';
+import { AlertCircle, ChevronLeft, Lock, RotateCcw, Share2, ShieldCheck } from 'lucide-react';
 import { BRANDS, findMatchingTargetDevice, type TargetDeviceOption } from '../../data/swapOptions';
 import { MOCK_PRODUCTS } from '../../data/mockProducts';
 import { useSwapEstimator } from '../../hooks/useSwapEstimator';
@@ -29,7 +19,7 @@ import {
   variantOf,
   displayModelOf,
 } from '../../utils/swapPricing';
-import { Button } from '../common/Button';
+import { conditionLabel } from '../products/ProductTile';
 import { AppImage } from '../common/AppImage';
 import { PriceTicker } from '../common/PriceTicker';
 import { SwapShareModal } from './SwapShareModal';
@@ -71,7 +61,22 @@ function imageForTarget(target: TargetDeviceOption): string {
 /* Small building blocks                                               */
 /* ------------------------------------------------------------------ */
 
-const fieldLabel = 'block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2';
+const fieldLabel = 'block text-[17px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] mb-3';
+
+const focusRing =
+  'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]';
+
+/** Selected tiles get a 2px maroon border; padding shrinks by 1px so nothing shifts. */
+const tileClass = (selected: boolean) =>
+  `rounded-2xl transition-colors cursor-pointer ${focusRing} ${
+    selected
+      ? 'border-2 border-[#7A0C2E] dark:border-[#FDA4AF]'
+      : 'border border-[#D2D2D7] dark:border-[#424245] hover:border-[#86868B]'
+  }`;
+
+const selectClass = `w-full sm:max-w-md h-12 rounded-xl border border-[#D2D2D7] dark:border-[#424245] bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] px-4 text-[17px] cursor-pointer disabled:opacity-50 ${focusRing}`;
+
+const inputClass = `w-full h-12 rounded-xl border border-[#D2D2D7] dark:border-[#424245] bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7] px-4 text-[17px] placeholder:text-[#86868B] ${focusRing}`;
 
 function Chip({
   selected,
@@ -88,11 +93,7 @@ function Chip({
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`min-h-11 px-4 rounded-lg text-sm font-medium border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-        selected
-          ? 'bg-rose-900 border-rose-900 text-white'
-          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-rose-300 dark:hover:border-rose-800'
-      }`}
+      className={`${tileClass(selected)} min-h-12 text-center text-[17px] ${selected ? 'px-[19px]' : 'px-5'} text-[#1D1D1F] dark:text-[#F5F5F7]`}
     >
       {children}
     </button>
@@ -101,9 +102,11 @@ function Chip({
 
 function StepHeading({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="mb-6">
-      <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">{title}</h3>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{hint}</p>
+    <div className="mb-8">
+      <h2 className="text-[28px] md:text-[40px] font-semibold leading-[1.1] tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+        {title}
+      </h2>
+      <p className="mt-2 text-[17px] text-[#6E6E73] dark:text-[#86868B]">{hint}</p>
     </div>
   );
 }
@@ -290,10 +293,10 @@ export const SwapEstimator: React.FC = () => {
     <>
       <StepHeading title="Which phone are you trading in?" hint="Pick the brand, model and storage of the phone you'll hand over." />
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         <div>
           <span className={fieldLabel} id="trade-brand-label">Brand</span>
-          <div role="radiogroup" aria-labelledby="trade-brand-label" className="flex flex-wrap gap-2">
+          <div role="radiogroup" aria-labelledby="trade-brand-label" className="grid grid-cols-3 gap-3 sm:max-w-md">
             {BRANDS.map((brand) => (
               <Chip
                 key={brand}
@@ -320,16 +323,16 @@ export const SwapEstimator: React.FC = () => {
                 setCurrentModel(e.target.value);
                 setCurrentStorage('');
               }}
-              className="w-full sm:max-w-sm min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 text-base sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800 cursor-pointer"
+              className={selectClass}
             >
               <option value="" disabled>Choose your model</option>
               {tradeInModels.map((model) => (
                 <option key={model} value={model}>{model}</option>
               ))}
             </select>
-            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-3 text-sm text-[#6E6E73] dark:text-[#86868B]">
               Phone not listed?{' '}
-              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="font-medium text-rose-900 dark:text-rose-400 underline underline-offset-2">
+              <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className={`text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline rounded-sm ${focusRing}`}>
                 Ask us on WhatsApp
               </a>
             </p>
@@ -339,7 +342,7 @@ export const SwapEstimator: React.FC = () => {
         {currentModel && (
           <div>
             <span className={fieldLabel} id="trade-storage-label">Storage</span>
-            <div role="radiogroup" aria-labelledby="trade-storage-label" className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-labelledby="trade-storage-label" className="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:max-w-xl">
               {tradeInStorages.map((storage) => (
                 <Chip key={storage} selected={currentStorage === storage} onClick={() => setCurrentStorage(storage)}>
                   {storage}
@@ -365,24 +368,10 @@ export const SwapEstimator: React.FC = () => {
               role="radio"
               aria-checked={selected}
               onClick={() => setCondition(tier.value)}
-              className={`text-left rounded-xl border p-4 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-                selected
-                  ? 'border-rose-900 bg-rose-50 dark:bg-rose-950/40 dark:border-rose-500'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-rose-300 dark:hover:border-rose-800'
-              }`}
+              className={`${tileClass(selected)} text-left ${selected ? 'p-[19px]' : 'p-5'}`}
             >
-              <span className="flex items-center justify-between gap-3">
-                <span className="text-base font-semibold text-slate-900 dark:text-white">{tier.title}</span>
-                <span
-                  aria-hidden="true"
-                  className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                    selected ? 'bg-rose-900 border-rose-900 text-white' : 'border-slate-300 dark:border-slate-600'
-                  }`}
-                >
-                  {selected && <Check className="h-3 w-3" strokeWidth={3} />}
-                </span>
-              </span>
-              <ul className="mt-2 space-y-1 text-sm text-slate-600 dark:text-slate-400">
+              <span className="block text-[19px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{tier.title}</span>
+              <ul className="mt-2 space-y-1 text-[15px] text-[#6E6E73] dark:text-[#86868B]">
                 {tier.details.map((detail) => (
                   <li key={detail}>{detail}</li>
                 ))}
@@ -396,12 +385,12 @@ export const SwapEstimator: React.FC = () => {
 
   const renderTargetStep = () => (
     <>
-      <StepHeading title="Which phone do you want?" hint="Prices shown are our current store prices." />
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row gap-6">
+      <StepHeading title="Which phone do you want?" hint="Prices are our current store prices." />
+      <div className="space-y-8">
+        <div className="flex flex-col sm:flex-row gap-8">
           <div>
             <span className={fieldLabel} id="target-condition-label">Condition</span>
-            <div role="radiogroup" aria-labelledby="target-condition-label" className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-labelledby="target-condition-label" className="grid grid-cols-2 gap-3">
               {(['UK Used', 'Brand New'] as ConditionType[]).map((value) => (
                 <Chip
                   key={value}
@@ -412,14 +401,14 @@ export const SwapEstimator: React.FC = () => {
                     setTargetName('');
                   }}
                 >
-                  {value}
+                  {conditionLabel(value)}
                 </Chip>
               ))}
             </div>
           </div>
           <div>
             <span className={fieldLabel} id="target-brand-label">Brand</span>
-            <div role="radiogroup" aria-labelledby="target-brand-label" className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-labelledby="target-brand-label" className="flex flex-wrap gap-3">
               {TARGET_BRANDS.map((brand) => (
                 <Chip
                   key={brand}
@@ -447,10 +436,10 @@ export const SwapEstimator: React.FC = () => {
               setTargetName('');
             }}
             disabled={targetModels.length === 0}
-            className="w-full sm:max-w-sm min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 text-base sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800 cursor-pointer disabled:opacity-50"
+            className={selectClass}
           >
             <option value="" disabled>
-              {targetModels.length ? 'Choose a model' : `No ${targetCondition} phones for this brand`}
+              {targetModels.length ? 'Choose a model' : `No ${conditionLabel(targetCondition)} phones for this brand`}
             </option>
             {targetModels.map((model) => (
               <option key={model.key} value={model.key}>{model.label}</option>
@@ -461,7 +450,7 @@ export const SwapEstimator: React.FC = () => {
         {targetOptions.length > 0 && (
           <div>
             <span className={fieldLabel} id="target-option-label">Storage and version</span>
-            <div role="radiogroup" aria-labelledby="target-option-label" className="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div role="radiogroup" aria-labelledby="target-option-label" className="grid gap-3">
               {targetOptions.map((option) => {
                 const selected = targetName === option.name;
                 const variant = variantOf(option);
@@ -472,23 +461,13 @@ export const SwapEstimator: React.FC = () => {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setTargetName(option.name)}
-                    className={`w-full flex items-center justify-between gap-4 px-4 py-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-800 ${
-                      selected ? 'bg-rose-50 dark:bg-rose-950/40' : 'bg-white dark:bg-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-800'
-                    }`}
+                    className={`${tileClass(selected)} w-full flex items-center justify-between gap-4 ${selected ? 'px-[19px] py-[15px]' : 'px-5 py-4'}`}
                   >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className={`h-4 w-4 shrink-0 rounded-full border-2 ${
-                          selected ? 'border-rose-900 bg-rose-900 shadow-[inset_0_0_0_2px_white] dark:shadow-[inset_0_0_0_2px_#1e293b]' : 'border-slate-300 dark:border-slate-600'
-                        }`}
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-medium text-slate-900 dark:text-white">{option.storage}</span>
-                        {variant && <span className="block text-xs text-slate-500 dark:text-slate-400 truncate">{variant}</span>}
-                      </span>
+                    <span className="min-w-0">
+                      <span className="block text-[17px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{option.storage}</span>
+                      {variant && <span className="block text-sm text-[#6E6E73] dark:text-[#86868B] truncate">{variant}</span>}
                     </span>
-                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(option.price)}</span>
+                    <span className="text-[15px] tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7] shrink-0">{formatCurrency(option.price)}</span>
                   </button>
                 );
               })}
@@ -502,7 +481,7 @@ export const SwapEstimator: React.FC = () => {
   const renderEstimateStep = () => (
     <>
       <StepHeading
-        title={savedLead ? 'Ready for your estimate' : 'Where should we save your quote?'}
+        title={savedLead ? 'Ready for your estimate.' : 'Where should we save your quote?'}
         hint={
           savedLead
             ? 'Your quote will be saved so the store can find it when you visit.'
@@ -511,14 +490,14 @@ export const SwapEstimator: React.FC = () => {
       />
 
       {savedLead ? (
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Saving to <span className="font-medium text-slate-900 dark:text-white">{savedLead.email}</span>.{' '}
-          <button type="button" onClick={forgetSavedLead} className="font-medium text-rose-900 dark:text-rose-400 underline underline-offset-2 cursor-pointer">
+        <p className="text-[17px] text-[#6E6E73] dark:text-[#86868B]">
+          Saving to <span className="text-[#1D1D1F] dark:text-[#F5F5F7]">{savedLead.email}</span>.{' '}
+          <button type="button" onClick={forgetSavedLead} className={`text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline cursor-pointer rounded-sm ${focusRing}`}>
             Use a different email
           </button>
         </p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl">
           <div>
             <label htmlFor={ids.email} className={fieldLabel}>Email address</label>
             <input
@@ -534,12 +513,12 @@ export const SwapEstimator: React.FC = () => {
               }}
               placeholder="you@example.com"
               aria-invalid={Boolean(leadError)}
-              className="w-full min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 text-base sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800"
+              className={inputClass}
             />
           </div>
           <div>
             <label htmlFor={ids.phone} className={fieldLabel}>
-              WhatsApp number <span className="font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+              WhatsApp number <span className="font-normal text-[#6E6E73] dark:text-[#86868B]">(optional)</span>
             </label>
             <input
               id={ids.phone}
@@ -552,22 +531,22 @@ export const SwapEstimator: React.FC = () => {
                 setLeadError(null);
               }}
               placeholder="0801 234 5678"
-              className="w-full min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 text-base sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800"
+              className={inputClass}
             />
           </div>
         </div>
       )}
 
       {leadError && (
-        <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-rose-800 dark:text-rose-300">
+        <p role="alert" className="mt-4 flex items-center gap-2 text-[15px] text-[#B00020] dark:text-[#FF6B81]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {leadError}
         </p>
       )}
 
       {!savedLead && (
-        <p className="mt-5 flex gap-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400 max-w-xl">
-          <Lock className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+        <p className="mt-6 flex gap-2 text-sm leading-relaxed text-[#6E6E73] dark:text-[#86868B] max-w-xl">
+          <Lock className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} />
           {LEAD_USE_NOTICE}
         </p>
       )}
@@ -585,145 +564,119 @@ export const SwapEstimator: React.FC = () => {
     { label: 'Condition', value: selectedTier?.title ?? null, step: 'condition' },
     {
       label: 'Upgrading to',
-      value: selectedTarget ? `${displayModelOf(selectedTarget)}, ${selectedTarget.storage} (${selectedTarget.conditionType})` : null,
+      value: selectedTarget
+        ? `${displayModelOf(selectedTarget)}, ${selectedTarget.storage}, ${conditionLabel(selectedTarget.conditionType)}`
+        : null,
       step: 'target',
     },
   ];
 
   const showResult = state === 'result' && result;
+  const nextLabel = step === 'estimate' ? 'See my estimate' : 'Continue';
+  const nextDisabled = step !== 'estimate' && !stepComplete[step];
+
+  const pillPrimary = `inline-flex items-center justify-center gap-2 rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] text-white px-[22px] py-[11px] text-[17px] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#7A0C2E] ${focusRing}`;
+  const pillSecondary = `inline-flex items-center justify-center gap-2 rounded-full border border-[#7A0C2E] text-[#7A0C2E] hover:bg-[#7A0C2E] hover:text-white dark:border-[#FDA4AF] dark:text-[#FDA4AF] dark:hover:bg-[#FDA4AF] dark:hover:text-black px-[22px] py-[11px] text-[17px] transition-colors cursor-pointer ${focusRing}`;
 
   return (
-    <div
-      ref={containerRef}
-      id="swap-estimator-card"
-      className="w-full scroll-mt-24 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm"
-    >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between px-5 pt-6 pb-5 sm:px-8 sm:pt-8 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Swap estimator</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-xl">
-            Tell us about your phone and the one you want. We&apos;ll work out what you top up or get back.
-          </p>
-        </div>
-        {showResult && (
-          <Button variant="outline" size="sm" onClick={startOver} leftIcon={<RotateCcw className="h-4 w-4" />}>
-            Start over
-          </Button>
-        )}
-      </div>
-
+    <div ref={containerRef} id="swap-estimator-card" className="w-full scroll-mt-20">
       {showResult ? (
         /* ------------------------- RESULT ------------------------- */
-        <div className="px-5 py-6 sm:px-8 sm:py-8">
-          <div
-            className={`rounded-xl p-6 sm:p-8 text-white ${
-              result.isUpgrade ? 'bg-[#7B1123] dark:bg-[#4A0812]' : 'bg-emerald-900 dark:bg-emerald-950'
-            }`}
-          >
-            <p className="text-sm text-white/80">{result.isUpgrade ? 'You top up' : 'You get back'}</p>
-            <div className="mt-1 text-4xl sm:text-6xl font-semibold tracking-tight tabular-nums">
-              <PriceTicker value={result.netDifference} />
-            </div>
-            <p className="mt-3 text-sm text-white/80 max-w-lg">
-              {result.isUpgrade
-                ? 'Your phone covers part of the price. Pay the rest when you swap in store.'
-                : 'Your phone is worth more than the one you want. We pay you the difference on handover.'}
-            </p>
-
-            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-5 text-sm font-semibold text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <MessageSquare className="h-4 w-4" />
-                Lock in this deal on WhatsApp
-              </a>
-              <button
-                type="button"
-                onClick={() => setIsShareModalOpen(true)}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 px-5 text-sm font-medium text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <Share2 className="h-4 w-4" />
-                Share estimate
-              </button>
-            </div>
-
-            <p className="mt-6 pt-4 border-t border-white/20 flex items-start gap-2 text-xs text-white/80">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-amber-300" />
-              This is an estimate. We confirm the final value after a quick inspection in store. Quote ref {result.calculationId}.
-            </p>
+        <div className="text-center">
+          <p className="text-[21px] text-[#6E6E73] dark:text-[#86868B]">
+            {result.isUpgrade ? 'You top up' : 'You get back'}
+          </p>
+          <div className="mt-2 text-[56px] md:text-[80px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <PriceTicker value={result.netDifference} />
           </div>
+          <p className="mt-5 mx-auto max-w-[34rem] text-[17px] md:text-[19px] leading-snug text-[#1D1D1F] dark:text-[#F5F5F7]">
+            {result.isUpgrade
+              ? 'Your phone covers part of the price. Pay the rest when you swap in store.'
+              : 'Your phone is worth more than the one you want. We pay you the difference on handover.'}
+          </p>
 
-          <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-              <dt className="text-sm text-slate-500 dark:text-slate-400">Your phone</dt>
+          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
+            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={pillPrimary}>
+              Lock in this deal on WhatsApp
+            </a>
+            <button type="button" onClick={() => setIsShareModalOpen(true)} className={pillSecondary}>
+              <Share2 className="h-4 w-4" strokeWidth={1.75} />
+              Share estimate
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={startOver}
+            className={`mt-5 inline-flex items-center gap-1.5 text-[15px] text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline cursor-pointer rounded-sm ${focusRing}`}
+          >
+            <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
+            Start over
+          </button>
+
+          <dl className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+            <div className="rounded-[22px] bg-[#F5F5F7] dark:bg-[#1D1D1F] p-7">
+              <dt className="text-sm text-[#6E6E73] dark:text-[#86868B]">Your phone</dt>
               <dd className="mt-1">
-                <span className="block text-lg font-semibold text-slate-900 dark:text-white">{result.currentDeviceName}</span>
-                <span className="block text-sm text-slate-600 dark:text-slate-400">
+                <span className="block text-[21px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{result.currentDeviceName}</span>
+                <span className="block text-[15px] text-[#6E6E73] dark:text-[#86868B]">
                   {result.currentDeviceStorage}, {String(result.currentDeviceCondition).toLowerCase()} condition
                 </span>
-                <span className="mt-3 block text-sm text-slate-600 dark:text-slate-400">
-                  Trade-in value <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(result.estimatedTradeValue)}</span>
+                <span className="mt-4 flex justify-between text-[15px] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <span>Trade-in value</span>
+                  <span className="tabular-nums font-semibold">{formatCurrency(result.estimatedTradeValue)}</span>
                 </span>
               </dd>
             </div>
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-              <dt className="text-sm text-slate-500 dark:text-slate-400">Phone you want</dt>
+            <div className="rounded-[22px] bg-[#F5F5F7] dark:bg-[#1D1D1F] p-7">
+              <dt className="text-sm text-[#6E6E73] dark:text-[#86868B]">Phone you want</dt>
               <dd className="mt-1">
-                <span className="block text-lg font-semibold text-slate-900 dark:text-white">{result.targetDeviceName}</span>
-                <span className="block text-sm text-slate-600 dark:text-slate-400">{result.targetConditionType}</span>
-                <span className="mt-3 block text-sm text-slate-600 dark:text-slate-400">
-                  Store price <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatCurrency(result.targetDeviceRetailPrice)}</span>
+                <span className="block text-[21px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{result.targetDeviceName}</span>
+                <span className="block text-[15px] text-[#6E6E73] dark:text-[#86868B]">{conditionLabel(result.targetConditionType)}</span>
+                <span className="mt-4 flex justify-between text-[15px] text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <span>Store price</span>
+                  <span className="tabular-nums font-semibold">{formatCurrency(result.targetDeviceRetailPrice)}</span>
                 </span>
               </dd>
             </div>
           </dl>
+
+          <p className="mt-6 mx-auto max-w-[40rem] flex items-start justify-center gap-2 text-sm text-[#6E6E73] dark:text-[#86868B]">
+            <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} />
+            This is an estimate. We confirm the final value after a quick inspection in store. Quote ref {result.calculationId}.
+          </p>
         </div>
       ) : (
         /* ------------------------- WIZARD ------------------------- */
-        <div className="px-5 py-6 sm:px-8 sm:py-8">
-          {/* Step tracker */}
-          <ol className="grid grid-cols-4 gap-2 mb-8" aria-label="Swap estimate steps">
-            {STEPS.map((s, i) => {
-              const isCurrent = s.id === step;
-              const isDone = i < stepIndex;
-              const canJump = isDone;
-              return (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => canJump && editStep(s.id)}
-                    disabled={!canJump}
-                    aria-current={isCurrent ? 'step' : undefined}
-                    className="group w-full text-left disabled:cursor-default cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-800 rounded"
-                  >
-                    <span
-                      className={`block h-1 rounded-full transition-colors ${
-                        isCurrent || isDone ? 'bg-rose-900 dark:bg-rose-500' : 'bg-slate-200 dark:bg-slate-700'
+        <div>
+          {/* Progress: done steps can be revisited */}
+          <div className="mb-10">
+            <p className="text-sm text-[#6E6E73] dark:text-[#86868B]" aria-live="polite">
+              Step {stepIndex + 1} of {STEPS.length}: <span className="text-[#1D1D1F] dark:text-[#F5F5F7]">{STEPS[stepIndex].label}</span>
+            </p>
+            <ol className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Swap estimate steps">
+              {STEPS.map((s, i) => {
+                const isDone = i < stepIndex;
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => isDone && editStep(s.id)}
+                      disabled={!isDone}
+                      aria-current={s.id === step ? 'step' : undefined}
+                      aria-label={isDone ? `Go back to ${s.label}` : s.label}
+                      className={`block w-full h-1 rounded-full transition-colors disabled:cursor-default cursor-pointer ${focusRing} ${
+                        i <= stepIndex ? 'bg-[#7A0C2E] dark:bg-[#FDA4AF]' : 'bg-[#E8E8ED] dark:bg-[#2C2C2E]'
                       }`}
                     />
-                    <span
-                      className={`mt-2 flex items-center gap-1.5 text-xs sm:text-sm ${
-                        isCurrent ? 'font-semibold text-slate-900 dark:text-white' : isDone ? 'text-slate-600 dark:text-slate-300 group-hover:text-rose-900 dark:group-hover:text-rose-400' : 'text-slate-400 dark:text-slate-500'
-                      }`}
-                    >
-                      <span className="tabular-nums">{i + 1}</span>
-                      <span className="hidden sm:inline">{s.label}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <p className="sm:hidden -mt-5 mb-6 text-sm font-medium text-slate-900 dark:text-white">
-            Step {stepIndex + 1} of {STEPS.length}: {STEPS[stepIndex].label}
-          </p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 lg:gap-14">
             <form
-              className="lg:col-span-8 min-w-0"
+              className="min-w-0"
               noValidate
               onSubmit={(e) => {
                 if (step === 'estimate') {
@@ -739,6 +692,17 @@ export const SwapEstimator: React.FC = () => {
                 }
               }}
             >
+              {stepIndex > 0 && (
+                <button
+                  type="button"
+                  onClick={() => goTo(STEPS[stepIndex - 1].id)}
+                  className={`mb-5 -ml-1 inline-flex items-center gap-1 text-[15px] text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline cursor-pointer rounded-sm ${focusRing}`}
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                  Back
+                </button>
+              )}
+
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={step} {...stepMotion}>
                   {step === 'phone' && renderPhoneStep()}
@@ -749,51 +713,44 @@ export const SwapEstimator: React.FC = () => {
               </AnimatePresence>
 
               {errorMessage && step === 'estimate' && (
-                <p role="alert" className="mt-5 flex items-center gap-2 text-sm text-rose-800 dark:text-rose-300">
+                <p role="alert" className="mt-5 flex items-center gap-2 text-[15px] text-[#B00020] dark:text-[#FF6B81]">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   {errorMessage}
                 </p>
               )}
 
-              {/* Navigation: Back on the left, the next action on the right at its natural width */}
-              <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                {stepIndex > 0 ? (
-                  <Button type="button" variant="ghost" size="md" onClick={() => goTo(STEPS[stepIndex - 1].id)} leftIcon={<ArrowLeft className="h-4 w-4" />}>
-                    Back
-                  </Button>
-                ) : (
-                  <span className="hidden sm:block" />
-                )}
-                <Button
-                  type="submit"
-                  variant="gradient"
-                  size="lg"
-                  className="w-full sm:w-auto sm:min-w-56 font-semibold"
-                  disabled={step !== 'estimate' && !stepComplete[step]}
-                  isLoading={state === 'calculating'}
-                >
-                  {step === 'estimate' ? 'See my estimate' : 'Continue'}
-                </Button>
+              {/* Desktop: the next action sits under the step */}
+              <div className="hidden sm:flex mt-10">
+                <button type="submit" disabled={nextDisabled || state === 'calculating'} className={`${pillPrimary} min-w-56`}>
+                  {state === 'calculating' ? 'Working it out…' : nextLabel}
+                </button>
+              </div>
+
+              {/* Phones: the next action stays on screen, clear of the chat button */}
+              <div className="sm:hidden sticky bottom-0 z-30 -mx-4 mt-10 px-4 pr-[84px] py-3 bg-white/90 dark:bg-black/85 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.12]">
+                <button type="submit" disabled={nextDisabled || state === 'calculating'} className={`${pillPrimary} w-full`}>
+                  {state === 'calculating' ? 'Working it out…' : nextLabel}
+                </button>
               </div>
             </form>
 
-            {/* Running summary, so each step shows what's been chosen so far */}
-            <aside className="hidden lg:block lg:col-span-4" aria-label="Your trade so far">
-              <div className="sticky top-28 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 p-5">
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">Your trade</h3>
-                <dl className="mt-4 space-y-4">
+            {/* Running summary */}
+            <aside className="hidden lg:block" aria-label="Your swap so far">
+              <div className="sticky top-20 rounded-[22px] bg-[#F5F5F7] dark:bg-[#1D1D1F] p-6">
+                <h2 className="text-[21px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">Your swap</h2>
+                <dl className="mt-4 divide-y divide-black/[0.08] dark:divide-white/[0.12]">
                   {summaryRows.map((row) => (
-                    <div key={row.label}>
-                      <dt className="text-xs text-slate-500 dark:text-slate-400">{row.label}</dt>
+                    <div key={row.label} className="py-3">
+                      <dt className="text-sm text-[#6E6E73] dark:text-[#86868B]">{row.label}</dt>
                       <dd className="mt-0.5 flex items-start justify-between gap-3">
-                        <span className={`text-sm ${row.value ? 'font-medium text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-500'}`}>
+                        <span className={`text-[15px] ${row.value ? 'text-[#1D1D1F] dark:text-[#F5F5F7]' : 'text-[#86868B]'}`}>
                           {row.value ?? 'Not chosen yet'}
                         </span>
                         {row.value && STEPS.findIndex((s) => s.id === row.step) < stepIndex && (
                           <button
                             type="button"
                             onClick={() => editStep(row.step)}
-                            className="shrink-0 text-xs font-medium text-rose-900 dark:text-rose-400 underline underline-offset-2 cursor-pointer"
+                            className={`shrink-0 text-sm text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline cursor-pointer rounded-sm ${focusRing}`}
                           >
                             Change
                           </button>
@@ -803,20 +760,15 @@ export const SwapEstimator: React.FC = () => {
                   ))}
                 </dl>
                 {selectedTarget && (
-                  <div className="mt-5 relative h-36 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <div className="mt-3 relative aspect-[4/3] overflow-hidden rounded-2xl bg-white dark:bg-black">
                     <AppImage
                       src={imageForTarget(selectedTarget)}
                       fallbackSrc={getProductFallbackImage(undefined, selectedTarget.brand)}
                       alt={selectedTarget.name}
                       fill
-                      sizes="280px"
-                      className="object-contain p-3"
+                      sizes="300px"
+                      className="object-cover"
                     />
-                  </div>
-                )}
-                {!selectedTarget && (
-                  <div className="mt-5 flex h-36 items-center justify-center rounded-lg border border-dashed border-slate-200 dark:border-slate-700 text-slate-300 dark:text-slate-600">
-                    <Smartphone className="h-8 w-8" strokeWidth={1.25} />
                   </div>
                 )}
               </div>

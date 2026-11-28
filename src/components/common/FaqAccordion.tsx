@@ -15,7 +15,7 @@ interface FaqAccordionProps {
   items?: FaqItem[];
 }
 
-const DEFAULT_FAQS: FaqItem[] = [
+export const DEFAULT_FAQS: FaqItem[] = [
   {
     question: 'How does the device trade-in / swap process work?',
     answer:

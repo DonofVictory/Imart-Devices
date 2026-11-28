@@ -1,41 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { CategoryCollectionPage as CategoryCollectionPageComponent } from '@/views/CategoryCollectionPage';
-import { NotifyModal } from '@/components/common/NotifyModal';
+import React from 'react';
+import { CategoryCollectionPage } from '@/views/CategoryCollectionPage';
 import type { Product } from '@/types/product';
+import type { ConditionGroup, NavMenuKey } from '@/utils/navMenus';
 
 interface CollectionClientProps {
   title: string;
   subtitle?: string;
   products: Product[];
+  menuKey?: NavMenuKey;
+  initialCondition?: ConditionGroup;
 }
 
-export function CollectionClient({
-  title,
-  subtitle,
-  products,
-}: CollectionClientProps) {
-  const router = useRouter();
-  const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
-
-  return (
-    <>
-      <CategoryCollectionPageComponent
-        title={title}
-        subtitle={subtitle}
-        products={products}
-        onBackToHome={() => router.push('/#devices')}
-        onSelectProduct={(product) => router.push(`/products/${product.id}`)}
-        onNotifyMe={(product) => setNotifyProduct(product)}
-      />
-
-      <NotifyModal
-        isOpen={Boolean(notifyProduct)}
-        onClose={() => setNotifyProduct(null)}
-        product={notifyProduct}
-      />
-    </>
-  );
+export function CollectionClient(props: CollectionClientProps) {
+  return <CategoryCollectionPage {...props} />;
 }

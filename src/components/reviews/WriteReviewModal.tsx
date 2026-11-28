@@ -1,19 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import {
-  X,
-  Star,
-  Image as ImageIcon,
-  Video,
-  Trash2,
-  AlertCircle,
-  ShieldCheck,
-  CheckCircle2,
-  Play,
-} from 'lucide-react';
-import { Button } from '../common/Button';
+import { motion, useReducedMotion } from 'framer-motion';
+import { X, Star, Image as ImageIcon, Video, AlertCircle, Play } from 'lucide-react';
 import { AppImage } from '../common/AppImage';
 import { submitGuestReview } from '../../services/reviewService';
 import type { Product } from '../../types/product';
@@ -24,6 +13,12 @@ interface WriteReviewModalProps {
   product: Product;
   onSuccess: () => void;
 }
+
+const focusRing =
+  'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]';
+const labelClass = 'block mb-2 text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]';
+const inputClass = `w-full h-12 rounded-xl border border-[#D2D2D7] dark:border-[#424245] bg-white dark:bg-black px-4 text-[17px] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] ${focusRing}`;
+const pillPrimary = `inline-flex items-center justify-center rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] text-white px-[22px] py-3 text-[17px] transition-colors cursor-pointer ${focusRing}`;
 
 interface UploadedMediaState {
   type: 'image' | 'video';
@@ -51,18 +46,24 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccessSubmitted, setIsSuccessSubmitted] = useState(false);
 
+  const reduceMotion = useReducedMotion();
+  const closeRef = useRef<HTMLButtonElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Lock background body scroll completely when modal is open
+  // Lock page scroll, focus the close button and close on Escape while open.
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    }
+    if (!isOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -124,15 +125,15 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
     setMediaItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!authorName.trim()) {
-      setErrorMessage('Please enter your name or nickname.');
+      setErrorMessage('Enter your name or a nickname.');
       return;
     }
     if (!comment.trim() || comment.trim().length < 10) {
-      setErrorMessage('Please provide a review comment with at least 10 characters.');
+      setErrorMessage('Write at least 10 characters about your experience.');
       return;
     }
 
@@ -140,7 +141,8 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
     setErrorMessage(null);
 
     try {
-      submitGuestReview(product.id, {
+      // Wait for the save (and any photo uploads) before saying it worked.
+      await submitGuestReview(product.id, {
         productName: product.name,
         authorName,
         authorLocation,
@@ -150,13 +152,12 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
         verifiedBuyer,
         media: mediaItems,
       });
-
-      setIsSubmitting(false);
       setIsSuccessSubmitted(true);
     } catch (err) {
       console.error(err);
+      setErrorMessage("Your review didn't send. Check your connection and try again.");
+    } finally {
       setIsSubmitting(false);
-      setErrorMessage('Failed to submit review. Please try again.');
     }
   };
 
@@ -166,265 +167,215 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
     onClose();
   };
 
+  const ratingWords = ['', 'Poor', 'Below average', 'Average', 'Very good', 'Excellent'];
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overscroll-none">
+    <div className="apple-type fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 overscroll-none">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="write-review-title"
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+        className="relative w-full sm:max-w-xl max-h-[92vh] flex flex-col bg-white dark:bg-[#1D1D1F] rounded-t-[28px] sm:rounded-[28px] overflow-hidden"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-2 sm:px-8 sm:pt-8 shrink-0">
           <div>
-            <span className="text-xs font-semibold text-rose-800 dark:text-rose-400 block mb-0.5">
-              Guest feedback
-            </span>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-heading">
-              Write a review for {product.name}
-            </h3>
+            <h2 id="write-review-title" className="text-[24px] sm:text-[28px] font-semibold leading-tight tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {isSuccessSubmitted ? 'Thanks for your review.' : 'Write a review'}
+            </h2>
+            {!isSuccessSubmitted && (
+              <p className="mt-1 text-[15px] text-[#6E6E73] dark:text-[#86868B]">{product.name}</p>
+            )}
           </div>
           <button
+            ref={closeRef}
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close modal"
+            aria-label="Close"
+            className={`shrink-0 w-9 h-9 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-center hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] cursor-pointer ${focusRing}`}
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Success State */}
         {isSuccessSubmitted ? (
-          <div className="p-6 sm:p-8 text-center space-y-4 overflow-y-auto">
-            <div className="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-            <h4 className="text-lg font-bold text-slate-900 dark:text-white font-heading">
-              Review submitted for verification
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto">
-              Thank you for sharing your experience. To protect store integrity and prevent spam, your review will appear publicly once verified by the admin team.
+          <div className="px-6 pb-8 sm:px-8 overflow-y-auto">
+            <p className="text-[17px] leading-relaxed text-[#1D1D1F] dark:text-[#F5F5F7]">
+              We check every review before it goes live, so yours will appear on the page once it&apos;s approved.
             </p>
-            <div className="pt-2">
-              <Button variant="primary" className="w-full font-semibold" onClick={handleCloseSuccess}>
-                Done
-              </Button>
-            </div>
+            <button type="button" onClick={handleCloseSuccess} className={`mt-8 w-full ${pillPrimary}`}>
+              Done
+            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 flex-1 overflow-y-auto overscroll-contain">
-            {/* Rating Stars Selector */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                Overall rating <span className="text-rose-600">*</span>
-              </label>
-              <div className="flex items-center gap-2 pt-0.5">
+          <form onSubmit={handleSubmit} noValidate className="px-6 pb-6 pt-4 sm:px-8 sm:pb-8 space-y-6 flex-1 overflow-y-auto overscroll-contain">
+            <fieldset>
+              <legend className={labelClass}>Your rating</legend>
+              <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
+                    role="radio"
+                    aria-checked={rating === star}
+                    aria-label={`${star} ${star === 1 ? 'star' : 'stars'}`}
                     onClick={() => setRating(star)}
                     onMouseEnter={() => setHoverRating(star)}
                     onMouseLeave={() => setHoverRating(0)}
-                    className="p-1 transition-transform hover:scale-110 cursor-pointer"
+                    className={`p-1 rounded-md cursor-pointer ${focusRing}`}
                   >
                     <Star
-                      className={`w-6 h-6 sm:w-7 sm:h-7 ${
+                      className={`w-7 h-7 transition-colors ${
                         star <= (hoverRating || rating)
-                          ? 'text-amber-400 fill-amber-400'
-                          : 'text-slate-200 dark:text-slate-700'
+                          ? 'fill-[#1D1D1F] text-[#1D1D1F] dark:fill-[#F5F5F7] dark:text-[#F5F5F7]'
+                          : 'fill-transparent text-[#C7C7CC] dark:text-[#48484A]'
                       }`}
+                      strokeWidth={1.5}
                     />
                   </button>
                 ))}
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 ml-2">
-                  {rating === 5 ? 'Excellent' : rating === 4 ? 'Very good' : rating === 3 ? 'Average' : rating === 2 ? 'Below average' : 'Poor'}
-                </span>
+                <span className="ml-3 text-[15px] text-[#6E6E73] dark:text-[#86868B]">{ratingWords[hoverRating || rating]}</span>
               </div>
-            </div>
+            </fieldset>
 
-            {/* Author Name & Location */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  Your name / nickname <span className="text-rose-600">*</span>
-                </label>
+                <label htmlFor="review-name" className={labelClass}>Your name</label>
                 <input
+                  id="review-name"
                   type="text"
-                  required
-                  placeholder="e.g. Victor O."
+                  autoComplete="name"
+                  placeholder="Victor O."
                   value={authorName}
                   onChange={(e) => setAuthorName(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-rose-800"
+                  className={inputClass}
                 />
               </div>
-
               <div>
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                  City / Location (Optional)
+                <label htmlFor="review-city" className={labelClass}>
+                  City <span className="font-normal text-[#6E6E73] dark:text-[#86868B]">(optional)</span>
                 </label>
                 <input
+                  id="review-city"
                   type="text"
-                  placeholder="e.g. Lagos, Nigeria"
+                  placeholder="Lagos"
                   value={authorLocation}
                   onChange={(e) => setAuthorLocation(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-rose-800"
+                  className={inputClass}
                 />
               </div>
             </div>
 
-            {/* Review Title */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                Headline / review title
+              <label htmlFor="review-title" className={labelClass}>
+                Headline <span className="font-normal text-[#6E6E73] dark:text-[#86868B]">(optional)</span>
               </label>
               <input
+                id="review-title"
                 type="text"
-                placeholder="e.g. Battery health is 100% and screen is mint!"
+                placeholder="Battery health was 100%, screen was perfect"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-rose-800"
+                className={inputClass}
               />
             </div>
 
-            {/* Review Body */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
-                Detailed feedback <span className="text-rose-600">*</span>
-              </label>
+              <label htmlFor="review-body" className={labelClass}>Your review</label>
               <textarea
-                required
-                rows={3}
-                placeholder="Share your experience with device condition, delivery speed, battery performance, swap ease..."
+                id="review-body"
+                rows={4}
+                placeholder="How was the phone's condition, the battery, delivery or the swap?"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-1 focus:ring-rose-800 leading-relaxed"
+                className={`${inputClass} h-auto py-3 leading-relaxed`}
               />
             </div>
 
-            {/* Photos & Videos Upload */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Upload photos &amp; videos (Max 5)
-                </label>
-                <span className="text-[11px] text-slate-400">
-                  {mediaItems.length}/5 files
-                </span>
+              <div className="flex items-baseline justify-between">
+                <span className={labelClass}>Photos and videos</span>
+                <span className="text-sm text-[#6E6E73] dark:text-[#86868B]">{mediaItems.length} of 5</span>
               </div>
-
-              {/* Upload Action Buttons */}
-              <div className="flex flex-wrap gap-2.5 mb-2.5">
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="image/png, image/jpeg, image/webp, image/jpg"
-                  multiple
-                  onChange={(e) => handleFileUpload(e, 'image')}
-                  className="hidden"
-                />
-                <input
-                  type="file"
-                  ref={videoInputRef}
-                  accept="video/mp4, video/webm, video/quicktime"
-                  onChange={(e) => handleFileUpload(e, 'video')}
-                  className="hidden"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={mediaItems.length >= 5}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <ImageIcon className="w-3.5 h-3.5 text-rose-700 dark:text-rose-400" />
-                  <span>Add photos</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => videoInputRef.current?.click()}
-                  disabled={mediaItems.length >= 5}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <Video className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>Add video clip</span>
-                </button>
-              </div>
-
-              {/* Uploaded Media Thumbnails List */}
-              {mediaItems.length > 0 && (
-                <div className="flex flex-wrap gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-                  {mediaItems.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-600 shrink-0 bg-black"
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/png, image/jpeg, image/webp, image/jpg"
+                multiple
+                onChange={(e) => handleFileUpload(e, 'image')}
+                className="hidden"
+              />
+              <input
+                type="file"
+                ref={videoInputRef}
+                accept="video/mp4, video/webm, video/quicktime"
+                onChange={(e) => handleFileUpload(e, 'video')}
+                className="hidden"
+              />
+              <div className="flex flex-wrap gap-2">
+                {mediaItems.map((item, idx) => (
+                  <div key={idx} className="relative w-20 h-20 rounded-xl overflow-hidden bg-black shrink-0">
+                    {item.type === 'video' ? (
+                      <>
+                        <video src={item.url} className="w-full h-full object-cover" />
+                        <span className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                          <Play className="w-4 h-4 text-white fill-white" />
+                        </span>
+                      </>
+                    ) : (
+                      <AppImage src={item.url} alt="" fill sizes="80px" className="object-cover" />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveMedia(idx)}
+                      aria-label={`Remove ${item.name}`}
+                      className={`absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black cursor-pointer ${focusRing}`}
                     >
-                      {item.type === 'video' ? (
-                        <div className="w-full h-full relative">
-                          <video src={item.url} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                            <Play className="w-4 h-4 text-white fill-white" />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="relative w-full h-full">
-                          <AppImage src={item.url} alt="upload preview" fill sizes="64px" className="object-cover" />
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveMedia(idx)}
-                        className="absolute top-1 right-1 p-1 rounded-full bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer"
-                        title="Remove file"
-                      >
-                        <Trash2 className="w-2.5 h-2.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-
-
-            {/* Verification Notice */}
-            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <div className="leading-relaxed">
-                Guest reviews are verified by the iMart Devices admin team prior to public display to ensure store authenticity.
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+                {mediaItems.length < 5 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`w-20 h-20 rounded-xl border border-dashed border-[#C7C7CC] dark:border-[#48484A] text-[#6E6E73] dark:text-[#86868B] hover:border-[#86868B] flex flex-col items-center justify-center gap-1 text-xs cursor-pointer ${focusRing}`}
+                    >
+                      <ImageIcon className="w-5 h-5" strokeWidth={1.5} />
+                      Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => videoInputRef.current?.click()}
+                      className={`w-20 h-20 rounded-xl border border-dashed border-[#C7C7CC] dark:border-[#48484A] text-[#6E6E73] dark:text-[#86868B] hover:border-[#86868B] flex flex-col items-center justify-center gap-1 text-xs cursor-pointer ${focusRing}`}
+                    >
+                      <Video className="w-5 h-5" strokeWidth={1.5} />
+                      Video
+                    </button>
+                  </>
+                )}
               </div>
+              <p className="mt-2 text-sm text-[#6E6E73] dark:text-[#86868B]">Photos up to 6MB, videos up to 15MB.</p>
             </div>
 
-            {/* Error Message */}
             {errorMessage && (
-              <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
+              <p role="alert" className="flex items-start gap-2 text-[15px] text-[#B00020] dark:text-[#FF6B81]">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                {errorMessage}
+              </p>
             )}
 
-            {/* Actions */}
-            <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
+            <p className="text-sm text-[#6E6E73] dark:text-[#86868B]">
+              We check every review before it appears on the site.
+            </p>
 
-              <Button
-                variant="primary"
-                size="md"
-                type="submit"
-                isLoading={isSubmitting}
-                className="font-semibold text-xs px-5"
-              >
-                Submit review for verification
-              </Button>
-            </div>
+            <button type="submit" disabled={isSubmitting} className={`w-full ${pillPrimary} disabled:opacity-50 disabled:cursor-wait`}>
+              {isSubmitting ? 'Sending…' : 'Submit review'}
+            </button>
           </form>
         )}
       </motion.div>

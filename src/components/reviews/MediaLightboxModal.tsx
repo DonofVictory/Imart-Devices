@@ -127,10 +127,10 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
           </div>
 
           {/* Right: Review Sidebar Caption */}
-          <div className="w-full lg:w-96 bg-slate-900 border border-slate-800 rounded-2xl p-5 text-white shrink-0 max-h-[35vh] lg:max-h-[85vh] overflow-y-auto">
+          <div className="w-full lg:w-96 bg-[#1D1D1F] rounded-[22px] p-6 text-white apple-type shrink-0 max-h-[35vh] lg:max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-rose-900 text-white font-bold flex items-center justify-center text-xs">
+                <div className="w-8 h-8 rounded-full bg-white/15 text-white font-semibold flex items-center justify-center text-xs">
                   {review.authorName.charAt(0)}
                 </div>
                 <div>
@@ -148,7 +148,7 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
                 <Star
                   key={i}
                   className={`w-3.5 h-3.5 ${
-                    i < review.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-600'
+                    i < review.rating ? 'text-white fill-white' : 'text-slate-600'
                   }`}
                 />
               ))}
@@ -180,7 +180,7 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
                     <div
                       key={m.id || idx}
                       className={`relative w-12 h-12 rounded-lg overflow-hidden border cursor-pointer ${
-                        m.url === media.url ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-700 opacity-70 hover:opacity-100'
+                        m.url === media.url ? 'border-white ring-1 ring-white' : 'border-slate-700 opacity-70 hover:opacity-100'
                       }`}
                     >
                       {m.type === 'video' ? (

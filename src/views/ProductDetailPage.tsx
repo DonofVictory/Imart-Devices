@@ -1,513 +1,379 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import {
-  ArrowLeft,
-  CheckCircle,
-  RefreshCw,
-  MessageSquare,
-  ShieldCheck,
-  Truck,
-  MapPin,
-  Phone,
-  Package,
-  BatteryCharging,
-  Cpu,
-  Smartphone,
-  Laptop,
-  Share2,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ChevronRight, MapPin, Share2, Truck } from 'lucide-react';
 import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { addRecentlyViewed } from '../utils/recentlyViewedUtils';
 import { getSmartRecommendations } from '../utils/recommendationUtils';
-import { Badge } from '../components/common/Badge';
-import { Button } from '../components/common/Button';
-import { ProductCard } from '../components/products/ProductCard';
-import { ShareModal } from '../components/common/ShareModal';
-import { PriceTicker } from '../components/common/PriceTicker';
-import { RecentlyViewedSection } from '../components/home/RecentlyViewedSection';
-import { AppImage } from '../components/common/AppImage';
 import { getProductFallbackImage } from '../utils/imageUtils';
-import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection';
+import { NAV_MENUS, baseModelName } from '../utils/navMenus';
+import { useCatalog } from '../hooks/useCatalog';
+import { AppImage } from '../components/common/AppImage';
+import { ShareModal } from '../components/common/ShareModal';
+import { ProductTile, conditionLabel, productPriceText } from '../components/products/ProductTile';
+import { LazyProductReviews } from '../components/reviews/LazyProductReviews';
+
+const STORE_PHONE = '08136344061';
+const WHATSAPP_NUMBER = '2349091735644';
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]';
 
 interface ProductDetailPageProps {
   product: Product;
-  allProducts: Product[];
-  onBack: () => void;
-  onSelectProduct: (product: Product) => void;
-  onSwapThisDevice: (product: Product) => void;
   onNotifyMe: (product: Product) => void;
 }
 
-export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
-  product,
-  allProducts,
-  onBack,
-  onSelectProduct,
-  onSwapThisDevice,
-  onNotifyMe,
-}) => {
-  const [isShareOpen, setIsShareOpen] = useState(false);
-  const [smartRecommendations, setSmartRecommendations] = useState<Product[]>([]);
+/** "iPhone 17 Pro (eSIM Unlocked)" → "eSIM unlocked"; "Open Box iPhone 17 Pro Max" → "Open box". */
+function variantDetail(name: string): string {
+  const parts: string[] = [];
+  if (/^open box/i.test(name)) parts.push('Open box');
+  const paren = name.match(/\(([^)]+)\)/)?.[1];
+  if (paren) parts.push(paren.replace(/\bUnlocked\b/, 'unlocked').replace(/\bLocked\b/, 'locked'));
+  return parts.join(', ');
+}
 
-  const hasStorageOptions = Boolean(product.storageOptions && product.storageOptions.length > 0);
-  const [selectedStorageIndex, setSelectedStorageIndex] = useState(() => {
-    if (product.storageOptions && product.storage) {
-      const idx = product.storageOptions.findIndex((o) => o.storage === product.storage);
-      return idx >= 0 ? idx : 0;
-    }
-    return 0;
+function SpecRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-6 py-3.5 border-b border-black/[0.08] dark:border-white/[0.12] text-[15px]">
+      <dt className="text-[#6E6E73] dark:text-[#86868B] shrink-0">{label}</dt>
+      <dd className="text-right text-[#1D1D1F] dark:text-[#F5F5F7]">{value}</dd>
+    </div>
+  );
+}
+
+export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, onNotifyMe }) => {
+  const catalog = useCatalog();
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [recommendations, setRecommendations] = useState<Product[]>([]);
+  const [imageIndex, setImageIndex] = useState(0);
+
+  const options = product.storageOptions ?? [];
+  const [selected, setSelected] = useState(() => {
+    const idx = options.findIndex((o) => o.storage === product.storage);
+    return idx >= 0 ? idx : 0;
   });
 
+  const menu = NAV_MENUS.find((m) => m.matches(product));
+  const images = product.images?.length ? product.images : [product.image];
+
+  // History-based picks need localStorage, so they're worked out after mount.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (product?.id) {
-      addRecentlyViewed(product.id);
-      // Generate smart suggestions based on viewed product & user history
-      const recommendations = getSmartRecommendations(allProducts, product, 4);
-      setSmartRecommendations(recommendations);
+    addRecentlyViewed(product.id);
+    setRecommendations(getSmartRecommendations(catalog, product, 4));
+  }, [product, catalog]);
 
-      if (product.storageOptions && product.storage) {
-        const idx = product.storageOptions.findIndex((o) => o.storage === product.storage);
-        setSelectedStorageIndex(idx >= 0 ? idx : 0);
-      } else {
-        setSelectedStorageIndex(0);
-      }
-    }
-  }, [product, allProducts]);
+  // Other listings of the same model: different condition, SIM type or open box.
+  const variants = useMemo(() => {
+    if (!menu) return [];
+    const model = baseModelName(product.name).toLowerCase();
+    return catalog.filter(
+      (p) => menu.matches(p) && p.status !== 'out-of-stock' && baseModelName(p.name).toLowerCase() === model
+    );
+  }, [catalog, menu, product.name]);
 
-  const activeOption = hasStorageOptions && product.storageOptions ? product.storageOptions[selectedStorageIndex] : null;
+  const activeOption = options[selected];
   const activePrice = activeOption?.price ?? product.price;
   const activeStorage = activeOption?.storage ?? product.storage;
-  const activeBadge = activeOption?.badge ?? product.badge;
+  const activeStatus = activeOption?.status ?? product.status;
+  const unavailable = activeStatus === 'coming-soon' || activeStatus === 'out-of-stock';
+  const condition = product.conditionType ?? product.condition;
+  const isBrandNew = condition === 'Brand New';
 
-  const currentConfiguredProduct: Product = {
-    ...product,
-    storage: activeStorage,
-    price: activePrice,
-    badge: activeBadge,
-  };
+  const configured: Product = { ...product, storage: activeStorage, price: activePrice, status: activeStatus };
+  const priceText =
+    typeof activePrice === 'number' || (typeof activePrice === 'string' && /\d/.test(activePrice))
+      ? formatCurrency(activePrice)
+      : 'Price on request';
 
-  const isBrandNew =
-    product.conditionType === 'Brand New' || product.condition === 'Brand New';
+  // Opens the swap estimator with this phone already chosen as the upgrade.
+  const swapHref = `/swap?${new URLSearchParams({
+    targetBrand: product.brand,
+    targetDevice: product.name,
+    ...(activeStorage ? { targetStorage: activeStorage } : {}),
+    ...(product.conditionType ? { targetCondition: product.conditionType } : {}),
+  }).toString()}`;
 
-  const orderMessage = `Hello iMart Devices, I am interested in purchasing:%0A%0A📱 *Device:* ${product.name}%0A🏷️ *Price:* ${activePrice ? formatCurrency(activePrice) : 'N/A'
-    }%0A📦 *Condition:* ${product.conditionType || product.condition || 'UK Used'
-    }%0A💾 *Storage:* ${activeStorage || 'Standard'
-    }%0A%0AIs this currently available at your store?`;
+  const orderMessage = encodeURIComponent(
+    `Hello iMart Devices, I'd like to order:\n\nDevice: ${product.name}\nStorage: ${activeStorage || 'Standard'}\nCondition: ${condition || 'UK Used'}\nPrice: ${priceText}\n\nIs it available?`
+  );
+  const orderUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${orderMessage}`;
 
-  const orderWhatsAppUrl = `https://wa.me/2349091735644?text=${orderMessage}`;
+  // SIM type is written in different places per listing: name, badge, description or highlights.
+  const simText = [product.name, product.badge, product.description, ...(product.highlights ?? [])].join(' ');
+
+  const thirdSpec =
+    product.category === 'iphone'
+      ? {
+          label: 'SIM',
+          value: /physical/i.test(simText)
+            ? 'Physical SIM + eSIM'
+            : /esim/i.test(simText)
+              ? 'eSIM only'
+              : 'Factory unlocked',
+        }
+      : product.category === 'laptop'
+        ? {
+            label: 'Chip',
+            value: product.model.includes('M3') ? 'Apple M3' : product.model.includes('M2') ? 'Apple M2' : 'See description',
+          }
+        : product.category === 'accessories'
+          ? { label: 'Connectivity', value: 'Bluetooth' }
+          : { label: 'Network', value: '5G' };
 
   return (
-    <div className="pt-24 pb-20 min-h-screen w-full bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        {/* Navigation Breadcrumb & Back Button & Share */}
-        <div className="flex items-center justify-between gap-3 mb-8">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onBack}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-normal text-rose-900 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition-all cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Products</span>
-            </button>
-            <span className="text-xs text-slate-400">/</span>
-            <span className="text-xs font-normal text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {product.brand}
-            </span>
-            <span className="text-xs text-slate-400 hidden sm:inline">/</span>
-            <span className="text-xs font-normal text-slate-800 dark:text-slate-200 truncate max-w-[160px] sm:max-w-none hidden sm:inline">
+    <div className="apple-type pt-12 pb-24 min-h-screen w-full bg-white dark:bg-black text-[#1D1D1F] dark:text-[#F5F5F7]">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        {/* Breadcrumb and share */}
+        <div className="pt-6 flex items-center justify-between gap-4 text-sm">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 min-w-0 text-[#6E6E73] dark:text-[#86868B]">
+            <Link href={menu?.href ?? '/'} className={`hover:text-[#7A0C2E] dark:hover:text-[#FDA4AF] rounded-sm shrink-0 ${focusRing}`}>
+              {menu?.label ?? 'Home'}
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate text-[#1D1D1F] dark:text-[#F5F5F7]" aria-current="page">
               {product.name}
             </span>
-          </div>
-
+          </nav>
           <button
+            type="button"
             onClick={() => setIsShareOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-rose-900 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-800 transition-all cursor-pointer shadow-sm"
-            title="Share Device Link & Preview"
+            className={`shrink-0 inline-flex items-center gap-1.5 text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline rounded-sm cursor-pointer ${focusRing}`}
           >
-            <Share2 className="w-4 h-4 text-rose-800 dark:text-rose-400" />
-            <span>Share Device</span>
+            <Share2 className="w-4 h-4" strokeWidth={1.75} />
+            Share
           </button>
         </div>
 
-        {/* Main Product Showcase Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 mb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Left Column: Image & Assurance Badges (5 cols) */}
-            <div className="lg:col-span-5 flex flex-col gap-6">
-              {/* Image Container */}
-              <div className="relative w-full h-80 sm:h-96 rounded-xl bg-gradient-to-b from-slate-100 to-slate-50 dark:from-slate-800/80 dark:to-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-6 flex items-center justify-center overflow-hidden group">
-                <div className="absolute top-4 left-4 flex flex-wrap gap-2 z-10">
-                  <Badge variant={isBrandNew ? 'rose' : 'secondary'} size="sm" className="font-normal">
-                    {product.conditionType || product.condition || 'UK Used'}
-                  </Badge>
-                  {activeBadge && (
-                    <Badge variant="warning" size="sm" className="font-normal">
-                      {activeBadge}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="relative w-full h-full">
-                  <AppImage
-                    src={product.image}
-                    fallbackSrc={getProductFallbackImage(product.category, product.brand)}
-                    alt={product.name}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 480px"
-                    className="object-contain group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              </div>
-
-              {/* Verified Trust Assurances */}
-              <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-3.5">
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-normal text-slate-900 dark:text-white">
-                      100% Verified Authentic Hardware
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                      Clean IMEI, non-blacklisted, and fully factory unlocked.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Truck className="w-5 h-5 text-rose-800 dark:text-rose-400 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-normal text-slate-900 dark:text-white">
-                      Fast Lagos Delivery &amp; Nationwide Waybill
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                      Same-day doorstep delivery within Lagos and secured interstate dispatch.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-xs font-normal text-slate-900 dark:text-white">
-                      In-Store Inspection &amp; Pickup
-                    </h4>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
-                      41B Adejoke Plaza, Oshitelu St, Computer Village, Ikeja, Lagos.
-                    </p>
-                  </div>
-                </div>
-              </div>
+        <div className="mt-6 grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
+          {/* Image */}
+          <div className="lg:sticky lg:top-20">
+            <div className="relative aspect-square w-full overflow-hidden rounded-[28px] bg-[#F5F5F7] dark:bg-[#1D1D1F]">
+              <AppImage
+                src={images[imageIndex]}
+                fallbackSrc={getProductFallbackImage(product.category, product.brand)}
+                alt={product.name}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 620px"
+                className="object-cover"
+              />
             </div>
-
-            {/* Right Column: Device Title, Specs, Highlights & Direct Action (7 cols) */}
-            <div className="lg:col-span-7 flex flex-col justify-between h-full space-y-6">
-              <div>
-
-                <div className="flex items-center gap-2 text-xs font-normal text-rose-900 dark:text-rose-400 mb-2 uppercase tracking-wider">
-                  <span>{product.brand}</span>
-                  {activeStorage && (
-                    <>
-                      <span>•</span>
-                      <span>{activeStorage}</span>
-                    </>
-                  )}
-                  <span>•</span>
-                  <span>{product.category}</span>
-                </div>
-
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal font-heading text-slate-900 dark:text-white leading-tight">
-                  {product.name}
-                </h1>
-
-                {/* Storage Capacity Selection */}
-                {hasStorageOptions && product.storageOptions && product.storageOptions.length > 0 && (
-                  <div className="mt-5 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
-                    <span className="text-[11px] font-normal uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2.5">
-                      Select Storage Capacity:
-                    </span>
-                    <div className="flex flex-wrap gap-2.5">
-                      {product.storageOptions.map((opt, idx) => {
-                        const isSelected = idx === selectedStorageIndex;
-                        return (
-                          <button
-                            key={opt.storage + '-' + idx}
-                            type="button"
-                            onClick={() => setSelectedStorageIndex(idx)}
-                            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all flex items-center gap-2 cursor-pointer ${isSelected
-                              ? 'bg-rose-900 text-white shadow-md ring-2 ring-rose-900/50'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-rose-400 dark:hover:border-rose-700'
-                              }`}
-                          >
-                            <span>{opt.storage}</span>
-                            <span className={`text-[11px] ${isSelected ? 'text-rose-200' : 'text-slate-400 dark:text-slate-500'}`}>
-                              ({formatCurrency(opt.price)})
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Price Section with Rolling PriceTicker */}
-                <div className="mt-4 p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-normal text-rose-950/70 dark:text-rose-300 uppercase tracking-wider block">
-                      Store Offer Price {activeStorage ? `(${activeStorage})` : ''}
-                    </span>
-                    <div className="text-2xl sm:text-3xl font-normal font-heading text-rose-950 dark:text-rose-200">
-                      <PriceTicker value={activePrice} />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-xs font-normal">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      In Stock &amp; Ready for Delivery
-                    </span>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-4 font-normal">
-                  {product.description}
-                </p>
+            {images.length > 1 && (
+              <div className="mt-3 flex gap-2" role="group" aria-label="Product photos">
+                {images.map((src, i) => (
+                  <button
+                    key={src + i}
+                    type="button"
+                    onClick={() => setImageIndex(i)}
+                    aria-label={`Show photo ${i + 1}`}
+                    aria-pressed={i === imageIndex}
+                    className={`relative w-16 h-16 overflow-hidden rounded-xl border-2 cursor-pointer ${focusRing} ${
+                      i === imageIndex ? 'border-[#7A0C2E] dark:border-[#FDA4AF]' : 'border-transparent'
+                    }`}
+                  >
+                    <AppImage src={src} alt="" fill sizes="64px" className="object-cover" />
+                  </button>
+                ))}
               </div>
+            )}
+          </div>
 
-              {/* Technical Specifications Grid */}
-              <div className="border-t border-b border-slate-100 dark:border-slate-800 py-6">
-                <h3 className="text-xs font-normal uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-rose-900 dark:text-rose-400" />
-                  <span>Device Specifications</span>
-                </h3>
+          {/* Buying column */}
+          <div>
+            <p className="text-sm text-[#7A0C2E] dark:text-[#FDA4AF]">
+              {activeStatus === 'coming-soon'
+                ? 'Coming soon'
+                : activeStatus === 'out-of-stock'
+                  ? 'Out of stock'
+                  : conditionLabel(condition)}
+            </p>
+            <h1 className="mt-1 text-[32px] md:text-[48px] font-semibold leading-[1.08] tracking-[-0.015em]">
+              {product.name}
+            </h1>
+            <p className="mt-3 text-[21px] md:text-[24px] tracking-[-0.01em]" aria-live="polite">
+              {priceText}
+            </p>
+            {product.description && (
+              <p className="mt-4 text-[17px] leading-relaxed text-[#6E6E73] dark:text-[#86868B]">{product.description}</p>
+            )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      Storage
-                    </span>
-                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                      {activeStorage || 'Standard Capacity'}
-                    </span>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      Condition
-                    </span>
-                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                      {product.conditionType || product.condition || 'UK Used Grade A+'}
-                    </span>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      {product.category === 'laptop' ? 'Battery Performance' : 'Battery Health'}
-                    </span>
-                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200 flex items-center gap-1">
-                      <BatteryCharging className="w-3.5 h-3.5 text-emerald-500" />
-                      {product.category === 'laptop'
-                        ? 'All-Day Battery / Tested'
-                        : isBrandNew
-                          ? '100% Factory'
-                          : '85% – 100% Tested'}
-                    </span>
-                  </div>
-
-                  {/* SIM & Network - Only for iPhones */}
-                  {product.category === 'iphone' ? (
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                      <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                        SIM &amp; Network
-                      </span>
-                      <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                        {product.name.includes('Physical')
-                          ? 'Physical SIM + eSIM'
-                          : product.badge?.includes('eSIM')
-                            ? 'eSIM Unlocked'
-                            : 'Factory Unlocked / eSIM'}
-                      </span>
-                    </div>
-                  ) : product.category === 'laptop' ? (
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                      <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                        Processor / Chip
-                      </span>
-                      <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                        {product.model.includes('M3')
-                          ? 'Apple M3 3nm Chip'
-                          : product.model.includes('M2')
-                            ? 'Apple M2 Silicon'
-                            : 'High-Performance CPU'}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                      <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                        Connectivity
-                      </span>
-                      <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                        {product.category === 'accessories'
-                          ? 'Bluetooth Wireless'
-                          : '5G / Dual Connectivity'}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      Warranty
-                    </span>
-                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                      {isBrandNew ? '1 Year Warranty' : 'Testing Warranty Included'}
-                    </span>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <span className="text-[10px] uppercase font-normal text-slate-400 block">
-                      Brand Origin
-                    </span>
-                    <span className="text-xs font-normal text-slate-800 dark:text-slate-200">
-                      Original {product.brand}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Highlights List */}
-              {product.highlights && product.highlights.length > 0 && (
-                <div>
-                  <h3 className="text-xs font-normal uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                    {product.category === 'laptop' ? (
-                      <Laptop className="w-4 h-4 text-rose-900 dark:text-rose-400" />
-                    ) : (
-                      <Smartphone className="w-4 h-4 text-rose-900 dark:text-rose-400" />
-                    )}
-                    <span>Key Features &amp; Performance Highlights</span>
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {product.highlights.map((highlight, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 font-normal"
+            {options.length > 1 && (
+              <fieldset className="mt-10">
+                <legend className="text-[21px] font-semibold tracking-[-0.01em]">Storage</legend>
+                <div className="mt-4 grid gap-3">
+                  {options.map((opt, i) => {
+                    const isSelected = i === selected;
+                    const soon = opt.status === 'coming-soon' || opt.status === 'out-of-stock';
+                    return (
+                      <label
+                        key={opt.storage + i}
+                        className={`flex items-center justify-between gap-4 rounded-2xl px-5 py-4 cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#7A0C2E] ${
+                          isSelected
+                            ? 'border-2 border-[#7A0C2E] dark:border-[#FDA4AF] px-[19px] py-[15px]'
+                            : 'border border-[#D2D2D7] dark:border-[#424245] hover:border-[#86868B]'
+                        }`}
                       >
-                        <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />
-                        <span>{highlight}</span>
-                      </div>
-                    ))}
-                  </div>
+                        <input
+                          type="radio"
+                          name="storage"
+                          value={opt.storage}
+                          checked={isSelected}
+                          onChange={() => setSelected(i)}
+                          className="sr-only"
+                        />
+                        <span className="text-[17px] font-semibold">{opt.storage}</span>
+                        <span className="text-sm text-[#6E6E73] dark:text-[#86868B] text-right">
+                          {soon ? 'Coming soon' : formatCurrency(opt.price) === 'TBD' ? 'Price on request' : formatCurrency(opt.price)}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
-              )}
+              </fieldset>
+            )}
 
-              {/* Package In-The-Box */}
-              <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-3">
-                <Package className="w-5 h-5 text-slate-500 shrink-0" />
-                <div className="text-xs">
-                  <span className="font-normal text-slate-900 dark:text-white">
-                    What's in the Box:
-                  </span>
-                  <span className="text-slate-600 dark:text-slate-400 ml-1.5 font-normal">
-                    {product.name} Device, Fast-Charging Cable, Official Purchase Invoice &amp; Testing Warranty Card.
-                  </span>
-                </div>
+            {variants.length > 1 && (
+              <div className="mt-10">
+                <h2 className="text-[21px] font-semibold tracking-[-0.01em]">Other options for this model</h2>
+                <ul className="mt-4 grid gap-3">
+                  {variants.map((v) => {
+                    const current = v.id === product.id;
+                    const detail = variantDetail(v.name);
+
+                    return (
+                      <li key={v.id}>
+                        <Link
+                          href={`/products/${v.id}`}
+                          aria-current={current ? 'page' : undefined}
+                          className={`flex items-center justify-between gap-4 rounded-2xl px-5 py-4 transition-colors ${focusRing} ${
+                            current
+                              ? 'border-2 border-[#7A0C2E] dark:border-[#FDA4AF] px-[19px] py-[15px]'
+                              : 'border border-[#D2D2D7] dark:border-[#424245] hover:border-[#86868B]'
+                          }`}
+                        >
+                          <span>
+                            <span className="block text-[17px] font-semibold">
+                              {conditionLabel(v.conditionType ?? v.condition)}
+                            </span>
+                            {detail && (
+                              <span className="block text-sm text-[#6E6E73] dark:text-[#86868B]">{detail}</span>
+                            )}
+                          </span>
+                          <span className="text-sm text-[#6E6E73] dark:text-[#86868B] text-right shrink-0">
+                            {productPriceText(v)}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
+            )}
 
-              {/* Action Buttons Block */}
-              <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
+            {/* Actions */}
+            <div className="mt-10 grid gap-3">
+              {unavailable ? (
+                <button
+                  type="button"
+                  onClick={() => onNotifyMe(configured)}
+                  className={`w-full rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] text-white py-3.5 text-[17px] transition-colors cursor-pointer ${focusRing}`}
+                >
+                  Notify me when it&apos;s available
+                </button>
+              ) : (
                 <a
-                  href={orderWhatsAppUrl}
+                  href={orderUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex"
+                  className={`w-full text-center rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] text-white py-3.5 text-[17px] transition-colors ${focusRing}`}
                 >
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    className="w-full h-12 bg-emerald-600 hover:bg-emerald-500 text-white font-normal justify-center px-3"
-                    leftIcon={<MessageSquare className="w-4 h-4 shrink-0" />}
-                  >
-                    Place Order
-                  </Button>
+                  Order on WhatsApp
                 </a>
-
-                <div className="w-full flex">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="w-full h-12 font-normal justify-center px-3 border-rose-900 dark:border-rose-700 text-rose-900 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                    leftIcon={<RefreshCw className="w-4 h-4 shrink-0" />}
-                    onClick={() => onSwapThisDevice(currentConfiguredProduct)}
-                  >
-                    Swap
-                  </Button>
-                </div>
-
-                <a href="tel:08136344061" className="w-full flex">
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="w-full h-12 font-normal justify-center px-3"
-                    leftIcon={<Phone className="w-4 h-4 shrink-0" />}
-                  >
-                    Call Store
-                  </Button>
+              )}
+              <Link
+                href={swapHref}
+                className={`w-full text-center rounded-full border border-[#7A0C2E] text-[#7A0C2E] hover:bg-[#7A0C2E] hover:text-white dark:border-[#FDA4AF] dark:text-[#FDA4AF] dark:hover:bg-[#FDA4AF] dark:hover:text-black py-3.5 text-[17px] transition-colors ${focusRing}`}
+              >
+                Swap your phone toward this
+              </Link>
+              <p className="pt-1 text-center text-sm text-[#6E6E73] dark:text-[#86868B]">
+                Prefer to talk?{' '}
+                <a href={`tel:${STORE_PHONE}`} className={`text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline rounded-sm ${focusRing}`}>
+                  Call the store on {STORE_PHONE}
                 </a>
-              </div>
+              </p>
             </div>
-          </div>
-        </div>
 
-        {/* Customer Feedback & Reviews Section */}
-        <ProductReviewsSection product={currentConfiguredProduct} />
-
-        {/* Smart Recommendations Section */}
-        {smartRecommendations.length > 0 && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <span className="text-xs font-normal uppercase tracking-wider text-rose-900 dark:text-rose-400 block mb-0.5">
-                  Suggested For You
+            {/* Pickup and delivery */}
+            <ul className="mt-10 grid gap-4 text-[15px]">
+              <li className="flex gap-3">
+                <MapPin className="w-5 h-5 shrink-0 text-[#6E6E73]" strokeWidth={1.75} />
+                <span>
+                  <span className="block font-semibold">Pick up and inspect in store</span>
+                  <span className="text-[#6E6E73] dark:text-[#86868B]">41B Adejoke Plaza, Computer Village, Ikeja</span>
                 </span>
-                <h3 className="text-2xl font-normal font-heading text-slate-900 dark:text-white">
-                  You Might Also Like
-                </h3>
-              </div>
-            </div>
+              </li>
+              <li className="flex gap-3">
+                <Truck className="w-5 h-5 shrink-0 text-[#6E6E73]" strokeWidth={1.75} />
+                <span>
+                  <span className="block font-semibold">Delivery</span>
+                  <span className="text-[#6E6E73] dark:text-[#86868B]">Same-day within Lagos, waybill nationwide</span>
+                </span>
+              </li>
+            </ul>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-              {smartRecommendations.map((p) => (
-                <div key={p.id} className="w-full h-full flex">
-                  <ProductCard
-                    product={p}
-                    onSelectProduct={onSelectProduct}
-                    onNotifyMe={onNotifyMe}
-                    className="w-full h-full"
-                  />
-                </div>
-              ))}
-            </div>
+            {/* Details */}
+            <h2 className="mt-12 text-[21px] font-semibold tracking-[-0.01em]">Details</h2>
+            <dl className="mt-2">
+              <SpecRow label="Condition" value={conditionLabel(condition) || 'UK used'} />
+              {activeStorage && <SpecRow label="Storage" value={activeStorage} />}
+              <SpecRow
+                label="Battery"
+                value={product.category === 'laptop' ? 'Tested in store' : isBrandNew ? '100%, factory new' : '85% to 100%, tested'}
+              />
+              <SpecRow label={thirdSpec.label} value={thirdSpec.value} />
+              <SpecRow label="Warranty" value={isBrandNew ? '1 year' : 'Testing warranty included'} />
+              <SpecRow label="In the box" value="Device, charging cable, purchase invoice, warranty card" />
+            </dl>
+
+            {product.highlights && product.highlights.length > 0 && (
+              <>
+                <h2 className="mt-12 text-[21px] font-semibold tracking-[-0.01em]">Highlights</h2>
+                <ul className="mt-3 grid gap-2 text-[15px] list-disc pl-5 marker:text-[#86868B]">
+                  {product.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
-        )}
-        {/* Recently Viewed Devices (excluding current product) */}
-        <div className="mt-12">
-          <RecentlyViewedSection
-            currentProductId={product.id}
-            onSelectProduct={onSelectProduct}
-            onNotifyMe={onNotifyMe}
-          />
         </div>
 
-        {/* Share Product Modal */}
-        <ShareModal
-          isOpen={isShareOpen}
-          onClose={() => setIsShareOpen(false)}
-          product={currentConfiguredProduct}
-        />
+        {/* Reviews load when scrolled near */}
+        <div className="mt-24">
+          <LazyProductReviews product={configured} />
+        </div>
+
+        {recommendations.length > 0 && (
+          <section aria-labelledby="recs-title" className="mt-24">
+            <h2 id="recs-title" className="text-[32px] md:text-[40px] font-semibold leading-[1.1] tracking-[-0.015em]">
+              You might also like
+            </h2>
+            <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {recommendations.map((p) => (
+                <li key={p.id} className="flex">
+                  <ProductTile product={p} className="w-full" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
+
+      <ShareModal isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} product={configured} />
     </div>
   );
 };

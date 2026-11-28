@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { X, Star, Camera, ArrowUpDown, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { X } from 'lucide-react';
 import type { ProductReview, ReviewMedia } from '../../types/review';
 import { ReviewCard } from './ReviewCard';
+import { ReviewToolbar, applyReviewFilter, type ReviewFilter, type ReviewSort } from './ReviewToolbar';
 
 interface AllReviewsModalProps {
   isOpen: boolean;
@@ -14,166 +15,70 @@ interface AllReviewsModalProps {
   onOpenMedia: (media: ReviewMedia, review: ProductReview) => void;
 }
 
-export const AllReviewsModal: React.FC<AllReviewsModalProps> = ({
-  isOpen,
-  onClose,
-  productName,
-  reviews,
-  onOpenMedia,
-}) => {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'media' | '5' | '4' | '3'>('all');
-  const [sortBy, setSortBy] = useState<'helpful' | 'recent' | 'rating'>('helpful');
+export const AllReviewsModal: React.FC<AllReviewsModalProps> = ({ isOpen, onClose, productName, reviews, onOpenMedia }) => {
+  const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [sort, setSort] = useState<ReviewSort>('helpful');
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    }
+    if (!isOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
-  const filteredReviews = useMemo(() => {
-    let list = [...reviews];
-
-    if (activeFilter === 'media') {
-      list = list.filter((r) => r.media && r.media.length > 0);
-    } else if (activeFilter === '5') {
-      list = list.filter((r) => r.rating === 5);
-    } else if (activeFilter === '4') {
-      list = list.filter((r) => r.rating === 4);
-    } else if (activeFilter === '3') {
-      list = list.filter((r) => r.rating <= 3);
-    }
-
-    if (sortBy === 'helpful') {
-      list.sort((a, b) => b.helpfulCount - a.helpfulCount);
-    } else if (sortBy === 'recent') {
-      list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    } else if (sortBy === 'rating') {
-      list.sort((a, b) => b.rating - a.rating);
-    }
-
-    return list;
-  }, [reviews, activeFilter, sortBy]);
+  const shown = useMemo(() => applyReviewFilter(reviews, filter, sort), [reviews, filter, sort]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overscroll-none">
+    <div className="apple-type fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        className="w-full max-w-2xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="all-reviews-title"
+        initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }}
+        className="relative w-full sm:max-w-2xl max-h-[92vh] flex flex-col bg-white dark:bg-[#1D1D1F] rounded-t-[28px] sm:rounded-[28px] overflow-hidden"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 sm:px-8 sm:pt-8">
           <div>
-            <span className="text-xs font-semibold text-rose-800 dark:text-rose-400 block mb-0.5">
-              Customer reviews
-            </span>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-heading">
-              All reviews for {productName} ({reviews.length})
-            </h3>
+            <h2 id="all-reviews-title" className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              {productName} reviews
+            </h2>
+            <p className="mt-1 text-[15px] text-[#6E6E73] dark:text-[#86868B]">
+              {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'} across every listing of this model
+            </p>
           </div>
           <button
+            ref={closeRef}
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close modal"
+            aria-label="Close reviews"
+            className="shrink-0 w-9 h-9 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-center hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Filter Toolbar */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              onClick={() => setActiveFilter('all')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                activeFilter === 'all'
-                  ? 'bg-rose-900 text-white'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              All ({reviews.length})
-            </button>
-            {reviews.some((r) => r.media && r.media.length > 0) && (
-              <button
-                onClick={() => setActiveFilter('media')}
-                className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  activeFilter === 'media'
-                    ? 'bg-rose-900 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <Camera className="w-3 h-3" />
-                <span>With photos/videos ({reviews.filter((r) => r.media && r.media.length > 0).length})</span>
-              </button>
-            )}
-            {reviews.some((r) => r.rating === 5) && (
-              <button
-                onClick={() => setActiveFilter('5')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  activeFilter === '5'
-                    ? 'bg-rose-900 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                5 stars ({reviews.filter((r) => r.rating === 5).length})
-              </button>
-            )}
-            {reviews.some((r) => r.rating === 4) && (
-              <button
-                onClick={() => setActiveFilter('4')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  activeFilter === '4'
-                    ? 'bg-rose-900 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                4 stars ({reviews.filter((r) => r.rating === 4).length})
-              </button>
-            )}
-            {reviews.some((r) => r.rating <= 3) && (
-              <button
-                onClick={() => setActiveFilter('3')}
-                className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                  activeFilter === '3'
-                    ? 'bg-rose-900 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                3 stars ({reviews.filter((r) => r.rating <= 3).length})
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
-            <ArrowUpDown className="w-3.5 h-3.5" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
-            >
-              <option value="helpful">Most helpful</option>
-              <option value="recent">Most recent</option>
-              <option value="rating">Highest rating</option>
-            </select>
-          </div>
+        <div className="px-6 pb-4 sm:px-8 border-b border-black/[0.08] dark:border-white/[0.12]">
+          <ReviewToolbar reviews={reviews} filter={filter} sort={sort} onFilter={setFilter} onSort={setSort} />
         </div>
 
-        {/* Scrollable Reviews List */}
-        <div className="p-5 sm:p-6 overflow-y-auto flex-1 overscroll-contain divide-y divide-slate-100 dark:divide-slate-800">
-          {filteredReviews.length > 0 ? (
-            filteredReviews.map((r) => (
-              <ReviewCard key={r.id} review={r} onOpenMedia={onOpenMedia} />
-            ))
+        <div className="px-6 sm:px-8 overflow-y-auto overscroll-contain flex-1">
+          {shown.length > 0 ? (
+            shown.map((r) => <ReviewCard key={r.id} review={r} onOpenMedia={onOpenMedia} />)
           ) : (
-            <div className="p-8 text-center text-slate-400">
-              <p className="text-xs">No reviews matching the selected filter.</p>
-            </div>
+            <p className="py-12 text-center text-[15px] text-[#6E6E73] dark:text-[#86868B]">No reviews match this filter.</p>
           )}
         </div>
       </motion.div>

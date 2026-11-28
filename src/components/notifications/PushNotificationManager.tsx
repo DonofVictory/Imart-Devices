@@ -46,12 +46,25 @@ export const PushNotificationManager: React.FC = () => {
     const isCooldown =
       dismissedTime && Date.now() - parseInt(dismissedTime, 10) < DISMISS_COOLDOWN_MS;
 
-    // Show prompt automatically after 3.5 seconds on mobile & desktop if not granted/cooldown
+    // Ask once the visitor has engaged: scrolled about two screens, or stayed 30 seconds.
+    // This keeps it from stacking on top of the splash screen and the first-visit tour.
     if ((!hasNotificationSupport || Notification.permission === 'default') && !isCooldown) {
-      const timer = setTimeout(() => {
+      let shown = false;
+      const show = () => {
+        if (shown) return;
+        shown = true;
         setShowPrompt(true);
-      }, 3500);
-      return () => clearTimeout(timer);
+        window.removeEventListener('scroll', onScroll);
+      };
+      const onScroll = () => {
+        if (window.scrollY > window.innerHeight * 2) show();
+      };
+      const timer = setTimeout(show, 30000);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('scroll', onScroll);
+      };
     }
 
     // Listen for manual trigger from anywhere in the app (e.g. Header Bell)

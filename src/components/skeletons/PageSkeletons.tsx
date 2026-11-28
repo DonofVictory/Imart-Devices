@@ -93,33 +93,43 @@ export function HomeSkeleton() {
 
 export function SwapSkeleton() {
   return (
-    <PageFrame>
-      <HeaderCardSkeleton />
-      <SwapEstimatorSkeleton />
-    </PageFrame>
+    <div className="pt-12 pb-20 min-h-screen w-full" role="status" aria-live="polite">
+      <LoadingLabel />
+      <div className="px-4 pt-14 md:pt-20 pb-12 flex flex-col items-center gap-4">
+        <Skeleton className="h-12 w-72 max-w-full rounded-xl" />
+        <Skeleton className="h-12 w-96 max-w-full rounded-xl" />
+        <Skeleton className="h-5 w-80 max-w-full rounded-full" />
+      </div>
+      <div className="mx-auto max-w-[1100px] px-4 sm:px-6">
+        <SwapEstimatorSkeleton />
+      </div>
+    </div>
   );
 }
 
-/** The estimator card on its own: two device panels and a result bar. */
+/** The estimator on its own: progress bar, question, option tiles and summary panel. */
 export function SwapEstimatorSkeleton() {
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8" role="status" aria-live="polite">
+    <div role="status" aria-live="polite">
       <LoadingLabel />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {[0, 1].map((col) => (
-          <div key={col} className="space-y-4">
-            <Skeleton className="h-6 w-48" />
-            <Skeleton className="h-11 w-full rounded-xl" />
-            <Skeleton className="h-11 w-full rounded-xl" />
-            <div className="grid grid-cols-3 gap-3">
-              <Skeleton className="h-10 rounded-lg" />
-              <Skeleton className="h-10 rounded-lg" />
-              <Skeleton className="h-10 rounded-lg" />
-            </div>
-          </div>
+      <Skeleton className="h-4 w-40 rounded-full" />
+      <div className="mt-3 grid grid-cols-4 gap-1.5">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-1 rounded-full" />
         ))}
       </div>
-      <Skeleton className="h-14 w-full sm:w-64 rounded-xl mt-8" />
+      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 lg:gap-14">
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-3/4 rounded-xl" />
+          <Skeleton className="h-5 w-1/2 rounded-full" />
+          <div className="pt-4 grid grid-cols-3 gap-3 max-w-md">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+        <Skeleton className="hidden lg:block h-64 rounded-[22px]" />
+      </div>
     </div>
   );
 }
@@ -152,39 +162,25 @@ export function ContactSkeleton() {
 
 export function ProductDetailSkeleton() {
   return (
-    <div className="pt-24 pb-20 min-h-screen w-full" role="status" aria-live="polite">
+    <div className="pt-12 pb-20 min-h-screen w-full" role="status" aria-live="polite">
       <LoadingLabel />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="flex items-center justify-between gap-3 mb-8">
-          <Skeleton className="h-8 w-40 rounded-lg" />
-          <Skeleton className="h-8 w-32 rounded-lg" />
-        </div>
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 mb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-6">
-              <Skeleton className="w-full h-80 sm:h-96 rounded-xl" />
-              <div className="grid grid-cols-3 gap-3">
-                <Skeleton className="h-16 rounded-lg" />
-                <Skeleton className="h-16 rounded-lg" />
-                <Skeleton className="h-16 rounded-lg" />
-              </div>
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <Skeleton className="mt-6 h-4 w-48 rounded-full" />
+        <div className="mt-6 grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-10 lg:gap-16">
+          <Skeleton className="aspect-square w-full rounded-[28px]" />
+          <div className="space-y-4">
+            <Skeleton className="h-4 w-20 rounded-full" />
+            <Skeleton className="h-12 w-4/5 rounded-xl" />
+            <Skeleton className="h-7 w-40 rounded-lg" />
+            <Skeleton className="h-4 w-full rounded-full" />
+            <Skeleton className="h-4 w-5/6 rounded-full" />
+            <div className="pt-6 space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-14 w-full rounded-2xl" />
+              ))}
             </div>
-            <div className="lg:col-span-7 space-y-5">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-10 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <div className="flex gap-2 pt-2">
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <Skeleton key={i} className="h-9 w-20 rounded-md" />
-                ))}
-              </div>
-              <Skeleton className="h-10 w-48" />
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <Skeleton className="h-12 w-full sm:w-56 rounded-xl" />
-                <Skeleton className="h-12 w-full sm:w-44 rounded-xl" />
-              </div>
-            </div>
+            <Skeleton className="mt-6 h-12 w-full rounded-full" />
+            <Skeleton className="h-12 w-full rounded-full" />
           </div>
         </div>
       </div>
@@ -194,17 +190,19 @@ export function ProductDetailSkeleton() {
 
 export function CollectionSkeleton() {
   return (
-    <div className="pt-24 pb-20 min-h-screen w-full" role="status" aria-live="polite">
+    <div className="pt-12 pb-20 min-h-screen w-full" role="status" aria-live="polite">
       <LoadingLabel />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <Skeleton className="h-8 w-40 rounded-lg mb-6" />
-        <div className="space-y-3 mb-8">
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-4 w-1/2" />
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <Skeleton className="mt-12 md:mt-16 h-14 w-56 rounded-xl" />
+        <Skeleton className="mt-4 h-5 w-96 max-w-full rounded-full" />
+        <div className="mt-10 flex gap-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-9 w-28 rounded-full" />
+          ))}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <ProductSkeletonCard key={i} />
+            <Skeleton key={i} className="aspect-[3/4] w-full rounded-[22px]" />
           ))}
         </div>
       </div>

@@ -9,7 +9,6 @@ import { Footer } from './Footer';
 import { NotifyModal } from '../common/NotifyModal';
 import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
 import { PushNotificationManager } from '../notifications/PushNotificationManager';
-import { AmbientCursorSpotlight } from './AmbientCursorSpotlight';
 import { SplashScreen } from '../splash/SplashScreen';
 import type { Product } from '../../types/product';
 
@@ -104,7 +103,7 @@ export function AppShell({ children }: AppShellProps) {
   const isAdminRoute = pathname?.startsWith('/admin');
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden relative bg-slate-50 dark:bg-[#0B0914] text-slate-900 dark:text-slate-100 font-sans selection:bg-rose-800 selection:text-white transition-colors duration-300">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden relative bg-white dark:bg-black text-slate-900 dark:text-slate-100 font-sans selection:bg-rose-800 selection:text-white transition-colors duration-300">
       {/* Responsive Navigation Header (Hidden on Admin portal to prevent overlay) */}
       {!isAdminRoute && (
         <Navbar
@@ -144,9 +143,6 @@ export function AppShell({ children }: AppShellProps) {
         ) : (
           <ChatLauncher onOpen={() => setIsChatLoaded(true)} onPreload={() => void loadChatWidget()} />
         ))}
-
-      {/* GSAP Ambient Cursor Spotlight */}
-      <AmbientCursorSpotlight />
 
       {/* Cinematic GSAP Animated Splash Screen */}
       {!isAdminRoute && <SplashScreen />}

@@ -300,6 +300,19 @@ export function getAvailableStorageOptionsForDevice(deviceName: string): string[
   return ['64GB', '128GB', '256GB'];
 }
 
+/** "Open Box iPhone 17 Pro Max 256GB (eSIM Unlocked)" → "iphone 17 pro max" */
+function baseOf(name: string): string {
+  return name
+    .replace(/\(.*?\)/g, '')
+    .replace(/^open box\s+/i, '')
+    .replace(/\b\d+\s?(gb|tb)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+const detailOf = (name: string) => name.match(/\(([^)]+)\)/)?.[1]?.toLowerCase() ?? '';
+
 export function findMatchingTargetDevice(
   brand?: string,
   device?: string,
@@ -308,15 +321,25 @@ export function findMatchingTargetDevice(
 ): TargetDeviceOption | undefined {
   if (!device && !brand) return undefined;
 
-  return TARGET_DEVICES.find((t) => {
+  const candidates = TARGET_DEVICES.filter((t) => {
     if (brand && t.brand.toLowerCase() !== brand.toLowerCase()) return false;
     if (conditionType && t.conditionType.toLowerCase() !== conditionType.toLowerCase()) return false;
     if (storage && t.storage.toLowerCase() !== storage.toLowerCase()) return false;
-    if (device) {
-      const devLower = device.toLowerCase();
-      const nameLower = t.name.toLowerCase();
-      return nameLower.includes(devLower) || devLower.includes(nameLower);
-    }
     return true;
+  });
+  if (!device) return candidates[0];
+
+  // Exact model first, so "iPhone 17 Pro" never lands on "iPhone 17 Pro Max".
+  const wanted = baseOf(device);
+  const exact = candidates.filter((t) => baseOf(t.name) === wanted);
+  if (exact.length) {
+    const detail = detailOf(device) || (/^open box/i.test(device) ? 'open box' : '');
+    return (detail && exact.find((t) => detailOf(t.name) === detail)) || exact[0];
+  }
+
+  const devLower = device.toLowerCase();
+  return candidates.find((t) => {
+    const nameLower = t.name.toLowerCase();
+    return nameLower.includes(devLower) || devLower.includes(nameLower);
   });
 }
