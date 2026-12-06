@@ -47,7 +47,7 @@ export const PushNotificationManager: React.FC = () => {
       dismissedTime && Date.now() - parseInt(dismissedTime, 10) < DISMISS_COOLDOWN_MS;
 
     // Ask once the visitor has engaged: scrolled about two screens, or stayed 30 seconds.
-    // This keeps it from stacking on top of the splash screen and the first-visit tour.
+    // This keeps it from stacking on top of the splash screen.
     if ((!hasNotificationSupport || Notification.permission === 'default') && !isCooldown) {
       let shown = false;
       const show = () => {

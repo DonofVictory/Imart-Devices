@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { SectionLink } from './SectionLink';
@@ -14,13 +14,12 @@ import { NAV_MENUS, latestModels, conditionsInStock, type NavMenuKey, type NavMe
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
   activeSection: string;
-  onStartTour?: () => void;
 }
 
 const OPEN_DELAY_MS = 120;
 const CLOSE_DELAY_MS = 90;
 
-export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onStartTour }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const products = useCatalog();
@@ -277,18 +276,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onStartTour }) => {
 
             {/* Desktop utilities */}
             <div className="nav-desktop-only items-center gap-1 shrink-0" onMouseEnter={hoverClose}>
-              {onStartTour && (
-                <button
-                  id="nav-tour-btn"
-                  type="button"
-                  onClick={onStartTour}
-                  aria-label="Take a quick tour of the site"
-                  title="Quick tour"
-                  className="w-9 h-9 flex items-center justify-center rounded-full text-[#1D1D1F]/80 dark:text-[#F5F5F7]/80 hover:text-[#1D1D1F] dark:hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF] cursor-pointer"
-                >
-                  <HelpCircle className="w-[17px] h-[17px]" strokeWidth={1.75} />
-                </button>
-              )}
               <div id="nav-theme-toggle">
                 <ThemeToggle variant="plain" />
               </div>
@@ -405,21 +392,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onStartTour }) => {
                         Swap
                       </Link>
                     </li>
-                    {onStartTour && (
-                      <li className="mt-8">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAll();
-                            onStartTour();
-                          }}
-                          className="flex items-center gap-2 text-sm text-[#6E6E73] dark:text-[#86868B] rounded-sm focus-visible:outline-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF] cursor-pointer"
-                        >
-                          <HelpCircle className="w-4 h-4" strokeWidth={1.75} />
-                          Take a quick tour
-                        </button>
-                      </li>
-                    )}
                   </motion.ul>
                 ) : (
                   <motion.div

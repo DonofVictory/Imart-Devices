@@ -158,7 +158,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 620px"
-                className="object-cover"
+                className="object-cover object-[50%_70%]"
               />
             </div>
             {images.length > 1 && (
@@ -174,7 +174,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                       i === imageIndex ? 'border-[#7A0C2E] dark:border-[#FDA4AF]' : 'border-transparent'
                     }`}
                   >
-                    <AppImage src={src} alt="" fill sizes="64px" className="object-cover" />
+                    <AppImage src={src} alt="" fill sizes="64px" className="object-cover object-[50%_70%]" />
                   </button>
                 ))}
               </div>

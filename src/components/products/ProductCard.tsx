@@ -40,9 +40,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const sheenRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<TiltControls | null>(null);
 
-  // The tilt is set up on first mouse hover rather than when the card mounts,
-  // so a page full of cards no longer pays that cost before it can appear.
-  // Touch screens never hover, so they skip it entirely.
   const getTilt = (): TiltControls | null => {
     if (tiltRef.current) return tiltRef.current;
     const card = cardRef.current;

@@ -172,7 +172,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1735000,
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/Brand-new-17PM.jpg",
     "description": "Brand new non-active iPhone 17 Pro Max in Silver edition with dual SIM setup (Physical SIM + eSIM). Sealed box.",
     "badge": "Flagship Sealed",
     "highlights": [
@@ -202,7 +202,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1755000,
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/Brand-new-17pro.jpg",
     "description": "Brand new non-active iPhone 17 Pro 256GB with Physical SIM + eSIM support in Silver finish.",
     "badge": "Brand New",
     "highlights": [
@@ -231,7 +231,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1290000,
     "status": "available",
-    "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
+    "image": "/images/Brand-new-air.jpg",
     "description": "Ultra-thin Brand New Non-Active iPhone Air 256GB eSIM Unlocked.",
     "badge": "Ultra Thin",
     "highlights": [
@@ -259,7 +259,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1190000,
     "status": "available",
-    "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
+    "image": "/images/Brand-new-air.jpg",
     "description": "Brand New active condition iPhone Air 256GB eSIM Unlocked.",
     "badge": "Special Offer",
     "highlights": [
@@ -454,7 +454,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Good Deal",
     "price": 920000,
     "status": "available",
-    "image": "/images/IPhone_15_pro_max.png",
+    "image": "/images/Uk-used-15PM.jpg",
     "description": "Special value deal on UK Used iPhone 15 Pro Max 256GB Physical SIM + eSIM. 100% tested and verified with warranty.",
     "badge": "Good Deal",
     "highlights": [
@@ -484,7 +484,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Good Deal",
     "price": 405000,
     "status": "available",
-    "image": "/images/20191227_iPhone_11_Pro_1.jpg",
+    "image": "/images/Uk-used-12PM.jpg",
     "description": "100% functional UK Used iPhone 12 Pro 256GB Grade B with minor cosmetic signs at a discounted rate.",
     "badge": "Good Deal",
     "highlights": [
@@ -706,7 +706,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1590000,
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/Uk-used-17PM.jpg",
     "description": "Open Box UK Used iPhone 17 Pro Max 256GB eSIM Unlocked in pristine condition.",
     "badge": "Open Box",
     "highlights": [
@@ -735,7 +735,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1480000,
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/Uk-used-17pro.jpg",
     "description": "UK Used iPhone 17 Pro 256GB with Physical SIM + eSIM support. All Silver edition.",
     "badge": "UK Import",
     "highlights": [
@@ -763,7 +763,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1460000,
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/Uk-used-17pro.jpg",
     "description": "UK Used iPhone 17 Pro 256GB eSIM Unlocked with clean IMEI.",
     "badge": "UK Used",
     "highlights": [
@@ -791,7 +791,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1120000,
     "status": "available",
-    "image": "/images/IPhone_17_(Lavender)_-_Backside.jpg",
+    "image": "/images/Uk-used-16.jpg",
     "description": "UK Used iPhone 17 256GB with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
@@ -825,7 +825,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1270000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Pro_Max_Natural_Titanium.jpg",
+    "image": "/images/Uk-used-16PM.jpg",
     "description": "Grade A+ UK Used iPhone 16 Pro Max 256GB with Physical SIM + eSIM slot.",
     "badge": "Popular Choice",
     "highlights": [
@@ -860,7 +860,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1070000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Pro_White_Titanium.jpg",
+    "image": "/images/Uk-used-16pro.jpg",
     "description": "UK Used iPhone 16 Pro 256GB with Physical SIM and eSIM.",
     "badge": "UK Used",
     "highlights": [
@@ -894,7 +894,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 965000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/Uk-used-16plus.jpg",
     "description": "UK Used iPhone 16 Plus 256GB with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
@@ -922,7 +922,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 970000,
     "status": "available",
-    "image": "/images/Back_of_iPhone_16.jpg",
+    "image": "/images/Uk-used-16.jpg",
     "description": "UK Used iPhone 16 256GB with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
@@ -950,7 +950,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 900000,
     "status": "available",
-    "image": "/images/Back_of_iPhone_16.jpg",
+    "image": "/images/Uk-used-16.jpg",
     "description": "UK Used iPhone 16 128GB Physical SIM + eSIM (Teal/Pink/White).",
     "badge": "Color Editions",
     "highlights": [
@@ -978,7 +978,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 895000,
     "status": "available",
-    "image": "/images/IPhone_16e_black_rear_view.jpg",
+    "image": "/images/Uk-used-16.jpg",
     "description": "UK Used iPhone 16 128GB Physical SIM + eSIM in Black finish.",
     "badge": "Black Edition",
     "highlights": [
@@ -1006,7 +1006,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 815000,
     "status": "available",
-    "image": "/images/Back_of_iPhone_16.jpg",
+    "image": "/images/Uk-used-16.jpg",
     "description": "UK Used iPhone 16 128GB eSIM Unlocked in various colors.",
     "badge": "UK Used",
     "highlights": [
@@ -1033,7 +1033,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 805000,
     "status": "available",
-    "image": "/images/IPhone_16e_black_rear_view.jpg",
+    "image": "/images/Uk-used-16.jpg",
     "description": "UK Used iPhone 16 128GB eSIM Unlocked in Black edition.",
     "badge": "Great Value",
     "highlights": [
@@ -1163,7 +1163,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1035000,
     "status": "available",
-    "image": "/images/IPhone_15_pro_max.png",
+    "image": "/images/Uk-used-15PM.jpg",
     "description": "UK Used iPhone 15 Pro Max 256GB with Physical SIM + eSIM slot in Grade A+ condition.",
     "badge": "Top Seller",
     "highlights": [
@@ -1192,7 +1192,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 985000,
     "status": "available",
-    "image": "/images/IPhone_15_pro_max.png",
+    "image": "/images/Uk-used-15PM.jpg",
     "description": "UK Used iPhone 15 Pro Max 256GB Physical + eSIM with verified 85% Battery Health.",
     "badge": "Best Deal",
     "highlights": [
@@ -1226,7 +1226,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 835000,
     "status": "available",
-    "image": "/images/IPhone_15_Pro.jpeg",
+    "image": "/images/Uk-used-15pro.jpg",
     "description": "UK Used iPhone 15 Pro 256GB Physical SIM + eSIM in clean Titanium finish.",
     "badge": "UK Used",
     "highlights": [
@@ -1260,7 +1260,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 705000,
     "status": "available",
-    "image": "/images/IPhone_15_plus.jpg",
+    "image": "/images/Uk-used-15plus.jpg",
     "description": "UK Used iPhone 15 Plus 128GB Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
@@ -1288,7 +1288,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 650000,
     "status": "available",
-    "image": "/images/IPhone_15.png",
+    "image": "/images/Uk-used-15.jpg",
     "description": "UK Used iPhone 15 128GB Physical SIM + eSIM in clean condition.",
     "badge": "Best Value",
     "highlights": [
@@ -1322,7 +1322,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 790000,
     "status": "available",
-    "image": "/images/Back_of_the_iPhone_14_Pro.jpg",
+    "image": "/images/Uk-used-14PM.jpg",
     "description": "UK Used iPhone 14 Pro Max 256GB Physical SIM + eSIM in Space Black/Deep Purple.",
     "badge": "Popular",
     "highlights": [
@@ -1356,7 +1356,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 695000,
     "status": "available",
-    "image": "/images/Back_of_the_iPhone_14_Pro.jpg",
+    "image": "/images/Uk-used-14pro.jpg",
     "description": "UK Used iPhone 14 Pro 256GB with Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
@@ -1389,7 +1389,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 520000,
     "status": "available",
-    "image": "/images/IPhone_14_Plus_yellow.jpg",
+    "image": "/images/Uk-used-14plus.jpg",
     "description": "UK Used iPhone 14 Plus 256GB Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
@@ -1422,7 +1422,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 460000,
     "status": "available",
-    "image": "/images/IPhone_14_Product_Red.jpg",
+    "image": "/images/Uk-used-14.jpg",
     "description": "UK Used iPhone 14 128GB Physical SIM + eSIM in clean condition.",
     "badge": "Hot Deal",
     "highlights": [
@@ -1450,7 +1450,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 505000,
     "status": "available",
-    "image": "/images/IPhone_13_Pro_Sierra_blue_A2483_US_version_rear.jpg",
+    "image": "/images/Uk-used-12PM.jpg",
     "description": "UK Used iPhone 13 Pro 128GB with 120Hz ProMotion display.",
     "badge": "ProMotion",
     "highlights": [
@@ -1490,7 +1490,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 395000,
     "status": "available",
-    "image": "/images/IPhone_13.jpg",
+    "image": "/images/Uk-used-13.jpg",
     "description": "UK Used iPhone 13 512GB with massive storage.",
     "badge": "High Storage",
     "highlights": [
@@ -1524,7 +1524,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 485000,
     "status": "available",
-    "image": "/images/Iphone_11_pro_max.jpg",
+    "image": "/images/Uk-used-12PM.jpg",
     "description": "UK Used iPhone 12 Pro Max 256GB in Pacific Blue/Gold.",
     "badge": "UK Used",
     "highlights": [
@@ -1563,7 +1563,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 385000,
     "status": "available",
-    "image": "/images/20191227_iPhone_11_Pro_1.jpg",
+    "image": "/images/Uk-used-12PM.jpg",
     "description": "UK Used iPhone 12 Pro 512GB.",
     "badge": "UK Used",
     "highlights": [
@@ -1602,7 +1602,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 280000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_11_white.jpg",
+    "image": "/images/Uk-used-12.jpg",
     "description": "UK Used iPhone 12 256GB.",
     "badge": "UK Used",
     "highlights": [
@@ -1707,7 +1707,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 260000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_11_white.jpg",
+    "image": "/images/Uk-used-11.jpg",
     "description": "UK Used iPhone 11 128GB clean import.",
     "badge": "Top Pick",
     "highlights": [
@@ -1746,7 +1746,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 215000,
     "status": "available",
-    "image": "/images/IPhone_Xr_(Red_-_Orange).jpg",
+    "image": "/images/Uk-used-XR.jpg",
     "description": "UK Used iPhone XR 256GB maximum capacity with all-day battery.",
     "badge": "Max Storage",
     "highlights": [
@@ -1774,7 +1774,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 175000,
     "status": "available",
-    "image": "/images/IPhone_SE(第2世代)とiPhone_8の比較.jpg",
+    "image": "/images/Uk-used-SE.jpg",
     "description": "UK Used iPhone SE 2022 (3rd Gen) 64GB with A15 Bionic 5G chip.",
     "badge": "Compact 5G",
     "highlights": [
@@ -1808,7 +1808,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 155000,
     "status": "available",
-    "image": "/images/IPhone_SE(第2世代)とiPhone_8の比較.jpg",
+    "image": "/images/Uk-used-SE.jpg",
     "description": "UK Used iPhone SE 2020 128GB.",
     "badge": "Compact",
     "highlights": [
@@ -1841,7 +1841,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 120000,
     "status": "available",
-    "image": "/images/IPhone_SE(第2世代)とiPhone_8の比較.jpg",
+    "image": "/images/Uk-used-8.jpg",
     "description": "UK Used iPhone 8 256GB running iOS 16.",
     "badge": "iOS 16",
     "highlights": [
@@ -1880,7 +1880,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 100000,
     "status": "available",
-    "image": "/images/Apple_iphone_7_(52674004688).jpg",
+    "image": "/images/Uk-used-7.jpg",
     "description": "UK Used iPhone 7 256GB.",
     "badge": "Entry Level",
     "highlights": [
@@ -3038,7 +3038,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1635000,
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/Brand-new-17pro.jpg",
     "description": "Brand new non-active iPhone 17 Pro 256GB eSIM Unlocked factory sealed pack.",
     "badge": "Brand New",
     "highlights": [
@@ -3068,7 +3068,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1610000,
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/Uk-used-17pro.jpg",
     "description": "iPhone 17 Pro 256GB dual SIM (Physical + eSIM) in pristine UK Used condition.",
     "badge": "UK Import",
     "highlights": [
@@ -3098,7 +3098,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1530000,
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/Uk-used-17PM.jpg",
     "description": "iPhone 17 Pro Max 256GB eSIM Unlocked in excellent UK used condition.",
     "badge": "Popular Choice",
     "highlights": [
@@ -3128,7 +3128,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1680000,
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/Uk-used-17PM.jpg",
     "description": "iPhone 17 Pro Max 256GB Physical + eSIM edition, tested 100% operational.",
     "badge": "Flagship Deal",
     "highlights": [
@@ -3218,7 +3218,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Good Deal",
     "price": 90000,
     "status": "available",
-    "image": "/images/Apple_iphone_7_(52674004688).jpg",
+    "image": "/images/Uk-used-7.jpg",
     "description": "iPhone 7 32GB Grade B value deal. 100% functional with minor aesthetic signs of usage.",
     "badge": "Value Deal",
     "highlights": [
@@ -3248,7 +3248,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Good Deal",
     "price": 435000,
     "status": "available",
-    "image": "/images/IPhone_14_Product_Red.jpg",
+    "image": "/images/Uk-used-14.jpg",
     "description": "iPhone 14 128GB Grade B condition. Great battery health, full functional warranty with minor body scuffs.",
     "badge": "Budget Value",
     "highlights": [
@@ -3278,7 +3278,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 870000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/Uk-used-16plus.jpg",
     "description": "iPhone 16 Plus 128GB eSIM Unlocked in sleek Black finish.",
     "badge": "eSIM Edition",
     "highlights": [
@@ -3308,7 +3308,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 880000,
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/Uk-used-16plus.jpg",
     "description": "iPhone 16 Plus 128GB eSIM Unlocked in stylish assorted color finishes.",
     "badge": "Color Edition",
     "highlights": [

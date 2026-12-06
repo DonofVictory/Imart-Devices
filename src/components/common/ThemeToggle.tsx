@@ -6,7 +6,6 @@ import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 interface ThemeToggleProps {
-  /** "plain" is a bare icon button for the global nav bar. */
   variant?: 'pill' | 'plain';
 }
 

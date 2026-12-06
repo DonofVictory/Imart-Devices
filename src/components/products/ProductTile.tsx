@@ -54,7 +54,7 @@ export function ProductTile({ product, priority, className = '' }: ProductTilePr
           fill
           priority={priority}
           sizes="(max-width: 1024px) 45vw, 280px"
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          className="object-cover object-[50%_70%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </span>
       <span className="mt-3 sm:mt-4 text-xs text-[#7A0C2E] dark:text-[#FDA4AF]">

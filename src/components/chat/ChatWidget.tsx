@@ -4,14 +4,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useChat } from '@ai-sdk/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUp, MessageCircle, RotateCcw, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUp, RotateCcw, X } from 'lucide-react';
 import { AppImage } from '../common/AppImage';
 import { BrandCartIcon } from '../common/BrandLogo';
 import { formatCurrency } from '../../utils/currencyFormatter';
 import { getRecentlyViewedIds } from '../../utils/recentlyViewedUtils';
 import { LEAD_USE_NOTICE, readSavedLead, saveLead } from '../../utils/swapLead';
 import { swapLeadSchema } from '../../utils/validationSchemas';
+import { ChatButton } from './ChatButton';
+
+const focusRing =
+  'focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]';
+
+const fieldClass = `w-full h-11 rounded-xl border border-[#D2D2D7] dark:border-[#424245] bg-white dark:bg-black px-3.5 text-base sm:text-[15px] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] ${focusRing}`;
 
 /**
  * Collects the email for a swap estimate inside the chat. The address goes to
@@ -36,9 +42,9 @@ function ChatEmailForm({ onSubmitted }: { onSubmitted: () => void }) {
         saveLead(parsed.data);
         onSubmitted();
       }}
-      className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-3.5 space-y-2.5"
+      className="rounded-[20px] bg-[#F5F5F7] dark:bg-[#2C2C2E] p-4 space-y-3"
     >
-      <p className="text-sm font-medium text-slate-900 dark:text-white">Where should we send your quote?</p>
+      <p className="text-[15px] font-semibold">Where should we save your quote?</p>
       <input
         type="email"
         inputMode="email"
@@ -50,7 +56,7 @@ function ChatEmailForm({ onSubmitted }: { onSubmitted: () => void }) {
           setEmail(e.target.value);
           setError(null);
         }}
-        className="w-full rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#7A0C2E]"
+        className={fieldClass}
       />
       <input
         type="tel"
@@ -63,17 +69,17 @@ function ChatEmailForm({ onSubmitted }: { onSubmitted: () => void }) {
           setPhone(e.target.value);
           setError(null);
         }}
-        className="w-full rounded-lg border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-[#7A0C2E]"
+        className={fieldClass}
       />
       {error && (
-        <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+        <p role="alert" className="text-sm text-[#B00020] dark:text-[#FF6B81]">
           {error}
         </p>
       )}
-      <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">{LEAD_USE_NOTICE}</p>
+      <p className="text-xs leading-snug text-[#6E6E73] dark:text-[#86868B]">{LEAD_USE_NOTICE}</p>
       <button
         type="submit"
-        className="w-full rounded-lg bg-[#7A0C2E] hover:bg-[#8E1037] px-3 py-2 text-sm font-semibold text-white transition-colors cursor-pointer"
+        className={`w-full rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] py-2.5 text-[15px] text-white transition-colors cursor-pointer ${focusRing}`}
       >
         Show my estimate
       </button>
@@ -121,7 +127,7 @@ function productsFromToolOutput(output: unknown): CardProduct[] {
 function withStoreLinks(text: string, onOpen: () => void): React.ReactNode[] {
   return text.split(/(\/(?:swap|contact)\b)/g).map((segment, index) =>
     index % 2 === 1 ? (
-      <Link key={index} href={segment} onClick={onOpen} className="font-semibold underline">
+      <Link key={index} href={segment} onClick={onOpen} className="text-[#7A0C2E] dark:text-[#FDA4AF] underline underline-offset-2">
         {segment === '/swap' ? 'swap page' : 'contact page'}
       </Link>
     ) : (
@@ -134,68 +140,70 @@ function ProductCards({ products, onOpen }: { products: CardProduct[]; onOpen: (
   if (products.length === 0) return null;
 
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+    <div className="flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 sm:-mx-5 sm:px-5 pb-1">
       {products.map((product) => (
         <Link
           key={product.id}
           href={product.url}
           onClick={onOpen}
-          className="w-36 shrink-0 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 p-2 hover:border-rose-400 dark:hover:border-rose-500 transition-colors"
+          className={`group w-40 shrink-0 rounded-[18px] bg-[#F5F5F7] dark:bg-[#2C2C2E] p-2.5 ${focusRing}`}
         >
-          <div className="relative h-20 w-full mb-2">
-            <AppImage src={product.image} alt={product.name} fill sizes="144px" className="object-contain" />
-          </div>
-          <p className="text-xs font-semibold leading-snug line-clamp-2">{product.name}</p>
-          <p className="text-xs text-rose-700 dark:text-rose-400 font-bold mt-1">{displayPrice(product)}</p>
-          {product.status !== 'available' && (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              {product.status === 'coming-soon' ? 'Coming soon' : 'Out of stock'}
-            </p>
-          )}
+          <span className="relative block aspect-square w-full overflow-hidden rounded-xl bg-white dark:bg-black">
+            <AppImage
+              src={product.image}
+              alt=""
+              fill
+              sizes="160px"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          </span>
+          <span className="mt-2 block text-sm font-semibold leading-snug line-clamp-2">{product.name}</span>
+          <span className="mt-0.5 block text-[13px] text-[#6E6E73] dark:text-[#86868B]">
+            {product.status === 'available'
+              ? displayPrice(product)
+              : product.status === 'coming-soon'
+                ? 'Coming soon'
+                : 'Out of stock'}
+          </span>
         </Link>
       ))}
     </div>
   );
 }
 
+/** Three dots that pulse in turn while the assistant is working. */
+function TypingDots() {
+  return (
+    <div className="flex justify-start" role="status" aria-label="Thinking">
+      <span className="inline-flex gap-1 rounded-[20px] bg-[#F5F5F7] dark:bg-[#2C2C2E] px-4 py-3.5">
+        {[0, 150, 300].map((delay) => (
+          <span
+            key={delay}
+            className="h-1.5 w-1.5 rounded-full bg-[#86868B] animate-pulse motion-reduce:animate-none"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export function ChatWidget({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [hasLead, setHasLead] = useState(false);
-  const [isScrolling, setIsScrolling] = useState(false);
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [input, setInput] = useState('');
+  const [hasLoadedHistory, setHasLoadedHistory] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolling(true);
-
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-
-      scrollTimeoutRef.current = setTimeout(() => {
-        setIsScrolling(false);
-      }, 1500);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-    };
-  }, []);
+  const { messages, setMessages, sendMessage, regenerate, status, error, clearError } = useChat();
+  const isBusy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
     setHasLead(readSavedLead() !== null);
   }, [isOpen]);
-  const [input, setInput] = useState('');
-  const [hasLoadedHistory, setHasLoadedHistory] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const { messages, setMessages, sendMessage, regenerate, status, error, clearError } = useChat();
-  const isBusy = status === 'submitted' || status === 'streaming';
 
   useEffect(() => {
     try {
@@ -229,6 +237,8 @@ export function ChatWidget({ initiallyOpen = false }: { initiallyOpen?: boolean 
       if (event.key === 'Escape') setIsOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
+    // Desktop: put the cursor in the message field. Phones skip this so the keyboard doesn't jump up.
+    if (window.matchMedia('(min-width: 640px)').matches) inputRef.current?.focus();
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
@@ -256,210 +266,193 @@ export function ChatWidget({ initiallyOpen = false }: { initiallyOpen?: boolean 
     setMessages([]);
   };
 
+  const close = () => setIsOpen(false);
+  const iconButton = `w-9 h-9 shrink-0 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] text-[#1D1D1F] dark:text-[#F5F5F7] flex items-center justify-center hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] cursor-pointer ${focusRing}`;
+
   return (
     <>
-      <AnimatePresence>
-        {!isOpen && (
-          <motion.button
-            type="button"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            onClick={() => setIsOpen(true)}
-            aria-label="Ask iMart Assistant"
-            className={`fixed bottom-5 right-5 z-40 flex h-14 items-center rounded-full bg-[#7A0C2E] text-white shadow-xl hover:bg-[#8E1037] focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 mb-[env(safe-area-inset-bottom,0px)] transition-all duration-300 ease-out cursor-pointer group ${
-              isScrolling ? 'pl-4 pr-5 gap-2.5' : 'w-14 justify-center'
-            }`}
-          >
-            <MessageCircle className="h-6 w-6 shrink-0" />
-            <span
-              className={`text-sm font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ease-out ${
-                isScrolling ? 'max-w-[200px] opacity-100' : 'max-w-0 opacity-0'
-              }`}
-            >
-              Ask iMart Assistant
-            </span>
-          </motion.button>
-        )}
-      </AnimatePresence>
+      {!isOpen && <ChatButton onClick={() => setIsOpen(true)} />}
 
       <AnimatePresence>
         {isOpen && (
-          <motion.section
-            role="dialog"
-            aria-label="iMart chat assistant"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-5 sm:right-5 z-[110] flex h-[60dvh] min-h-[420px] max-h-[calc(100dvh-24px)] sm:h-[72dvh] sm:max-h-[720px] sm:w-[400px] flex-col overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-[#F6F5F3] dark:bg-[#0F0C18] text-slate-900 dark:text-slate-100 shadow-2xl"
-          >
-            <header className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#15111F] px-4 py-2.5 sm:px-5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#7A0C2E] text-white">
-                <BrandCartIcon className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-base font-semibold leading-tight text-[#7A0C2E] dark:text-rose-300">
-                  iMart Assistant
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Ask about gadgets, prices or swaps
-                </p>
-              </div>
-              {messages.length > 0 && (
-                <button
-                  type="button"
-                  onClick={resetConversation}
-                  aria-label="Start a new conversation"
-                  title="New conversation"
-                  className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close chat"
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </header>
-
-            <div ref={scrollRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5 sm:px-5">
-              {messages.length === 0 && (
-                <div>
-                  <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                    Hi! I can help you compare gadgets, find a device and estimate a swap. What are you looking for?
-                  </p>
-                  <p className="mt-5 text-xs font-medium tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                    Try asking
-                  </p>
-                  <div className="mt-2.5 flex flex-col items-start gap-2.5">
-                    {STARTER_QUESTIONS.map((question) => (
-                      <button
-                        key={question}
-                        type="button"
-                        onClick={() => send(question)}
-                        className="rounded-xl border border-[#7A0C2E]/70 dark:border-rose-400/50 bg-white dark:bg-white/5 px-3.5 py-2 text-left text-sm text-[#7A0C2E] dark:text-rose-300 transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                      >
-                        {question}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {messages.map((message) => (
-                <div key={message.id} className="space-y-2">
-                  {message.parts.map((part, index) => {
-                    if (part.type === 'text') {
-                      if (!part.text) return null;
-                      return (
-                        <div key={index} className={message.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-                          <p
-                            className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[15px] leading-relaxed ${message.role === 'user'
-                              ? 'bg-[#7A0C2E] text-white'
-                              : 'bg-white dark:bg-white/10 border border-slate-200 dark:border-white/5'
-                              }`}
-                          >
-                            {message.role === 'assistant'
-                              ? withStoreLinks(part.text, () => setIsOpen(false))
-                              : part.text}
-                          </p>
-                        </div>
-                      );
-                    }
-
-                    if (
-                      (part.type === 'tool-searchProducts' || part.type === 'tool-getProductDetails') &&
-                      part.state === 'output-available'
-                    ) {
-                      return (
-                        <ProductCards
-                          key={index}
-                          products={productsFromToolOutput(part.output)}
-                          onOpen={() => setIsOpen(false)}
-                        />
-                      );
-                    }
-
-                    return null;
-                  })}
-
-                  {/* The swap tool asked for an email: show the form under the bot's
-                      reply, on the latest message only, until an email is saved. */}
-                  {message.id === messages.at(-1)?.id &&
-                    !hasLead &&
-                    !isBusy &&
-                    message.parts.some(
-                      (part) =>
-                        part.type === 'tool-estimateSwap' &&
-                        part.state === 'output-available' &&
-                        (part.output as { needsEmail?: boolean } | undefined)?.needsEmail
-                    ) && (
-                      <ChatEmailForm
-                        onSubmitted={() => {
-                          setHasLead(true);
-                          send("I've added my email. Please show my swap estimate.");
-                        }}
-                      />
-                    )}
-                </div>
-              ))}
-
-              {status === 'submitted' && (
-                <p className="text-xs text-slate-500 dark:text-slate-400" role="status">
-                  Thinking…
-                </p>
-              )}
-
-              {error && (
-                <div role="alert" className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 p-3 text-sm">
-                  <p>I couldn&apos;t answer that just now.</p>
-                  <div className="mt-2 flex gap-3 text-xs font-semibold text-rose-800 dark:text-rose-300">
-                    <button type="button" onClick={() => regenerate(requestOptions())} className="underline">
-                      Try again
-                    </button>
-                    <Link href="/contact" onClick={() => setIsOpen(false)} className="underline">
-                      Contact the store
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                send(input);
-              }}
-              className="border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#15111F] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5"
+          <>
+            {/* Phones: dim the page behind the sheet; tapping it closes the chat. */}
+            <motion.div
+              key="chat-scrim"
+              aria-hidden="true"
+              onClick={close}
+              className="sm:hidden fixed inset-0 z-[105] bg-black/35"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            />
+            <motion.section
+              key="chat-panel"
+              role="dialog"
+              aria-label="Ask us"
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 32 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 32 }}
+              transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
+              className="apple-type fixed z-[110] flex flex-col overflow-hidden bg-white dark:bg-[#1D1D1F] text-[#1D1D1F] dark:text-[#F5F5F7] shadow-[0_24px_64px_rgba(0,0,0,0.18)]
+                inset-x-0 bottom-0 h-[78dvh] max-h-[calc(100dvh-64px)] rounded-t-[28px]
+                sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[400px] sm:h-[72dvh] sm:max-h-[720px] sm:min-h-[480px] sm:rounded-[28px]"
             >
-              <div className="flex items-center gap-2 rounded-2xl border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 py-1.5 pl-4 pr-1.5 focus-within:border-[#7A0C2E] dark:focus-within:border-rose-400">
-                <input
-                  value={input}
-                  onChange={(event) => setInput(event.target.value)}
-                  maxLength={MAX_INPUT_CHARS}
-                  placeholder="Type your message…"
-                  aria-label="Message"
-                  className="min-w-0 flex-1 bg-transparent py-2 text-base sm:text-[15px] placeholder:text-slate-400 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={isBusy || !input.trim()}
-                  aria-label="Send message"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#7A0C2E] text-white transition-colors hover:bg-[#8E1037] disabled:cursor-not-allowed disabled:hover:bg-[#7A0C2E]"
-                >
-                  <ArrowUp className="h-5 w-5" />
+              {/* Grab handle on phones signals the sheet */}
+              <span aria-hidden="true" className="sm:hidden mx-auto mt-2 h-1 w-9 rounded-full bg-[#D2D2D7] dark:bg-[#48484A]" />
+
+              <header className="flex items-center gap-3 px-4 pt-3 pb-3 sm:px-5 sm:pt-5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7A0C2E] text-white">
+                  <BrandCartIcon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[17px] font-semibold leading-tight">Ask us</h2>
+                  <p className="text-[13px] text-[#6E6E73] dark:text-[#86868B]">Phones, prices and swaps</p>
+                </div>
+                {messages.length > 0 && (
+                  <button type="button" onClick={resetConversation} aria-label="Start a new conversation" title="New conversation" className={iconButton}>
+                    <RotateCcw className="h-4 w-4" />
+                  </button>
+                )}
+                <button type="button" onClick={close} aria-label="Close chat" className={iconButton}>
+                  <X className="h-4 w-4" />
                 </button>
+              </header>
+
+              <div
+                ref={scrollRef}
+                aria-live="polite"
+                className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pt-2 pb-5 sm:px-5 border-t border-black/[0.06] dark:border-white/[0.08]"
+              >
+                {messages.length === 0 && (
+                  <div className="pt-4">
+                    <p className="text-[24px] font-semibold leading-tight tracking-[-0.015em]">How can we help?</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-[#6E6E73] dark:text-[#86868B]">
+                      Compare phones, find one in your budget, or check what your old phone is worth.
+                    </p>
+                    <p className="mt-6 text-[13px] text-[#6E6E73] dark:text-[#86868B]">Try asking</p>
+                    <div className="mt-2 flex flex-col items-start gap-2">
+                      {STARTER_QUESTIONS.map((question) => (
+                        <button
+                          key={question}
+                          type="button"
+                          onClick={() => send(question)}
+                          className={`rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] px-4 py-2.5 text-left text-[15px] hover:bg-[#E8E8ED] dark:hover:bg-[#3A3A3C] transition-colors cursor-pointer ${focusRing}`}
+                        >
+                          {question}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {messages.map((message) => (
+                  <div key={message.id} className="space-y-2 pt-1">
+                    {message.parts.map((part, index) => {
+                      if (part.type === 'text') {
+                        if (!part.text) return null;
+                        const mine = message.role === 'user';
+                        return (
+                          <div key={index} className={mine ? 'flex justify-end' : 'flex justify-start'}>
+                            <p
+                              className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-relaxed ${
+                                mine
+                                  ? 'bg-[#7A0C2E] text-white rounded-br-md'
+                                  : 'bg-[#F5F5F7] dark:bg-[#2C2C2E] rounded-bl-md'
+                              }`}
+                            >
+                              {mine ? part.text : withStoreLinks(part.text, close)}
+                            </p>
+                          </div>
+                        );
+                      }
+
+                      if (
+                        (part.type === 'tool-searchProducts' || part.type === 'tool-getProductDetails') &&
+                        part.state === 'output-available'
+                      ) {
+                        return <ProductCards key={index} products={productsFromToolOutput(part.output)} onOpen={close} />;
+                      }
+
+                      return null;
+                    })}
+
+                    {/* The swap tool asked for an email: show the form under the bot's
+                        reply, on the latest message only, until an email is saved. */}
+                    {message.id === messages.at(-1)?.id &&
+                      !hasLead &&
+                      !isBusy &&
+                      message.parts.some(
+                        (part) =>
+                          part.type === 'tool-estimateSwap' &&
+                          part.state === 'output-available' &&
+                          (part.output as { needsEmail?: boolean } | undefined)?.needsEmail
+                      ) && (
+                        <ChatEmailForm
+                          onSubmitted={() => {
+                            setHasLead(true);
+                            send("I've added my email. Please show my swap estimate.");
+                          }}
+                        />
+                      )}
+                  </div>
+                ))}
+
+                {status === 'submitted' && <TypingDots />}
+
+                {error && (
+                  <div role="alert" className="rounded-[20px] bg-[#F5F5F7] dark:bg-[#2C2C2E] p-4 text-[15px]">
+                    <p>That answer didn&apos;t come through.</p>
+                    <div className="mt-2 flex gap-4 text-sm">
+                      <button
+                        type="button"
+                        onClick={() => regenerate(requestOptions())}
+                        className={`text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline cursor-pointer rounded-sm ${focusRing}`}
+                      >
+                        Try again
+                      </button>
+                      <Link href="/contact" onClick={close} className={`text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline rounded-sm ${focusRing}`}>
+                        Contact the store
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
-              <p className="mt-2 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-                AI can make mistakes, so confirm prices with the store. Chats are processed by Google or Groq and may be reviewed, so don&apos;t share personal details in messages. Emails entered in the quote form go only to iMart.
-              </p>
-            </form>
-          </motion.section>
+
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  send(input);
+                }}
+                className="border-t border-black/[0.06] dark:border-white/[0.08] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-4"
+              >
+                <div className="flex items-center gap-2 rounded-full bg-[#F5F5F7] dark:bg-[#2C2C2E] py-1 pl-4 pr-1 focus-within:ring-2 focus-within:ring-[#7A0C2E] dark:focus-within:ring-[#FDA4AF]">
+                  <input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(event) => setInput(event.target.value)}
+                    maxLength={MAX_INPUT_CHARS}
+                    placeholder="Ask about a phone or a swap"
+                    aria-label="Message"
+                    className="min-w-0 flex-1 bg-transparent py-2 text-base sm:text-[15px] placeholder:text-[#86868B] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isBusy || !input.trim()}
+                    aria-label="Send message"
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7A0C2E] text-white transition-colors hover:bg-[#5E0923] disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-[#7A0C2E] cursor-pointer ${focusRing}`}
+                  >
+                    <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.25} />
+                  </button>
+                </div>
+                <p className="mt-2 text-[11px] leading-snug text-[#86868B]">
+                  AI can make mistakes, so confirm prices with the store. Chats are processed by Google or Groq and may be
+                  reviewed, so don&apos;t share personal details in messages. Emails entered in the quote form go only to iMart.
+                </p>
+              </form>
+            </motion.section>
+          </>
         )}
       </AnimatePresence>
     </>

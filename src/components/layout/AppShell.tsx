@@ -7,7 +7,6 @@ import { Navbar } from './Navbar';
 import { ChatLauncher } from '../chat/ChatLauncher';
 import { Footer } from './Footer';
 import { NotifyModal } from '../common/NotifyModal';
-import { WalkthroughTour } from '../walkthrough/WalkthroughTour';
 import { PushNotificationManager } from '../notifications/PushNotificationManager';
 import { SplashScreen } from '../splash/SplashScreen';
 import type { Product } from '../../types/product';
@@ -28,20 +27,8 @@ export function AppShell({ children }: AppShellProps) {
   const router = useRouter();
   const [activeSection, setActiveSection] = useState('hero');
   const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
-  const [isTourOpen, setIsTourOpen] = useState(false);
   // The chat code is only downloaded once someone opens it.
   const [isChatLoaded, setIsChatLoaded] = useState(false);
-
-  // Auto-launch walkthrough tour for first-time visitors
-  useEffect(() => {
-    const hasSeenTour = localStorage.getItem('iMart_walkthrough_seen');
-    if (!hasSeenTour) {
-      const timer = setTimeout(() => {
-        setIsTourOpen(true);
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, []);
 
   const scrollToSection = (targetId: string) => {
     if (targetId === 'hero') {
@@ -106,11 +93,7 @@ export function AppShell({ children }: AppShellProps) {
     <div className="min-h-screen w-full max-w-full overflow-x-hidden relative bg-white dark:bg-black text-slate-900 dark:text-slate-100 font-sans selection:bg-rose-800 selection:text-white transition-colors duration-300">
       {/* Responsive Navigation Header (Hidden on Admin portal to prevent overlay) */}
       {!isAdminRoute && (
-        <Navbar
-          onNavigate={handleNavigate}
-          activeSection={activeSection}
-          onStartTour={() => setIsTourOpen(true)}
-        />
+        <Navbar onNavigate={handleNavigate} activeSection={activeSection} />
       )}
 
       {/* Main Page Content */}
@@ -126,15 +109,8 @@ export function AppShell({ children }: AppShellProps) {
         product={notifyProduct}
       />
 
-      {/* Walkthrough Tour */}
-      <WalkthroughTour
-        isOpen={isTourOpen}
-        onClose={() => setIsTourOpen(false)}
-        onNavigate={handleNavigate}
-      />
-
       {/* Web Push Notification Manager & One-Tap Opt-In */}
-      <PushNotificationManager />
+      {!isAdminRoute && <PushNotificationManager />}
 
       {/* AI Chat Assistant (Hidden on Admin portal) */}
       {!isAdminRoute &&
