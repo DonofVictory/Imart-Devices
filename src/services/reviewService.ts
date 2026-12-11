@@ -367,18 +367,10 @@ export function getAllReviews(): ProductReview[] {
  */
 export async function updateReviewStatus(reviewId: string, status: ReviewStatus): Promise<void> {
   if (isSupabaseConfigured()) {
-    try {
-      const { error } = await supabase
-        .from('reviews')
-        .update({ status })
-        .eq('id', reviewId);
-
-      if (error) {
-        console.error('Supabase update review status error:', error);
-      }
-    } catch (err) {
-      console.error('Failed to update review status in Supabase:', err);
-    }
+    const { data, error } = await supabase.from('reviews').update({ status }).eq('id', reviewId).select('id');
+    if (error) throw new Error(error.message);
+    // A blocked update returns no error, just no rows.
+    if (!data?.length) throw new Error(`Review ${reviewId} was not updated.`);
   }
 
   inMemoryReviews = inMemoryReviews.map((r) => (r.id === reviewId ? { ...r, status } : r));
@@ -390,14 +382,9 @@ export async function updateReviewStatus(reviewId: string, status: ReviewStatus)
  */
 export async function deleteReview(reviewId: string): Promise<void> {
   if (isSupabaseConfigured()) {
-    try {
-      const { error } = await supabase.from('reviews').delete().eq('id', reviewId);
-      if (error) {
-        console.error('Supabase delete review error:', error);
-      }
-    } catch (err) {
-      console.error('Failed to delete review in Supabase:', err);
-    }
+    const { data, error } = await supabase.from('reviews').delete().eq('id', reviewId).select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error(`Review ${reviewId} was not deleted.`);
   }
 
   inMemoryReviews = inMemoryReviews.filter((r) => r.id !== reviewId);
@@ -427,9 +414,7 @@ export function voteHelpful(reviewId: string): { voted: boolean; count: number }
   // Sync to Supabase in background
   if (isSupabaseConfigured()) {
     supabase
-      .from('reviews')
-      .update({ helpful_count: newCount })
-      .eq('id', reviewId)
+      .rpc('vote_review_helpful', { target_review: reviewId, is_helpful: !hasVoted })
       .then(({ error }) => {
         if (error) console.warn('Helpful vote update failed:', error.message);
       });

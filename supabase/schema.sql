@@ -99,40 +99,8 @@ ALTER TABLE public.review_helpful_votes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.swap_requests ENABLE ROW LEVEL SECURITY;
 
 -- 6. RLS Policies
--- Products: Anyone can read, anyone can mutate (or authenticated admin)
-DROP POLICY IF EXISTS "Public can view products" ON public.products;
-CREATE POLICY "Public can view products" ON public.products FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Public can insert products" ON public.products;
-CREATE POLICY "Public can insert products" ON public.products FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Public can update products" ON public.products;
-CREATE POLICY "Public can update products" ON public.products FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Public can delete products" ON public.products;
-CREATE POLICY "Public can delete products" ON public.products FOR DELETE USING (true);
-
--- Reviews: Anyone can view approved reviews, anyone can insert pending review
-DROP POLICY IF EXISTS "Public can view approved reviews" ON public.reviews;
-CREATE POLICY "Public can view approved reviews" ON public.reviews FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Public can submit reviews" ON public.reviews;
-CREATE POLICY "Public can submit reviews" ON public.reviews FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Public can update reviews" ON public.reviews;
-CREATE POLICY "Public can update reviews" ON public.reviews FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Public can delete reviews" ON public.reviews;
-CREATE POLICY "Public can delete reviews" ON public.reviews FOR DELETE USING (true);
-
--- Helpful Votes: Anyone can view and vote
-DROP POLICY IF EXISTS "Public can manage helpful votes" ON public.review_helpful_votes;
-CREATE POLICY "Public can manage helpful votes" ON public.review_helpful_votes FOR ALL USING (true);
-
--- Swap Requests: Anyone can submit a swap request, but nobody can read them
--- with the public key, because rows contain customer emails and phone numbers.
-DROP POLICY IF EXISTS "Public can submit swap requests" ON public.swap_requests;
-CREATE POLICY "Public can submit swap requests" ON public.swap_requests FOR INSERT TO anon, authenticated WITH CHECK (true);
+-- All access rules live in admin-security.sql. Run that file after this one:
+-- until then, the public key can't read or write these tables.
 
 -- 7. Create Storage Buckets for Images & Media
 INSERT INTO storage.buckets (id, name, public) 
@@ -142,10 +110,6 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO storage.buckets (id, name, public) 
 VALUES ('review-media', 'review-media', true)
 ON CONFLICT (id) DO NOTHING;
-
--- Allow public uploads and reads on storage buckets
-DROP POLICY IF EXISTS "Public product image access" ON storage.objects;
-CREATE POLICY "Public product image access" ON storage.objects FOR ALL USING (true);
 
 -- 8. Seed Initial Verified Reviews
 INSERT INTO public.reviews (id, product_id, product_name, author_name, author_location, rating, title, comment, verified_buyer, status, media, helpful_count, created_at)

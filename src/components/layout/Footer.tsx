@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { CookieChoicesButton } from '../analytics/Analytics';
 import { BrandLogo } from '../common/BrandLogo';
 import { SectionLink } from './SectionLink';
 
@@ -121,6 +122,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom bar */}
         <div className="py-4 border-t border-black/[0.1] dark:border-white/[0.15] flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-[#6E6E73] dark:text-[#86868B]">
           <p>Copyright © {new Date().getFullYear()} iMart Devices. All rights reserved.</p>
+          <CookieChoicesButton />
           <p>Crafted by Donvictory</p>
         </div>
       </div>

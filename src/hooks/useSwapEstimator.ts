@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { calculateSwapEstimate, SwapPriceNotFoundError } from '../services/productService';
+import { trackEvent } from '../lib/analytics';
 import type { SwapEstimateInput, SwapEstimateResult } from '../types/product';
 
 export type EstimatorState = 'initial' | 'selecting' | 'calculating' | 'result' | 'error';
@@ -16,6 +17,7 @@ export function useSwapEstimator() {
       const res = await calculateSwapEstimate(input);
       setResult(res);
       setState('result');
+      trackEvent('swap_estimate', { from_device: res.currentDeviceName, to_device: res.targetDeviceName });
       return res;
     } catch (error) {
       setErrorMessage(

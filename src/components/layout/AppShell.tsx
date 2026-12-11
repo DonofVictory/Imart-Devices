@@ -8,6 +8,8 @@ import { ChatLauncher } from '../chat/ChatLauncher';
 import { Footer } from './Footer';
 import { NotifyModal } from '../common/NotifyModal';
 import { PushNotificationManager } from '../notifications/PushNotificationManager';
+import { Analytics } from '../analytics/Analytics';
+import { trackEvent } from '../../lib/analytics';
 import { SplashScreen } from '../splash/SplashScreen';
 import type { Product } from '../../types/product';
 
@@ -117,8 +119,11 @@ export function AppShell({ children }: AppShellProps) {
         (isChatLoaded ? (
           <ChatWidget initiallyOpen />
         ) : (
-          <ChatLauncher onOpen={() => setIsChatLoaded(true)} onPreload={() => void loadChatWidget()} />
+          <ChatLauncher onOpen={() => { trackEvent('chat_open'); setIsChatLoaded(true); }} onPreload={() => void loadChatWidget()} />
         ))}
+
+      {/* Visitor counting and cookie notice */}
+      <Analytics />
 
       {/* Cinematic GSAP Animated Splash Screen */}
       {!isAdminRoute && <SplashScreen />}

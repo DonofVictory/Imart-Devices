@@ -66,3 +66,54 @@ export async function saveSwapRequestToSupabase(
     return { success: false, error: err.message };
   }
 }
+
+export type SwapLeadStatus = 'pending' | 'contacted' | 'closed';
+
+export interface SwapLead {
+  id: string;
+  calculation_id: string | null;
+  current_device: string | null;
+  current_storage: string | null;
+  current_condition: string | null;
+  screen_condition: string | null;
+  battery_health: string | null;
+  biometrics_status: string | null;
+  screen_changed: string | null;
+  battery_changed: string | null;
+  target_device: string | null;
+  target_storage: string | null;
+  target_condition_type: string | null;
+  target_retail_price: number | null;
+  estimated_trade_value: number | null;
+  net_difference: number | null;
+  is_upgrade: boolean | null;
+  customer_name: string | null;
+  customer_phone: string | null;
+  customer_email: string | null;
+  status: string | null;
+  created_at: string;
+}
+
+/** Admin: the latest swap requests, newest first. The database only returns these to admins. */
+export async function fetchSwapLeads(): Promise<SwapLead[]> {
+  const { data, error } = await supabase
+    .from('swap_requests')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as SwapLead[];
+}
+
+/** Admin: record where a swap request has got to. */
+export async function updateSwapLeadStatus(id: string, status: SwapLeadStatus): Promise<void> {
+  const { data, error } = await supabase.from('swap_requests').update({ status }).eq('id', id).select('id');
+  if (error) throw new Error(error.message);
+  // A blocked update returns no error, just no rows.
+  if (!data?.length) throw new Error(`Swap request ${id} was not updated.`);
+}
+
+/** Anything unrecognised counts as new, so a lead is never hidden. */
+export function swapLeadStatus(lead: SwapLead): SwapLeadStatus {
+  return lead.status === 'contacted' || lead.status === 'closed' ? lead.status : 'pending';
+}

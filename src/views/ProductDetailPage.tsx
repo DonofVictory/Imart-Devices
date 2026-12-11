@@ -7,6 +7,7 @@ import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { addRecentlyViewed } from '../utils/recentlyViewedUtils';
 import { getSmartRecommendations } from '../utils/recommendationUtils';
+import { trackProductEvent } from '../lib/analytics';
 import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
 import { NAV_MENUS, baseModelName } from '../utils/navMenus';
 import { useCatalog } from '../hooks/useCatalog';
@@ -58,6 +59,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
 
   const menu = NAV_MENUS.find((m) => m.matches(product));
   const images = product.images?.length ? product.images : [product.image];
+
+  useEffect(() => {
+    trackProductEvent('view_item', product);
+    // Once per phone: refreshed prices for the same phone aren't a new view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   // History-based picks need localStorage, so they're worked out after mount.
   useEffect(() => {
@@ -279,7 +286,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
               {unavailable ? (
                 <button
                   type="button"
-                  onClick={() => onNotifyMe(configured)}
+                  onClick={() => {
+                    trackProductEvent('notify_click', configured);
+                    onNotifyMe(configured);
+                  }}
                   className={`w-full rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] text-white py-3.5 text-[17px] transition-colors cursor-pointer ${focusRing}`}
                 >
                   Notify me when it&apos;s available
@@ -287,6 +297,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
               ) : (
                 <a
                   href={orderUrl}
+                  data-tracked
+                  onClick={() => trackProductEvent('order_whatsapp', configured)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`w-full text-center rounded-full bg-[#7A0C2E] hover:bg-[#5E0923] text-white py-3.5 text-[17px] transition-colors ${focusRing}`}

@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { AdminGate } from '@/components/admin/AdminGate';
 import { AdminDashboardPage } from '@/views/AdminDashboardPage';
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <AdminDashboardPage />;
+  return (
+    <AdminGate>
+      <AdminDashboardPage />
+    </AdminGate>
+  );
 }

@@ -15,6 +15,7 @@ import {
   resetProductsToDefault,
 } from '../services/productService';
 import { syncReviewsFromSupabase, getAllReviews, updateReviewStatus, deleteReview } from '../services/reviewService';
+import { fetchSwapLeads, swapLeadStatus, updateSwapLeadStatus, type SwapLead, type SwapLeadStatus } from '../services/swapService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { withMainPrice } from '../utils/productPricing';
 import { formatCurrency } from '../utils/currencyFormatter';
@@ -22,10 +23,10 @@ import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
 import { AppImage } from '../components/common/AppImage';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { NotFoundView } from '../components/common/NotFoundView';
 import { conditionLabel } from '../components/products/ProductTile';
 import { ReviewStars } from '../components/reviews/ReviewCard';
-import { PasscodeScreen } from '../components/admin/PasscodeScreen';
+import { useAdminSignOut } from '../components/admin/AdminGate';
+import { SwapLeads, type LeadFilter } from '../components/admin/SwapLeads';
 import { DeviceFormSheet } from '../components/admin/DeviceFormSheet';
 import {
   Chip,
@@ -39,14 +40,6 @@ import {
   primaryPill,
   linkButton,
 } from '../components/admin/AdminUI';
-
-// ----------------------------------------------------------------------------
-// Access settings
-// ----------------------------------------------------------------------------
-const ADMIN_PIN_DEFAULT = '8899';
-const VALID_GATE_KEYS = ['twd2026', 'imart2026', 'admin', 'admin8899', 'imart-admin', 'twd-secret'];
-const MAX_PIN_ATTEMPTS = 4;
-const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 
 type ConditionFilter = 'all' | 'Brand New' | 'UK Used' | 'good-deal';
 
@@ -145,19 +138,9 @@ function PriceEditor({
 // Admin dashboard
 // ----------------------------------------------------------------------------
 export const AdminDashboardPage: React.FC = () => {
-  // The /admin URL shows a 404 unless opened with an access key.
-  const [isGateChecked, setIsGateChecked] = useState(false);
-  const [isGateUnlocked, setIsGateUnlocked] = useState(false);
+  const signOut = useAdminSignOut();
 
-  // Passcode
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [enteredPin, setEnteredPin] = useState('');
-  const [pinError, setPinError] = useState(false);
-  const [pinErrorMessage, setPinErrorMessage] = useState('');
-  const [isLockedOut, setIsLockedOut] = useState(false);
-  const [pinShakeKey, setPinShakeKey] = useState(0);
-
-  const [activeTab, setActiveTab] = useState<'inventory' | 'reviews'>('inventory');
+  const [activeTab, setActiveTab] = useState<'inventory' | 'reviews' | 'leads'>('inventory');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   // Inventory
@@ -172,6 +155,11 @@ export const AdminDashboardPage: React.FC = () => {
   const [reviews, setReviews] = useState<ProductReview[]>(() => getAllReviews());
   const [reviewStatusFilter, setReviewStatusFilter] = useState<string>('all');
 
+  // Swap leads
+  const [leads, setLeads] = useState<SwapLead[]>([]);
+  const [leadsState, setLeadsState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [leadFilter, setLeadFilter] = useState<LeadFilter>('all');
+
   // Device sheet
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -183,51 +171,30 @@ export const AdminDashboardPage: React.FC = () => {
   const [toast, setToast] = useState<ToastState>(null);
 
   const showToast = useCallback((text: string, type: 'success' | 'info' | 'error' = 'success') => {
-    setToast({ text, type });
+    const next = { text, type };
+    setToast(next);
     if (typeof window !== 'undefined' && 'vibrate' in navigator) {
       try {
         navigator.vibrate(type === 'error' ? [40, 60, 40] : [25]);
       } catch (_) {}
     }
-    setTimeout(() => setToast(null), 3800);
+    // Only clears its own message, not a newer one.
+    setTimeout(() => setToast((current) => (current === next ? null : current)), 3800);
   }, []);
 
-  // 1. Access key and lockout status
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const now = Date.now();
-      const lockoutUntil = Number(localStorage.getItem('twd_admin_lockout_until') || 0);
-
-      if (lockoutUntil > now) {
-        setIsLockedOut(true);
-        const minsLeft = Math.ceil((lockoutUntil - now) / 60000);
-        setPinErrorMessage(`Too many attempts. Try again in ${minsLeft} min.`);
-      } else {
-        localStorage.removeItem('twd_admin_lockout_until');
-      }
-
-      const hasSessionPass = sessionStorage.getItem('twd_admin_gate_unlocked') === 'true';
-
-      // e.g. /admin?key=imart2026
-      const params = new URLSearchParams(window.location.search);
-      const accessKey = params.get('access') || params.get('key') || params.get('token') || params.get('pass');
-
-      if (accessKey && VALID_GATE_KEYS.includes(accessKey.toLowerCase().trim())) {
-        sessionStorage.setItem('twd_admin_gate_unlocked', 'true');
-        setIsGateUnlocked(true);
-        window.history.replaceState({}, '', window.location.pathname);
-      } else if (hasSessionPass) {
-        setIsGateUnlocked(true);
-      } else {
-        setIsGateUnlocked(false);
-      }
-
-      setIsGateChecked(true);
+  const loadLeads = useCallback(async () => {
+    try {
+      setLeads(await fetchSwapLeads());
+      setLeadsState('ready');
+    } catch (err) {
+      console.error('Could not load swap leads:', err);
+      setLeadsState('failed');
     }
   }, []);
 
   const loadAllData = useCallback(async () => {
     setIsSyncing(true);
+    void loadLeads();
     try {
       const allProds = await syncProductsFromSupabase();
       if (allProds && allProds.length > 0) {
@@ -248,20 +215,13 @@ export const AdminDashboardPage: React.FC = () => {
     } finally {
       setIsSyncing(false);
     }
-  }, []);
+  }, [loadLeads]);
 
   // Live updates and Supabase session
   useEffect(() => {
     loadAllData();
 
     if (isSupabaseConfigured()) {
-      supabase.auth.getSession().then(({ data }) => {
-        if (data?.session) setIsAuthenticated(true);
-      });
-      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (session) setIsAuthenticated(true);
-      });
-
       let channel: any;
       try {
         channel = supabase
@@ -278,14 +238,12 @@ export const AdminDashboardPage: React.FC = () => {
       }
 
       return () => {
-        authListener.subscription.unsubscribe();
         if (channel) supabase.removeChannel(channel);
       };
     }
   }, [loadAllData]);
 
   useEffect(() => {
-    if (isAuthenticated) loadAllData();
     const handleProductSync = () => setProducts([...getMergedProducts()]);
     const handleReviewSync = () => setReviews([...getAllReviews()]);
 
@@ -295,72 +253,16 @@ export const AdminDashboardPage: React.FC = () => {
       window.removeEventListener('twd-products-updated', handleProductSync);
       window.removeEventListener('twd-reviews-updated', handleReviewSync);
     };
-  }, [isAuthenticated, loadAllData]);
+  }, []);
 
-  // Passcode check
-  const processPinCheck = useCallback(
-    async (pinToCheck: string) => {
-      const now = Date.now();
-      const lockoutUntil = Number(localStorage.getItem('twd_admin_lockout_until') || 0);
-
-      if (lockoutUntil > now) {
-        const minsLeft = Math.ceil((lockoutUntil - now) / 60000);
-        setPinErrorMessage(`Too many attempts. Try again in ${minsLeft} min.`);
-        setPinError(true);
-        setPinShakeKey((k) => k + 1);
-        return;
-      }
-
-      const cleanPin = pinToCheck.trim();
-      if (cleanPin === ADMIN_PIN_DEFAULT || cleanPin.toLowerCase() === 'admin' || cleanPin.toLowerCase() === 'imart2026') {
-        localStorage.removeItem('twd_admin_failed_pin_attempts');
-        localStorage.removeItem('twd_admin_lockout_until');
-        setIsAuthenticated(true);
-        setPinError(false);
-        setPinErrorMessage('');
-        showToast('Unlocked');
-        await loadAllData();
-      } else {
-        const failed = Number(localStorage.getItem('twd_admin_failed_pin_attempts') || 0) + 1;
-        localStorage.setItem('twd_admin_failed_pin_attempts', String(failed));
-
-        setPinError(true);
-        setPinShakeKey((k) => k + 1);
-        setEnteredPin('');
-
-        if (failed >= MAX_PIN_ATTEMPTS) {
-          localStorage.setItem('twd_admin_lockout_until', String(now + LOCKOUT_DURATION_MS));
-          setIsLockedOut(true);
-          setPinErrorMessage('Too many attempts. Locked for 15 minutes.');
-        } else {
-          const left = MAX_PIN_ATTEMPTS - failed;
-          setPinErrorMessage(`Incorrect passcode. ${left} ${left === 1 ? 'try' : 'tries'} left.`);
-        }
-      }
-    },
-    [loadAllData, showToast]
-  );
-
-  const handleLogin = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    await processPinCheck(enteredPin);
-  };
-
-  const handleKeypadPress = (val: string) => {
-    if (isLockedOut) return;
-    if (enteredPin.length < 8) {
-      const next = enteredPin + val;
-      setEnteredPin(next);
-      setPinError(false);
-      if (next.length === 4) processPinCheck(next);
+  const handleLeadStatus = async (lead: SwapLead, status: SwapLeadStatus) => {
+    try {
+      await updateSwapLeadStatus(lead.id, status);
+      setLeads((prev) => prev.map((l) => (l.id === lead.id ? { ...l, status } : l)));
+      showToast(status === 'contacted' ? 'Marked as contacted' : status === 'closed' ? 'Lead closed' : 'Moved to new');
+    } catch {
+      showToast("Couldn't update the lead", 'error');
     }
-  };
-
-  const handleLogout = async () => {
-    setIsAuthenticated(false);
-    setEnteredPin('');
-    if (isSupabaseConfigured()) await supabase.auth.signOut();
-    showToast('Locked', 'info');
   };
 
   // Product actions
@@ -406,22 +308,34 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Review actions
   const handleApproveReview = async (review: ProductReview) => {
-    await updateReviewStatus(review.id, 'approved');
-    showToast(`${review.authorName}'s review is now live`);
-    await loadAllData();
+    try {
+      await updateReviewStatus(review.id, 'approved');
+      showToast(`${review.authorName}'s review is now live`);
+      await loadAllData();
+    } catch {
+      showToast("Couldn't update the review", 'error');
+    }
   };
 
   const handleRejectReview = async (review: ProductReview) => {
-    await updateReviewStatus(review.id, 'rejected');
-    showToast(`Rejected ${review.authorName}'s review`, 'info');
-    await loadAllData();
+    try {
+      await updateReviewStatus(review.id, 'rejected');
+      showToast(`Rejected ${review.authorName}'s review`, 'info');
+      await loadAllData();
+    } catch {
+      showToast("Couldn't update the review", 'error');
+    }
   };
 
   const handleDeleteReview = async (review: ProductReview) => {
     if (window.confirm(`Delete the review from "${review.authorName}"?`)) {
-      await deleteReview(review.id);
-      showToast('Review deleted');
-      await loadAllData();
+      try {
+        await deleteReview(review.id);
+        showToast('Review deleted');
+        await loadAllData();
+      } catch {
+        showToast("Couldn't delete the review", 'error');
+      }
     }
   };
 
@@ -490,41 +404,9 @@ export const AdminDashboardPage: React.FC = () => {
   const filteredReviews = reviews.filter((r) => reviewStatusFilter === 'all' || r.status === reviewStatusFilter);
 
   const pendingReviewsCount = reviews.filter((r) => r.status === 'pending').length;
+  const newLeadsCount = leads.filter((l) => swapLeadStatus(l) === 'pending').length;
   const soldOutCount = products.filter((p) => p.status === 'out-of-stock').length;
   const filtersActive = brandFilter !== 'all' || statusFilter !== 'all' || conditionFilter !== 'all' || Boolean(searchQuery);
-
-  // --------------------------------------------------------------------------
-  // Without the access key: the normal 404 page
-  // --------------------------------------------------------------------------
-  if (isGateChecked && !isGateUnlocked) {
-    return <NotFoundView />;
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <PasscodeScreen
-        pin={enteredPin}
-        error={pinError}
-        errorMessage={pinErrorMessage}
-        lockedOut={isLockedOut}
-        shakeKey={pinShakeKey}
-        onDigit={handleKeypadPress}
-        onDelete={() => {
-          setEnteredPin((prev) => prev.slice(0, -1));
-          setPinError(false);
-        }}
-        onClear={() => {
-          setEnteredPin('');
-          setPinError(false);
-        }}
-        onTyped={(v) => {
-          setEnteredPin(v);
-          setPinError(false);
-        }}
-        onSubmit={handleLogin}
-      />
-    );
-  }
 
   const stats: { label: string; value: number; note: string; onClick: () => void }[] = [
     {
@@ -563,6 +445,15 @@ export const AdminDashboardPage: React.FC = () => {
       onClick: () => {
         setActiveTab('reviews');
         setReviewStatusFilter('pending');
+      },
+    },
+    {
+      label: 'New swap leads',
+      value: newLeadsCount,
+      note: newLeadsCount ? 'Waiting for a reply' : 'All followed up',
+      onClick: () => {
+        setActiveTab('leads');
+        setLeadFilter('pending');
       },
     },
   ];
@@ -610,10 +501,10 @@ export const AdminDashboardPage: React.FC = () => {
             <ThemeToggle variant="plain" />
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => signOut()}
               className={`h-8 rounded-full ${panel} px-3.5 text-[14px] ${ink} hover:bg-[#E8E8ED] dark:hover:bg-[#2C2C2E] cursor-pointer ${focusRing}`}
             >
-              Lock
+              Sign out
             </button>
           </div>
         </div>
@@ -636,7 +527,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Stats */}
-        <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="mt-8 grid grid-cols-2 lg:grid-cols-5 gap-3 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
           {stats.map((s) => (
             <button
               key={s.label}
@@ -660,6 +551,7 @@ export const AdminDashboardPage: React.FC = () => {
               [
                 { id: 'inventory', label: 'Devices', count: products.length },
                 { id: 'reviews', label: 'Reviews', count: pendingReviewsCount },
+                { id: 'leads', label: 'Swap leads', count: newLeadsCount },
               ] as const
             ).map((t) => {
               const active = activeTab === t.id;
@@ -677,7 +569,7 @@ export const AdminDashboardPage: React.FC = () => {
                   }`}
                 >
                   {t.label}
-                  {t.id === 'reviews' ? (
+                  {t.id !== 'inventory' ? (
                     t.count > 0 && (
                       <span className="min-w-[20px] rounded-full bg-[#7A0C2E] px-1.5 py-0.5 text-center text-[12px] font-semibold leading-none text-white tabular-nums">
                         {t.count}
@@ -981,6 +873,18 @@ export const AdminDashboardPage: React.FC = () => {
         {/* ------------------------------------------------------------------ */}
         {/* Reviews                                                             */}
         {/* ------------------------------------------------------------------ */}
+        {activeTab === 'leads' && (
+          <SwapLeads
+            leads={leads}
+            loaded={leadsState === 'ready'}
+            failed={leadsState === 'failed'}
+            filter={leadFilter}
+            onFilter={setLeadFilter}
+            onRetry={loadLeads}
+            onStatus={handleLeadStatus}
+          />
+        )}
+
         {activeTab === 'reviews' && (
           <section aria-label="Reviews" className="pt-6">
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 scrollbar-none">

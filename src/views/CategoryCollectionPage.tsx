@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, X, ChevronDown } from 'lucide-react';
 import type { Product } from '../types/product';
+import { trackEvent } from '../lib/analytics';
 import { ProductTile } from '../components/products/ProductTile';
 import { filterAndRankProducts } from '../utils/searchUtils';
 import {
@@ -43,6 +44,14 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('newest');
   const [visible, setVisible] = useState(PAGE_SIZE);
+
+  // Count a search once the shopper stops typing.
+  useEffect(() => {
+    const term = query.trim().toLowerCase();
+    if (term.length < 3) return;
+    const timer = setTimeout(() => trackEvent('search', { search_term: term }), 1200);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   // Only offer condition filters that have stock in this collection.
   const counts = useMemo(() => {
