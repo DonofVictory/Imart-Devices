@@ -59,7 +59,7 @@ export function Analytics() {
   return (
     <section
       aria-label="Cookie choices"
-      className="apple-type fixed bottom-24 left-3 right-3 z-[90] rounded-[22px] bg-white/95 dark:bg-[#1D1D1F]/95 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-[380px] border border-black/[0.06] dark:border-white/[0.12]"
+      className="apple-type fixed inset-x-0 bottom-0 z-[90] rounded-t-[22px] bg-white dark:bg-[#1D1D1F] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.12)] border-t border-black/[0.06] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[380px] sm:rounded-[22px] sm:border sm:pb-5 sm:shadow-[0_12px_40px_rgba(0,0,0,0.18)] dark:border-white/[0.12]"
     >
       <h2 className={`text-[17px] font-semibold tracking-[-0.01em] ${ink}`}>Can we count your visit?</h2>
       <p className={`mt-1.5 text-[14px] leading-snug ${muted}`}>

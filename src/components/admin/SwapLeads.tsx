@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
+import { whatsappNumber } from '../../utils/whatsapp';
 import { formatCurrency } from '../../utils/currencyFormatter';
-import { swapLeadStatus, type SwapLead, type SwapLeadStatus } from '../../services/swapService';
+import { leadStatus, type SwapLead, type LeadStatus } from '../../services/swapService';
 import { Chip, focusRing, ink, linkButton, muted, panel, primaryPill, secondaryPill } from './AdminUI';
 
-export type LeadFilter = 'all' | SwapLeadStatus;
+export type LeadFilter = 'all' | LeadStatus;
 
-const STATUS: Record<SwapLeadStatus, { label: string; dot: string }> = {
+const STATUS: Record<LeadStatus, { label: string; dot: string }> = {
   pending: { label: 'New', dot: 'bg-[#FF9F0A]' },
   contacted: { label: 'Contacted', dot: 'bg-[#0A84FF]' },
   closed: { label: 'Closed', dot: 'bg-[#86868B]' },
@@ -19,15 +20,6 @@ const FILTERS: { id: LeadFilter; label: string }[] = [
   { id: 'contacted', label: 'Contacted' },
   { id: 'closed', label: 'Closed' },
 ];
-
-/** "0803 123 4567" and "+234 803…" both become the international form WhatsApp needs. */
-function whatsappNumber(phone: string): string | null {
-  let digits = phone.replace(/\D/g, '').replace(/^00/, '');
-  if (digits.startsWith('2340')) digits = `234${digits.slice(4)}`;
-  else if (/^0\d{10}$/.test(digits)) digits = `234${digits.slice(1)}`;
-  else if (/^[789]\d{9}$/.test(digits)) digits = `234${digits}`;
-  return digits.length >= 10 ? digits : null;
-}
 
 /** Saved names often already include the storage ("iPhone 15 128GB"). */
 function deviceName(name: string | null, storage: string | null): string {
@@ -42,15 +34,15 @@ interface SwapLeadsProps {
   filter: LeadFilter;
   onFilter: (filter: LeadFilter) => void;
   onRetry: () => void;
-  onStatus: (lead: SwapLead, status: SwapLeadStatus) => Promise<void>;
+  onStatus: (lead: SwapLead, status: LeadStatus) => Promise<void>;
 }
 
 /** Customers who asked for a swap estimate, with ways to reach them. */
 export function SwapLeads({ leads, loaded, failed, filter, onFilter, onRetry, onStatus }: SwapLeadsProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
-  const shown = filter === 'all' ? leads : leads.filter((l) => swapLeadStatus(l) === filter);
+  const shown = filter === 'all' ? leads : leads.filter((l) => leadStatus(l) === filter);
 
-  const changeStatus = async (lead: SwapLead, status: SwapLeadStatus) => {
+  const changeStatus = async (lead: SwapLead, status: LeadStatus) => {
     setBusyId(lead.id);
     await onStatus(lead, status);
     setBusyId(null);
@@ -64,7 +56,7 @@ export function SwapLeads({ leads, loaded, failed, filter, onFilter, onRetry, on
             key={f.id}
             active={filter === f.id}
             onClick={() => onFilter(f.id)}
-            count={f.id === 'all' ? leads.length : leads.filter((l) => swapLeadStatus(l) === f.id).length}
+            count={f.id === 'all' ? leads.length : leads.filter((l) => leadStatus(l) === f.id).length}
           >
             {f.label}
           </Chip>
@@ -88,7 +80,7 @@ export function SwapLeads({ leads, loaded, failed, filter, onFilter, onRetry, on
       ) : (
         <ul className="mt-6 space-y-3">
           {shown.map((lead) => {
-            const status = swapLeadStatus(lead);
+            const status = leadStatus(lead);
             const from = deviceName(lead.current_device, lead.current_storage);
             const to = deviceName(lead.target_device, lead.target_storage);
             const number = lead.customer_phone ? whatsappNumber(lead.customer_phone) : null;

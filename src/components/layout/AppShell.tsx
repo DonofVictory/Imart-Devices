@@ -6,12 +6,10 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Navbar } from './Navbar';
 import { ChatLauncher } from '../chat/ChatLauncher';
 import { Footer } from './Footer';
-import { NotifyModal } from '../common/NotifyModal';
 import { PushNotificationManager } from '../notifications/PushNotificationManager';
 import { Analytics } from '../analytics/Analytics';
 import { trackEvent } from '../../lib/analytics';
 import { SplashScreen } from '../splash/SplashScreen';
-import type { Product } from '../../types/product';
 
 const loadChatWidget = () => import('../chat/ChatWidget');
 
@@ -28,7 +26,6 @@ export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [activeSection, setActiveSection] = useState('hero');
-  const [notifyProduct, setNotifyProduct] = useState<Product | null>(null);
   // The chat code is only downloaded once someone opens it.
   const [isChatLoaded, setIsChatLoaded] = useState(false);
 
@@ -103,13 +100,6 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Global Footer (Hidden on Admin portal) */}
       {!isAdminRoute && <Footer onNavigate={handleNavigate} />}
-
-      {/* Out of Stock Notify Modal */}
-      <NotifyModal
-        isOpen={Boolean(notifyProduct)}
-        onClose={() => setNotifyProduct(null)}
-        product={notifyProduct}
-      />
 
       {/* Web Push Notification Manager & One-Tap Opt-In */}
       {!isAdminRoute && <PushNotificationManager />}

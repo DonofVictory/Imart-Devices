@@ -67,7 +67,7 @@ export async function saveSwapRequestToSupabase(
   }
 }
 
-export type SwapLeadStatus = 'pending' | 'contacted' | 'closed';
+export type LeadStatus = 'pending' | 'contacted' | 'closed';
 
 export interface SwapLead {
   id: string;
@@ -106,7 +106,7 @@ export async function fetchSwapLeads(): Promise<SwapLead[]> {
 }
 
 /** Admin: record where a swap request has got to. */
-export async function updateSwapLeadStatus(id: string, status: SwapLeadStatus): Promise<void> {
+export async function updateSwapLeadStatus(id: string, status: LeadStatus): Promise<void> {
   const { data, error } = await supabase.from('swap_requests').update({ status }).eq('id', id).select('id');
   if (error) throw new Error(error.message);
   // A blocked update returns no error, just no rows.
@@ -114,6 +114,6 @@ export async function updateSwapLeadStatus(id: string, status: SwapLeadStatus): 
 }
 
 /** Anything unrecognised counts as new, so a lead is never hidden. */
-export function swapLeadStatus(lead: SwapLead): SwapLeadStatus {
+export function leadStatus(lead: { status: string | null }): LeadStatus {
   return lead.status === 'contacted' || lead.status === 'closed' ? lead.status : 'pending';
 }

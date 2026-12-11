@@ -15,7 +15,8 @@ import {
   resetProductsToDefault,
 } from '../services/productService';
 import { syncReviewsFromSupabase, getAllReviews, updateReviewStatus, deleteReview } from '../services/reviewService';
-import { fetchSwapLeads, swapLeadStatus, updateSwapLeadStatus, type SwapLead, type SwapLeadStatus } from '../services/swapService';
+import { fetchSwapLeads, leadStatus, updateSwapLeadStatus, type SwapLead, type LeadStatus } from '../services/swapService';
+import { fetchRestockRequests, isReadyToTell, updateRestockStatus, type RestockRequest } from '../services/restockService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { withMainPrice } from '../utils/productPricing';
 import { formatCurrency } from '../utils/currencyFormatter';
@@ -27,6 +28,7 @@ import { conditionLabel } from '../components/products/ProductTile';
 import { ReviewStars } from '../components/reviews/ReviewCard';
 import { useAdminSignOut } from '../components/admin/AdminGate';
 import { SwapLeads, type LeadFilter } from '../components/admin/SwapLeads';
+import { RestockRequests, type RestockFilter } from '../components/admin/RestockRequests';
 import { DeviceFormSheet } from '../components/admin/DeviceFormSheet';
 import {
   Chip,
@@ -140,7 +142,7 @@ function PriceEditor({
 export const AdminDashboardPage: React.FC = () => {
   const signOut = useAdminSignOut();
 
-  const [activeTab, setActiveTab] = useState<'inventory' | 'reviews' | 'leads'>('inventory');
+  const [activeTab, setActiveTab] = useState<'inventory' | 'reviews' | 'leads' | 'restock'>('inventory');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
   // Inventory
@@ -159,6 +161,11 @@ export const AdminDashboardPage: React.FC = () => {
   const [leads, setLeads] = useState<SwapLead[]>([]);
   const [leadsState, setLeadsState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [leadFilter, setLeadFilter] = useState<LeadFilter>('all');
+
+  // Restock requests
+  const [restock, setRestock] = useState<RestockRequest[]>([]);
+  const [restockState, setRestockState] = useState<'loading' | 'ready' | 'failed' | 'missing'>('loading');
+  const [restockFilter, setRestockFilter] = useState<RestockFilter>('all');
 
   // Device sheet
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -192,9 +199,21 @@ export const AdminDashboardPage: React.FC = () => {
     }
   }, []);
 
+  const loadRestock = useCallback(async () => {
+    try {
+      const requests = await fetchRestockRequests();
+      setRestock(requests ?? []);
+      setRestockState(requests ? 'ready' : 'missing');
+    } catch (err) {
+      console.error('Could not load restock requests:', err);
+      setRestockState('failed');
+    }
+  }, []);
+
   const loadAllData = useCallback(async () => {
     setIsSyncing(true);
     void loadLeads();
+    void loadRestock();
     try {
       const allProds = await syncProductsFromSupabase();
       if (allProds && allProds.length > 0) {
@@ -215,7 +234,7 @@ export const AdminDashboardPage: React.FC = () => {
     } finally {
       setIsSyncing(false);
     }
-  }, [loadLeads]);
+  }, [loadLeads, loadRestock]);
 
   // Live updates and Supabase session
   useEffect(() => {
@@ -255,13 +274,23 @@ export const AdminDashboardPage: React.FC = () => {
     };
   }, []);
 
-  const handleLeadStatus = async (lead: SwapLead, status: SwapLeadStatus) => {
+  const handleLeadStatus = async (lead: SwapLead, status: LeadStatus) => {
     try {
       await updateSwapLeadStatus(lead.id, status);
       setLeads((prev) => prev.map((l) => (l.id === lead.id ? { ...l, status } : l)));
       showToast(status === 'contacted' ? 'Marked as contacted' : status === 'closed' ? 'Lead closed' : 'Moved to new');
     } catch {
       showToast("Couldn't update the lead", 'error');
+    }
+  };
+
+  const handleRestockStatus = async (request: RestockRequest, status: LeadStatus) => {
+    try {
+      await updateRestockStatus(request.id, status);
+      setRestock((prev) => prev.map((r) => (r.id === request.id ? { ...r, status } : r)));
+      showToast(status === 'contacted' ? 'Marked as contacted' : status === 'closed' ? 'Request closed' : 'Moved to waiting');
+    } catch {
+      showToast("Couldn't update the request", 'error');
     }
   };
 
@@ -404,7 +433,9 @@ export const AdminDashboardPage: React.FC = () => {
   const filteredReviews = reviews.filter((r) => reviewStatusFilter === 'all' || r.status === reviewStatusFilter);
 
   const pendingReviewsCount = reviews.filter((r) => r.status === 'pending').length;
-  const newLeadsCount = leads.filter((l) => swapLeadStatus(l) === 'pending').length;
+  const newLeadsCount = leads.filter((l) => leadStatus(l) === 'pending').length;
+  const waitingCount = restock.filter((r) => leadStatus(r) === 'pending').length;
+  const readyToTellCount = restock.filter((r) => isReadyToTell(r, products)).length;
   const soldOutCount = products.filter((p) => p.status === 'out-of-stock').length;
   const filtersActive = brandFilter !== 'all' || statusFilter !== 'all' || conditionFilter !== 'all' || Boolean(searchQuery);
 
@@ -454,6 +485,15 @@ export const AdminDashboardPage: React.FC = () => {
       onClick: () => {
         setActiveTab('leads');
         setLeadFilter('pending');
+      },
+    },
+    {
+      label: 'Restock requests',
+      value: waitingCount,
+      note: readyToTellCount ? `${readyToTellCount} back in stock` : waitingCount ? 'Waiting for stock' : 'Nobody waiting',
+      onClick: () => {
+        setActiveTab('restock');
+        setRestockFilter('pending');
       },
     },
   ];
@@ -527,7 +567,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Stats */}
-        <div className="mt-8 grid grid-cols-2 lg:grid-cols-5 gap-3 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
+        <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
           {stats.map((s) => (
             <button
               key={s.label}
@@ -545,13 +585,14 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Tabs */}
-        <div className="mt-10 flex items-center justify-between gap-4 border-b border-[#D2D2D7]/70 dark:border-[#424245]">
-          <div role="tablist" aria-label="Admin sections" className="flex gap-6">
+        <div className="mt-10 overflow-x-auto overflow-y-hidden scrollbar-none border-b border-[#D2D2D7]/70 dark:border-[#424245]">
+          <div role="tablist" aria-label="Admin sections" className="flex w-max gap-4 sm:gap-6">
             {(
               [
                 { id: 'inventory', label: 'Devices', count: products.length },
                 { id: 'reviews', label: 'Reviews', count: pendingReviewsCount },
                 { id: 'leads', label: 'Swap leads', count: newLeadsCount },
+                { id: 'restock', label: 'Restock', count: waitingCount },
               ] as const
             ).map((t) => {
               const active = activeTab === t.id;
@@ -562,7 +603,7 @@ export const AdminDashboardPage: React.FC = () => {
                   aria-selected={active}
                   type="button"
                   onClick={() => setActiveTab(t.id)}
-                  className={`relative -mb-px flex items-center gap-2 border-b-2 pb-3 pt-1 text-[17px] transition-colors cursor-pointer ${focusRing} ${
+                  className={`relative flex shrink-0 items-center whitespace-nowrap gap-1.5 sm:gap-2 border-b-2 pb-3 pt-1 text-[15px] sm:text-[17px] transition-colors cursor-pointer ${focusRing} ${
                     active
                       ? `border-[#1D1D1F] dark:border-[#F5F5F7] font-semibold ${ink}`
                       : `border-transparent ${muted} hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]`
@@ -576,7 +617,7 @@ export const AdminDashboardPage: React.FC = () => {
                       </span>
                     )
                   ) : (
-                    <span className="text-[14px] font-normal text-[#86868B] tabular-nums">{t.count}</span>
+                    <span className="hidden text-[14px] font-normal text-[#86868B] tabular-nums sm:inline">{t.count}</span>
                   )}
                 </button>
               );
@@ -882,6 +923,18 @@ export const AdminDashboardPage: React.FC = () => {
             onFilter={setLeadFilter}
             onRetry={loadLeads}
             onStatus={handleLeadStatus}
+          />
+        )}
+
+        {activeTab === 'restock' && (
+          <RestockRequests
+            requests={restock}
+            products={products}
+            state={restockState}
+            filter={restockFilter}
+            onFilter={setRestockFilter}
+            onRetry={loadRestock}
+            onStatus={handleRestockStatus}
           />
         )}
 

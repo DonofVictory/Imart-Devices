@@ -39,11 +39,27 @@ export const swapSchema = z.object({
 
 export type SwapFormData = z.infer<typeof swapSchema>;
 
-export const notifySchema = z.object({
-  email: z.string().min(1, 'Email address is required.').email('Please enter a valid email address.'),
-  phone: z.string().optional(),
-  productName: z.string(),
-});
+export const notifySchema = z
+  .object({
+    email: z
+      .string()
+      .trim()
+      .max(254, 'That email address is too long.')
+      .refine((value) => value === '' || z.string().email().safeParse(value).success, {
+        message: 'Please enter a valid email address.',
+      }),
+    phone: z
+      .string()
+      .trim()
+      .max(20, 'That phone number is too long.')
+      .refine((value) => value === '' || /^\+?[0-9][0-9\s-]{6,19}$/.test(value), {
+        message: 'Please enter a valid WhatsApp number.',
+      }),
+  })
+  .refine((value) => value.email || value.phone, {
+    message: 'Please enter a WhatsApp number or email.',
+    path: ['phone'],
+  });
 
 export type NotifyFormData = z.infer<typeof notifySchema>;
 
