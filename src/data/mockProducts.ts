@@ -11,13 +11,13 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": "TBD",
+        "price": 2100000,
         "badge": "Flagship Sealed",
         "status": "available"
       },
       {
         "storage": "512GB",
-        "price": "TBD",
+        "price": 2400000,
         "badge": "Brand New",
         "status": "available"
       },
@@ -30,7 +30,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": "TBD",
+    "price": 2100000,
     "status": "available",
     "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
     "description": "Brand new non-active iPhone 18 Pro Max 1TB with dual SIM configuration (Physical SIM + eSIM). Factory sealed box.",
@@ -59,7 +59,7 @@ export const MOCK_PRODUCTS: Product[] = [
       },
       {
         "storage": "256GB",
-        "price": 2250000,
+        "price": 1950000,
         "badge": "Brand New",
         "status": "available"
       },
@@ -72,7 +72,7 @@ export const MOCK_PRODUCTS: Product[] = [
     ],
     "condition": "Brand New",
     "conditionType": "Brand New",
-    "price": 2250000,
+    "price": 1950000,
     "status": "available",
     "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
     "description": "Brand new non-active iPhone 18 Pro 512GB with Physical SIM + eSIM capability.",
