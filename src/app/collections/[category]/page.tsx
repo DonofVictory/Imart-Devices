@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { MOCK_PRODUCTS } from '@/data/mockProducts';
+import { getCatalog } from '@/lib/catalog';
 import { CollectionClient } from './CollectionClient';
 import { CONDITION_GROUPS, type ConditionGroup, type NavMenuKey } from '@/utils/navMenus';
 
@@ -76,7 +76,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   // Filter products by category or matching name
   const rawCategory = category.toLowerCase();
-  let matchedProducts = MOCK_PRODUCTS.filter((p) => {
+  const catalog = await getCatalog();
+  let matchedProducts = catalog.filter((p) => {
     if (rawCategory.includes('iphone') || rawCategory.includes('brand-new') || rawCategory.includes('uk-used')) {
       return p.category === 'iphone';
     }
@@ -103,7 +104,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   // HP has no stock yet: show its empty state instead of the whole catalogue.
   if (matchedProducts.length === 0 && rawCategory !== 'hp') {
-    matchedProducts = MOCK_PRODUCTS;
+    matchedProducts = catalog;
   }
 
   const breadcrumbSchema = {

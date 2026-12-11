@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { MOCK_PRODUCTS } from '@/data/mockProducts';
+import { getCatalog } from '@/lib/catalog';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getCatalog();
   const baseUrl = 'https://imart-devices.tech';
 
   // Static core routes
@@ -27,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Dynamic product routes
-  const productRoutes: MetadataRoute.Sitemap = MOCK_PRODUCTS.map((product) => ({
+  const productRoutes: MetadataRoute.Sitemap = products.map((product) => ({
     url: `${baseUrl}/products/${product.id}`,
     lastModified: new Date(),
     changeFrequency: 'daily',
@@ -36,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Dynamic category & collection routes
   const uniqueCategories = Array.from(
-    new Set(MOCK_PRODUCTS.map((p) => p.category.toLowerCase()))
+    new Set(products.map((p) => p.category.toLowerCase()))
   );
   
   // Custom collections that users search for

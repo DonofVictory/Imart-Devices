@@ -77,7 +77,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
   const activeOption = options[selected];
   const activePrice = activeOption?.price ?? product.price;
   const activeStorage = activeOption?.storage ?? product.storage;
-  const activeStatus = activeOption?.status ?? product.status;
+  // Marking the whole listing sold out or coming soon overrides its storage options.
+  const activeStatus = product.status !== 'available' ? product.status : activeOption?.status ?? product.status;
   const unavailable = activeStatus === 'coming-soon' || activeStatus === 'out-of-stock';
   const condition = product.conditionType ?? product.condition;
   const isBrandNew = condition === 'Brand New';
@@ -206,7 +207,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                 <div className="mt-4 grid gap-3">
                   {options.map((opt, i) => {
                     const isSelected = i === selected;
-                    const soon = opt.status === 'coming-soon' || opt.status === 'out-of-stock';
+                    const optStatus = product.status !== 'available' ? product.status : opt.status;
                     return (
                       <label
                         key={opt.storage + i}
@@ -226,7 +227,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                         />
                         <span className="text-[17px] font-semibold">{opt.storage}</span>
                         <span className="text-sm text-[#6E6E73] dark:text-[#86868B] text-right">
-                          {soon ? 'Coming soon' : formatCurrency(opt.price) === 'TBD' ? 'Price on request' : formatCurrency(opt.price)}
+                          {optStatus === 'out-of-stock' ? 'Out of stock' : optStatus === 'coming-soon' ? 'Coming soon' : formatCurrency(opt.price) === 'TBD' ? 'Price on request' : formatCurrency(opt.price)}
                         </span>
                       </label>
                     );

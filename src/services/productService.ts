@@ -56,10 +56,18 @@ function mapProductToDb(p: Partial<Product>): any {
   return row;
 }
 
-function broadcastUpdate(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('twd-products-updated'));
+/** Refreshes the admin's lists, then clears the store's cache so customers see the change. */
+async function publishChange(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('twd-products-updated'));
+  try {
+    const res = await fetch('/api/revalidate', { method: 'POST' });
+    if (!res.ok) throw new Error(`Revalidate returned ${res.status}`);
+  } catch (err) {
+    // The save itself worked; the store catches up within a minute.
+    console.warn('Could not refresh the store straight away:', err);
   }
+  window.dispatchEvent(new CustomEvent('imart-catalog-published'));
 }
 
 /**
@@ -191,20 +199,13 @@ export async function addProduct(productData: Omit<Product, 'id'> & { id?: strin
   };
 
   if (isSupabaseConfigured()) {
-    try {
-      const dbRow = mapProductToDb(newProduct);
-      const { error } = await supabase.from('products').insert([dbRow]);
-      if (error) {
-        console.error('Supabase insert product error:', error);
-      }
-    } catch (err) {
-      console.error('Failed to insert product into Supabase:', err);
-    }
+    const { error } = await supabase.from('products').insert([mapProductToDb(newProduct)]);
+    if (error) throw new Error(error.message);
   }
 
   // Update in-memory state and notify listeners
   inMemoryProducts = [newProduct, ...inMemoryProducts.filter((p) => p.id !== newId)];
-  broadcastUpdate();
+  await publishChange();
 
   return newProduct;
 }
@@ -214,19 +215,14 @@ export async function addProduct(productData: Omit<Product, 'id'> & { id?: strin
  */
 export async function updateProduct(id: string, updates: Partial<Product>): Promise<Product> {
   if (isSupabaseConfigured()) {
-    try {
-      const dbUpdates = mapProductToDb(updates);
-      const { error } = await supabase
-        .from('products')
-        .update(dbUpdates)
-        .eq('id', id);
-
-      if (error) {
-        console.error('Supabase update product error:', error);
-      }
-    } catch (err) {
-      console.error('Failed to update product in Supabase:', err);
-    }
+    const { data, error } = await supabase
+      .from('products')
+      .update(mapProductToDb(updates))
+      .eq('id', id)
+      .select('id');
+    if (error) throw new Error(error.message);
+    // A blocked update returns no error, just no rows.
+    if (!data?.length) throw new Error(`Product ${id} was not updated.`);
   }
 
   inMemoryProducts = inMemoryProducts.map((p) => {
@@ -236,7 +232,7 @@ export async function updateProduct(id: string, updates: Partial<Product>): Prom
     return p;
   });
 
-  broadcastUpdate();
+  await publishChange();
 
   const updatedProduct = await getProductById(id);
   if (!updatedProduct) throw new Error(`Product with ID ${id} not found.`);
@@ -255,18 +251,13 @@ export async function toggleProductStatus(id: string, status: ProductStatus): Pr
  */
 export async function deleteProduct(id: string): Promise<boolean> {
   if (isSupabaseConfigured()) {
-    try {
-      const { error } = await supabase.from('products').delete().eq('id', id);
-      if (error) {
-        console.error('Supabase delete product error:', error);
-      }
-    } catch (err) {
-      console.error('Failed to delete product from Supabase:', err);
-    }
+    const { data, error } = await supabase.from('products').delete().eq('id', id).select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error(`Product ${id} was not deleted.`);
   }
 
   inMemoryProducts = inMemoryProducts.filter((p) => p.id !== id);
-  broadcastUpdate();
+  await publishChange();
   return true;
 }
 
@@ -275,17 +266,19 @@ export async function deleteProduct(id: string): Promise<boolean> {
  */
 export async function resetProductsToDefault(): Promise<void> {
   if (isSupabaseConfigured()) {
-    try {
-      // Clear custom and re-seed
-      await supabase.from('products').delete().neq('id', '');
-      await seedInitialProductsToSupabase();
-    } catch (err) {
-      console.error('Failed to reset products in Supabase:', err);
-    }
+    // Restore the originals before removing anything, so the store is never empty.
+    const { error } = await supabase
+      .from('products')
+      .upsert(MOCK_PRODUCTS.map((p) => mapProductToDb(p)), { onConflict: 'id' });
+    if (error) throw new Error(error.message);
+
+    const ids = MOCK_PRODUCTS.map((p) => `"${p.id}"`).join(',');
+    const { error: deleteError } = await supabase.from('products').delete().not('id', 'in', `(${ids})`);
+    if (deleteError) throw new Error(deleteError.message);
   }
 
   inMemoryProducts = [...MOCK_PRODUCTS];
-  broadcastUpdate();
+  await publishChange();
 }
 
 /** Thrown when a device has no price on file, so no estimate can be given. */

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MOCK_PRODUCTS } from '@/data/mockProducts';
+import { getCatalog, getCatalogProduct } from '@/lib/catalog';
 import { ProductPageClient } from './ProductPageClient';
 
 interface Props {
@@ -8,14 +8,14 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  return MOCK_PRODUCTS.map((p) => ({
+  return (await getCatalog()).map((p) => ({
     id: p.id,
   }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const product = MOCK_PRODUCTS.find((p) => p.id === id);
+  const product = await getCatalogProduct(id);
 
   if (!product) {
     return {
@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { id } = await params;
-  const product = MOCK_PRODUCTS.find((p) => p.id === id);
+  const product = await getCatalogProduct(id);
 
   if (!product) {
     notFound();

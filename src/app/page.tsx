@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { HomePageClient } from './HomePageClient';
-import { MOCK_PRODUCTS } from '@/data/mockProducts';
+import { getCatalog } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   title: 'iMart Devices - Premium iPhones, Samsung Galaxy & Device Swap Store Lagos',
@@ -45,7 +45,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const products = await getCatalog();
+
   // Structured data: WebSite SearchAction & Featured Products ItemList
   const websiteSchema = {
     '@context': 'https://schema.org',
@@ -63,7 +65,7 @@ export default function HomePage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Featured Devices at iMart Devices Lagos',
-    itemListElement: MOCK_PRODUCTS.slice(0, 10).map((product, index) => ({
+    itemListElement: products.slice(0, 10).map((product, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name: product.name,

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { Plus_Jakarta_Sans, Outfit, Space_Grotesk } from 'next/font/google';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { CatalogProvider } from '@/context/CatalogContext';
+import { getCatalog } from '@/lib/catalog';
 import { AppShell } from '@/components/layout/AppShell';
 import './globals.css';
 
@@ -105,11 +107,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const products = await getCatalog();
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'ElectronicsStore',
@@ -221,7 +224,7 @@ export default function RootLayout({
           }}
         />
         <ThemeProvider>
-          <AppShell>{children}</AppShell>
+          <CatalogProvider products={products}><AppShell>{children}</AppShell></CatalogProvider>
         </ThemeProvider>
       </body>
     </html>

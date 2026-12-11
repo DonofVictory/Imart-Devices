@@ -16,6 +16,7 @@ import {
 } from '../services/productService';
 import { syncReviewsFromSupabase, getAllReviews, updateReviewStatus, deleteReview } from '../services/reviewService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { withMainPrice } from '../utils/productPricing';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
 import { AppImage } from '../components/common/AppImage';
@@ -378,7 +379,8 @@ export const AdminDashboardPage: React.FC = () => {
     const numPrice = Number(inlinePriceValue.replace(/[^0-9]/g, ''));
     if (!isNaN(numPrice) && numPrice > 0) {
       try {
-        await updateProduct(id, { price: numPrice });
+        const product = products.find((p) => p.id === id);
+        await updateProduct(id, product ? withMainPrice(product, numPrice) : { price: numPrice });
         showToast('Price updated');
         setInlinePriceEditId(null);
         await loadAllData();
@@ -392,9 +394,13 @@ export const AdminDashboardPage: React.FC = () => {
 
   const handleDeleteProduct = async (product: Product) => {
     if (window.confirm(`Delete "${product.name}" from the store?`)) {
-      await deleteProduct(product.id);
-      showToast(`Deleted ${product.name}`, 'info');
-      await loadAllData();
+      try {
+        await deleteProduct(product.id);
+        showToast(`Deleted ${product.name}`, 'info');
+        await loadAllData();
+      } catch {
+        showToast("Couldn't delete the device", 'error');
+      }
     }
   };
 
@@ -420,10 +426,14 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleResetCatalog = async () => {
-    if (window.confirm('Reset all uploaded devices and price changes back to the original catalogue?')) {
-      await resetProductsToDefault();
-      showToast('Catalogue reset');
-      await loadAllData();
+    if (window.confirm('Reset the live store? This undoes every price and stock change and removes every device you added.')) {
+      try {
+        await resetProductsToDefault();
+        showToast('Catalogue reset');
+        await loadAllData();
+      } catch {
+        showToast("Couldn't reset the catalogue", 'error');
+      }
     }
   };
 

@@ -14,6 +14,7 @@ import type {
 } from '../../types/product';
 import { isSupabaseConfigured, uploadToSupabaseStorage, STORAGE_BUCKETS } from '../../lib/supabase';
 import { formatCurrency } from '../../utils/currencyFormatter';
+import { withMainPrice } from '../../utils/productPricing';
 import { getProductFallbackImage, photoPosition } from '../../utils/imageUtils';
 import { AppImage } from '../common/AppImage';
 import { Switch, fieldClass, focusRing, ink, muted, primaryPill, secondaryPill } from './AdminUI';
@@ -166,7 +167,12 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
     e.preventDefault();
     setIsSubmitting(true);
 
-    const numPrice = Number(price.replace(/[^0-9]/g, '')) || 0;
+    // No price means "Price on request", never ₦0.
+    const enteredPrice: number | string = Number(price.replace(/[^0-9]/g, '')) || 'TBD';
+    const option = storageOptions.find((o) => o.storage === storage);
+    const priceChanged = !editingProduct || enteredPrice !== editingProduct.price;
+    // If only the storage option was repriced, follow it instead of undoing the change.
+    const mainPrice = !priceChanged && option ? option.price : enteredPrice;
     const highlights = highlightsText
       .split('\n')
       .map((s) => s.trim())
@@ -180,15 +186,14 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
         category,
         condition,
         conditionType,
-        price: numPrice,
         storage,
-        badge: badge.trim() || undefined,
+        badge: badge.trim(),
         status,
         image: image || getProductFallbackImage(category, brand),
         description,
-        highlights: highlights.length > 0 ? highlights : undefined,
+        highlights,
         isFeatured,
-        storageOptions: storageOptions.length > 0 ? storageOptions : undefined,
+        ...withMainPrice({ storage, storageOptions }, mainPrice),
       });
     } finally {
       setIsSubmitting(false);
@@ -279,8 +284,8 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
 
             <Section title="Price and storage">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Field label="Price (₦)" htmlFor="df-price" required>
-                  <input id="df-price" type="text" inputMode="numeric" required placeholder="1250000" value={price} onChange={(e) => setPrice(e.target.value)} className={`${fieldClass} tabular-nums`} />
+                <Field label="Price (₦), leave empty for “Price on request”" htmlFor="df-price">
+                  <input id="df-price" type="text" inputMode="numeric" placeholder="1250000" value={price} onChange={(e) => setPrice(e.target.value)} className={`${fieldClass} tabular-nums`} />
                 </Field>
                 <Field label="Storage" htmlFor="df-storage">
                   <input id="df-storage" type="text" placeholder="256GB" value={storage} onChange={(e) => setStorage(e.target.value)} className={fieldClass} />
