@@ -48,3 +48,12 @@ export function handleImageError(
   target.dataset.hasFallback = 'true';
   target.src = fallbackSrc || DEFAULT_FALLBACK_IMAGE;
 }
+
+/**
+ * Where to anchor a product photo inside its square frame. The store's own
+ * portrait shots have the phone in the lower part; every other photo is kept
+ * near the top so the cameras aren't cropped off.
+ */
+export function photoPosition(src?: string | null): string {
+  return /\/(Uk-used|Brand-new)-/i.test(src ?? '') ? 'object-[50%_70%]' : 'object-[50%_20%]';
+}

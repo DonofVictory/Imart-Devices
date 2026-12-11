@@ -32,7 +32,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 2100000,
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/iPhone-18-Pro-Max.webp",
     "description": "Brand new non-active iPhone 18 Pro Max 1TB with dual SIM configuration (Physical SIM + eSIM). Factory sealed box.",
     "badge": "Next-Gen Sealed",
     "highlights": [
@@ -74,7 +74,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1950000,
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/iPhone-18-Pro-glacier-full.jpg",
     "description": "Brand new non-active iPhone 18 Pro 512GB with Physical SIM + eSIM capability.",
     "badge": "Brand New",
     "highlights": [
@@ -109,7 +109,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": "TBD",
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/iPhone-18-Plus-full.jpg",
     "description": "Brand new non-active iPhone 18 Plus 256GB with large display and Physical SIM + eSIM.",
     "badge": "Brand New",
     "highlights": [
@@ -144,7 +144,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": "TBD",
     "status": "available",
-    "image": "/images/IPhone_17_(Lavender)_-_Backside.jpg",
+    "image": "/images/iPhone-18-full.jpg",
     "description": "Brand new non-active iPhone 18 256GB with Physical SIM + eSIM capability.",
     "badge": "Brand New",
     "highlights": [
@@ -540,7 +540,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": "TBD",
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/iPhone-18-Pro-Max.webp",
     "description": "Open Box UK Used iPhone 18 Pro Max 256GB eSIM Unlocked in pristine 100% battery health condition.",
     "badge": "Open Box",
     "highlights": [
@@ -576,7 +576,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": "TBD",
     "status": "available",
-    "image": "/images/Deep_Blue_iPhone_17_Pro_Max.jpg",
+    "image": "/images/iPhone-18-Pro-Max.webp",
     "description": "Grade A+ UK Used iPhone 18 Pro Max 512GB with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
@@ -610,7 +610,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": "TBD",
     "status": "available",
-    "image": "/images/IPhone_17_Pro_(Silver)_-_Backside.jpg",
+    "image": "/images/iPhone-18-Pro-glacier-full.jpg",
     "description": "UK Used iPhone 18 Pro 256GB with Physical SIM + eSIM support in flawless cosmetic condition.",
     "badge": "UK Used",
     "highlights": [
@@ -644,7 +644,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": "TBD",
     "status": "available",
-    "image": "/images/Back_view_of_iPhone_16_Plus_Black.jpg",
+    "image": "/images/iPhone-18-Plus-full.jpg",
     "description": "UK Used iPhone 18 Plus 256GB with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
@@ -678,7 +678,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": "TBD",
     "status": "available",
-    "image": "/images/IPhone_17_(Lavender)_-_Backside.jpg",
+    "image": "/images/iPhone-18-full.jpg",
     "description": "UK Used iPhone 18 256GB with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [

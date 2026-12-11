@@ -17,7 +17,7 @@ import {
 import { syncReviewsFromSupabase, getAllReviews, updateReviewStatus, deleteReview } from '../services/reviewService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { formatCurrency } from '../utils/currencyFormatter';
-import { getProductFallbackImage } from '../utils/imageUtils';
+import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
 import { AppImage } from '../components/common/AppImage';
 import { BrandLogo } from '../components/common/BrandLogo';
 import { ThemeToggle } from '../components/common/ThemeToggle';
@@ -813,7 +813,7 @@ export const AdminDashboardPage: React.FC = () => {
                           alt=""
                           fill
                           sizes="(max-width: 768px) 50vw, 280px"
-                          className={`object-cover object-[50%_70%] transition-transform duration-500 ease-out group-hover:scale-[1.03] ${soldOut ? 'opacity-50 grayscale' : ''}`}
+                          className={`object-cover ${photoPosition(p.image)} transition-transform duration-500 ease-out group-hover:scale-[1.03] ${soldOut ? 'opacity-50 grayscale' : ''}`}
                         />
                         {soldOut && (
                           <span className="absolute left-3 top-3 rounded-full bg-white/90 dark:bg-black/80 px-2.5 py-1 text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] backdrop-blur">
@@ -897,7 +897,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   alt=""
                                   fill
                                   sizes="48px"
-                                  className={`object-cover object-[50%_70%] ${soldOut ? 'opacity-50 grayscale' : ''}`}
+                                  className={`object-cover ${photoPosition(p.image)} ${soldOut ? 'opacity-50 grayscale' : ''}`}
                                 />
                               </span>
                               <span className="min-w-0">

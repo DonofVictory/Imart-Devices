@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { photoPosition } from '../../utils/imageUtils';
 import { AppImage } from '../common/AppImage';
 import { conditionLabel } from '../products/ProductTile';
 import { formatCurrency } from '../../utils/currencyFormatter';
@@ -113,7 +114,7 @@ export function LatestRow({ products }: { products: Product[] }) {
                   alt=""
                   fill
                   sizes="300px"
-                  className="object-cover object-[50%_70%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  className={`object-cover ${photoPosition(item.image)} transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
                 />
               </span>
             </Link>

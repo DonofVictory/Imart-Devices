@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
+import { HeroSlider } from './HeroSlider';
 import { AppImage } from '../common/AppImage';
 import { formatCurrency } from '../../utils/currencyFormatter';
 import { lowestPrice } from '../../utils/navMenus';
@@ -152,13 +153,17 @@ export function HeroBlock({ block, product }: { block: HomeBlock; product?: Prod
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
         className="mt-10 md:mt-12 px-3"
       >
-        <BlockImage
-          image={block.image}
-          alt={block.title}
-          priority
-          sizes="(max-width: 768px) 100vw, 1100px"
-          className="mx-auto max-w-[1100px] aspect-[4/5] sm:aspect-[16/10] rounded-[28px] bg-[#F5F5F7] dark:bg-[#1D1D1F]"
-        />
+        {block.slides?.length ? (
+          <HeroSlider slides={block.slides} label={`${block.title} photos`} />
+        ) : (
+          <BlockImage
+            image={block.image}
+            alt={block.title}
+            priority
+            sizes="(max-width: 768px) 100vw, 1100px"
+            className="mx-auto max-w-[1100px] aspect-[4/5] sm:aspect-[16/10] rounded-[28px] bg-[#F5F5F7] dark:bg-[#1D1D1F]"
+          />
+        )}
       </motion.div>
     </section>
   );

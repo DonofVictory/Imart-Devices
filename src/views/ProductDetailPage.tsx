@@ -7,7 +7,7 @@ import type { Product } from '../types/product';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { addRecentlyViewed } from '../utils/recentlyViewedUtils';
 import { getSmartRecommendations } from '../utils/recommendationUtils';
-import { getProductFallbackImage } from '../utils/imageUtils';
+import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
 import { NAV_MENUS, baseModelName } from '../utils/navMenus';
 import { useCatalog } from '../hooks/useCatalog';
 import { AppImage } from '../components/common/AppImage';
@@ -158,7 +158,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 620px"
-                className="object-cover object-[50%_70%]"
+                className={`object-cover ${photoPosition(images[imageIndex])}`}
               />
             </div>
             {images.length > 1 && (
@@ -174,7 +174,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                       i === imageIndex ? 'border-[#7A0C2E] dark:border-[#FDA4AF]' : 'border-transparent'
                     }`}
                   >
-                    <AppImage src={src} alt="" fill sizes="64px" className="object-cover object-[50%_70%]" />
+                    <AppImage src={src} alt="" fill sizes="64px" className={`object-cover ${photoPosition(src)}`} />
                   </button>
                 ))}
               </div>

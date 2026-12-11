@@ -14,7 +14,7 @@ import type {
 } from '../../types/product';
 import { isSupabaseConfigured, uploadToSupabaseStorage, STORAGE_BUCKETS } from '../../lib/supabase';
 import { formatCurrency } from '../../utils/currencyFormatter';
-import { getProductFallbackImage } from '../../utils/imageUtils';
+import { getProductFallbackImage, photoPosition } from '../../utils/imageUtils';
 import { AppImage } from '../common/AppImage';
 import { Switch, fieldClass, focusRing, ink, muted, primaryPill, secondaryPill } from './AdminUI';
 
@@ -325,7 +325,7 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
               <div className="flex items-center gap-4">
                 <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[#F5F5F7] dark:bg-black">
                   {image ? (
-                    <AppImage src={image} fallbackSrc={getProductFallbackImage(category, brand)} alt="Preview" fill sizes="96px" className="object-cover object-[50%_70%]" />
+                    <AppImage src={image} fallbackSrc={getProductFallbackImage(category, brand)} alt="Preview" fill sizes="96px" className={`object-cover ${photoPosition(image)}`} />
                   ) : (
                     <span className="flex h-full w-full items-center justify-center">
                       <ImageIcon className="h-7 w-7 text-[#C7C7CC]" />

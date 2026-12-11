@@ -14,12 +14,19 @@ export interface HomeImage {
   fit: 'cover' | 'contain';
 }
 
+export interface HeroSlide {
+  src: string;
+  alt: string;
+}
+
 export interface HomeBlock {
   productId: string;
   title: string;
   line: string;
   collection: { href: string; label: string };
   image: HomeImage;
+  /** When set, the hero shows these as a slider instead of `image`. */
+  slides?: HeroSlide[];
 }
 
 export const HOME_HERO: HomeBlock = {
@@ -27,7 +34,12 @@ export const HOME_HERO: HomeBlock = {
   title: 'iPhone 18 Pro Max',
   line: 'Brand new and sealed. In stock now in Ikeja.',
   collection: { href: '/collections/iphone', label: 'See all iPhone' },
-  image: { src: '/images/Deep_Blue_iPhone_17_Pro_Max.jpg', fit: 'contain' },
+  image: { src: '/images/iphone-18-pro-finish-select-202609-6-9inch-burgundy.webp', fit: 'cover' },
+  slides: [
+    { src: '/images/iphone-18-pro-finish-select-202609-6-9inch-burgundy.webp', alt: 'iPhone 18 Pro Max in burgundy, back and front' },
+    { src: '/images/iphone-18-pro-finish-select-202609-6-9inch-burgundy_AV1.webp', alt: 'iPhone 18 Pro Max in burgundy, back and side' },
+    { src: '/images/iphone-18-pro-finish-select-202609-6-9inch-burgundy_AV2.webp', alt: 'iPhone 18 Pro Max in burgundy, camera close-up' },
+  ],
 };
 
 /** Shown two per row under the swap block, in this order. */
