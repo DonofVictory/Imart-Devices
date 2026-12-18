@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Trash2, ChevronLeft, ChevronRight, History } from 'lucide-react';
 import type { Product } from '@/types/product';
 import { getRecentlyViewedIds, clearRecentlyViewed } from '@/utils/recentlyViewedUtils';
-import { MOCK_PRODUCTS } from '@/data/mockProducts';
+import { useCatalog } from '@/hooks/useCatalog';
 import { ProductCard } from '@/components/products/ProductCard';
 
 interface RecentlyViewedSectionProps {
@@ -18,6 +18,7 @@ export const RecentlyViewedSection: React.FC<RecentlyViewedSectionProps> = ({
   onNotifyMe,
   currentProductId,
 }) => {
+  const catalog = useCatalog();
   const [recentProducts, setRecentProducts] = useState<Product[]>([]);
   const [isClient, setIsClient] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -27,10 +28,10 @@ export const RecentlyViewedSection: React.FC<RecentlyViewedSectionProps> = ({
     // Exclude currently viewed product if on product detail page
     const filteredIds = currentProductId ? ids.filter((id) => id !== currentProductId) : ids;
 
-    // Resolve products from catalog preserving recency order (most recently viewed first)
+    // Resolve from the live catalogue (not the bundled list) so prices are current, preserving recency order (most recently viewed first)
     const matched: Product[] = [];
     filteredIds.forEach((id) => {
-      const found = MOCK_PRODUCTS.find((p) => p.id === id);
+      const found = catalog.find((p) => p.id === id);
       if (found) matched.push(found);
     });
 
@@ -49,7 +50,7 @@ export const RecentlyViewedSection: React.FC<RecentlyViewedSectionProps> = ({
     return () => {
       window.removeEventListener('imart_recently_viewed_updated', handleUpdate);
     };
-  }, [currentProductId]);
+  }, [currentProductId, catalog]);
 
   if (!isClient || recentProducts.length === 0) {
     return null;

@@ -7,6 +7,7 @@ import type { Product } from '../types/product';
 import { trackEvent } from '../lib/analytics';
 import { ProductTile } from '../components/products/ProductTile';
 import { filterAndRankProducts } from '../utils/searchUtils';
+import { groupListings, type CardProduct } from '../utils/listingGroups';
 import {
   NAV_MENUS,
   CONDITION_GROUPS,
@@ -53,38 +54,58 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
     return () => clearTimeout(timer);
   }, [query]);
 
+  // One card per device, condition and SIM class (eSIM only vs Physical + eSIM).
+  const cards = useMemo(() => groupListings(products), [products]);
+
   // Only offer condition filters that have stock in this collection.
   const counts = useMemo(() => {
-    const c: Record<ConditionGroup, number> = { 'brand-new': 0, 'uk-used': 0, 'good-deal': 0 };
-    for (const p of products) c[conditionGroupOf(p)]++;
+    const c: Record<ConditionGroup, number> = {
+      'brand-new': 0,
+      'brand-new-esim': 0,
+      'uk-used': 0,
+      'uk-used-esim': 0,
+      'good-deal': 0,
+    };
+    for (const p of cards) c[conditionGroupOf(p)]++;
     return c;
-  }, [products]);
+  }, [cards]);
 
   const results = useMemo(() => {
-    const searched = query.trim() ? filterAndRankProducts(products, query) : products;
-    const filtered =
-      condition === 'all' ? searched : searched.filter((p) => conditionGroupOf(p) === condition);
+    // Search the real listings (so "esim" or "black" still match), then show their cards.
+    let shownCards = cards;
+    if (query.trim()) {
+      const order = new Map(filterAndRankProducts(products, query).map((p, i) => [p.id, i]));
+      const rankOf = (card: Product) =>
+        Math.min(...(card.storageOptions ?? []).map((o) => order.get((o as { listingId?: string }).listingId ?? card.id) ?? Infinity));
+      shownCards = cards
+        .map((card) => ({ card, rank: rankOf(card) }))
+        .filter((x) => x.rank !== Infinity)
+        .sort((x, y) => x.rank - y.rank)
+        .map((x) => x.card);
+    }
+    const filtered = condition === 'all' ? shownCards : shownCards.filter((p) => conditionGroupOf(p) === condition);
 
     // A search keeps its relevance order unless the shopper picks a price sort.
     if (query.trim() && sort === 'newest') return filtered;
 
+    // Each card's own price: an eSIM card is sorted by its eSIM price, not the physical one.
     const priced = (p: Product) => lowestPrice([p]);
     return [...filtered].sort((a, b) => {
       if (sort === 'newest') {
         const score = menu ? modelScore(menu, b.name) - modelScore(menu, a.name) : 0;
         if (score !== 0) return score;
-        // Same model: brand new first, then the higher-priced listing.
-        const newness = Number(conditionGroupOf(b) === 'brand-new') - Number(conditionGroupOf(a) === 'brand-new');
+        // Same model: brand new first, then the higher-priced card.
+        const newness = Number(conditionGroupOf(b).startsWith('brand-new')) - Number(conditionGroupOf(a).startsWith('brand-new'));
         return newness || (priced(b) ?? 0) - (priced(a) ?? 0);
       }
-      // Listings without a price go last in either price order.
+      // Cards without a price go last in either price order.
       const pa = priced(a);
       const pb = priced(b);
       if (pa === null) return pb === null ? 0 : 1;
       if (pb === null) return -1;
       return sort === 'price-low' ? pa - pb : pb - pa;
     });
-  }, [products, query, condition, sort, menu]);
+  }, [cards, products, query, condition, sort, menu]);
 
   const changeCondition = (next: ConditionGroup | 'all') => {
     setCondition(next);
@@ -124,7 +145,7 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
           <div className="mt-10 flex flex-col lg:flex-row lg:items-center gap-4 lg:justify-between">
             <div role="group" aria-label="Filter by condition" className="flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
               <button type="button" aria-pressed={condition === 'all'} onClick={() => changeCondition('all')} className={chip(condition === 'all')}>
-                All ({products.length})
+                All ({cards.length})
               </button>
               {CONDITION_GROUPS.filter((c) => counts[c.key] > 0).map((c) => (
                 <button
@@ -185,7 +206,7 @@ export const CategoryCollectionPage: React.FC<CategoryCollectionPageProps> = ({
           <>
             <ul className="mt-8 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
               {shown.map((product, i) => (
-                <li key={product.id} className="flex">
+                <li key={`${product.id}-${(product as CardProduct).simClass ?? ''}`} className="flex">
                   <ProductTile product={product} priority={i < 4} className="w-full" />
                 </li>
               ))}

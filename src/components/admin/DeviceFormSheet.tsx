@@ -13,7 +13,6 @@ import type {
   StorageOption,
 } from '../../types/product';
 import { isSupabaseConfigured, uploadToSupabaseStorage, STORAGE_BUCKETS } from '../../lib/supabase';
-import { formatCurrency } from '../../utils/currencyFormatter';
 import { withMainPrice } from '../../utils/productPricing';
 import { getProductFallbackImage, photoPosition } from '../../utils/imageUtils';
 import { AppImage } from '../common/AppImage';
@@ -48,6 +47,33 @@ function Field({ label, htmlFor, required, children }: { label: string; htmlFor:
   );
 }
 
+/** SIM choices. "eSIM only" and "eSIM locked" phones get their own cards and filters on the store. */
+const SIM_CHOICES = ['Physical + eSIM', 'eSIM only', 'eSIM locked', 'Physical SIM only'];
+
+/** "eSIM only · Silver" → { sim: "eSIM only", note: "Silver" }. Unknown text stays in the note. */
+function splitSim(simType?: string): { sim: string; note: string } {
+  const parts = (simType ?? '').split(' · ').map((p) => p.trim()).filter(Boolean);
+  const known = SIM_CHOICES.find((c) => c.toLowerCase() === parts[0]?.toLowerCase());
+  return known ? { sim: known, note: parts.slice(1).join(' · ') } : { sim: '', note: parts.join(' · ') };
+}
+
+function joinSim(sim: string, note: string): string | undefined {
+  return [sim, note.trim()].filter(Boolean).join(' · ') || undefined;
+}
+
+function SimSelect({ id, value, onChange, label }: { id?: string; value: string; onChange: (v: string) => void; label?: string }) {
+  return (
+    <select id={id} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className={`${fieldClass} cursor-pointer`}>
+      <option value="">Not set</option>
+      {SIM_CHOICES.map((c) => (
+        <option key={c} value={c}>
+          {c}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 /** Add or edit a device. A sheet from the bottom on phones, a centred panel on larger screens. */
 export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: DeviceFormSheetProps) {
   const reduceMotion = useReducedMotion();
@@ -69,7 +95,11 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
   const [storageOptions, setStorageOptions] = useState<StorageOption[]>([]);
   const [newOptStorage, setNewOptStorage] = useState('256GB');
   const [newOptPrice, setNewOptPrice] = useState('');
-  const [newOptSim, setNewOptSim] = useState('Physical + eSIM');
+  const [newOptSim, setNewOptSim] = useState('');
+  const [newOptNote, setNewOptNote] = useState('');
+  // SIM type of the main storage and price above.
+  const [mainSim, setMainSim] = useState('');
+  const [mainNote, setMainNote] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -109,6 +139,12 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
       setHighlightsText(editingProduct.highlights ? editingProduct.highlights.join('\n') : '');
       setIsFeatured(Boolean(editingProduct.isFeatured));
       setStorageOptions(editingProduct.storageOptions || []);
+      const mainOpt = editingProduct.storageOptions?.find((o) => o.storage === editingProduct.storage);
+      const main = splitSim(mainOpt?.simType);
+      setMainSim(main.sim);
+      setMainNote(main.note);
+      setNewOptSim(main.sim);
+      setNewOptNote('');
     } else {
       setName('');
       setModel('');
@@ -125,6 +161,10 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
       setHighlightsText('');
       setIsFeatured(false);
       setStorageOptions([]);
+      setMainSim('');
+      setMainNote('');
+      setNewOptSim('');
+      setNewOptNote('');
     }
   }, [editingProduct, isOpen]);
 
@@ -155,8 +195,16 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
   const handleAddStorageTier = () => {
     const numPrice = Number(newOptPrice.replace(/[^0-9]/g, ''));
     if (!newOptStorage || isNaN(numPrice) || numPrice <= 0) return;
-    setStorageOptions((prev) => [...prev, { storage: newOptStorage, price: numPrice, simType: newOptSim || undefined }]);
+    setStorageOptions((prev) => [
+      ...prev,
+      { storage: newOptStorage, price: numPrice, simType: joinSim(newOptSim, newOptNote), status: 'available' },
+    ]);
     setNewOptPrice('');
+    setNewOptNote('');
+  };
+
+  const handleUpdateStorageTier = (idx: number, changes: Partial<StorageOption>) => {
+    setStorageOptions((prev) => prev.map((o, i) => (i === idx ? { ...o, ...changes } : o)));
   };
 
   const handleRemoveStorageTier = (idx: number) => {
@@ -178,6 +226,17 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
       .map((s) => s.trim())
       .filter(Boolean);
 
+    // The main storage's SIM type lives on its storage option, which the store reads.
+    // A device saved with only a main price gets that option made for it.
+    const mainSimType = joinSim(mainSim, mainNote);
+    let options = storageOptions;
+    const mainIdx = options.findIndex((o) => o.storage === storage);
+    if (mainIdx >= 0) {
+      options = options.map((o, i) => (i === mainIdx ? { ...o, simType: mainSimType } : o));
+    } else if (options.length === 0 && mainSimType && storage) {
+      options = [{ storage, price: mainPrice, simType: mainSimType, status: 'available' }];
+    }
+
     try {
       await onSave({
         name,
@@ -193,7 +252,7 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
         description,
         highlights,
         isFeatured,
-        ...withMainPrice({ storage, storageOptions }, mainPrice),
+        ...withMainPrice({ storage, storageOptions: options }, mainPrice),
       });
     } finally {
       setIsSubmitting(false);
@@ -294,32 +353,82 @@ export function DeviceFormSheet({ isOpen, onClose, editingProduct, onSave }: Dev
                   <input id="df-badge" type="text" placeholder="100% battery" value={badge} onChange={(e) => setBadge(e.target.value)} className={fieldClass} />
                 </Field>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Field label="SIM type" htmlFor="df-sim">
+                  <SimSelect id="df-sim" value={mainSim} onChange={setMainSim} />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Field label="Colour or note (optional)" htmlFor="df-sim-note">
+                    <input id="df-sim-note" type="text" placeholder="Silver" value={mainNote} onChange={(e) => setMainNote(e.target.value)} className={fieldClass} />
+                  </Field>
+                </div>
+              </div>
+              <p className={`text-[13px] ${muted}`}>
+                Choose eSIM only for phones with no physical SIM slot. They get their own card and appear under the Brand new eSIM or UK used eSIM filter.
+              </p>
             </Section>
 
-            <Section title="More storage options" note="Optional. Add one row for each storage size you sell at a different price.">
+            <Section title="More storage options" note="Add one row for each storage size and SIM type you sell at its own price, for example 256GB Physical + eSIM and 256GB eSIM only. Switch a row off when that one is sold out.">
               {storageOptions.length > 0 && (
                 <ul className="divide-y divide-[#D2D2D7]/70 dark:divide-[#424245] rounded-xl border border-[#D2D2D7] dark:border-[#424245]">
-                  {storageOptions.map((opt, idx) => (
-                    <li key={idx} className="flex items-center gap-3 px-4 py-3 text-[15px]">
-                      <span className={`font-semibold ${ink}`}>{opt.storage}</span>
-                      {opt.simType && <span className={`truncate ${muted}`}>{opt.simType}</span>}
-                      <span className={`ml-auto tabular-nums ${ink}`}>{formatCurrency(opt.price)}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveStorageTier(idx)}
-                        aria-label={`Remove ${opt.storage}`}
-                        className={`flex h-7 w-7 items-center justify-center rounded-full text-[#86868B] hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] cursor-pointer ${focusRing}`}
+                  {storageOptions.map((opt, idx) => {
+                    const { sim, note } = splitSim(opt.simType);
+                    const inStock = opt.status !== 'out-of-stock';
+                    const what = `${opt.storage}${opt.simType ? `, ${opt.simType}` : ''}`;
+                    return (
+                      <li
+                        key={idx}
+                        className="grid grid-cols-[4.5rem_1fr_auto] sm:grid-cols-[4.5rem_9.5rem_1fr_7.5rem_auto_auto] items-center gap-2 px-4 py-3 text-[15px]"
                       >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </li>
-                  ))}
+                        <span className={`font-semibold ${ink} ${inStock ? '' : 'line-through opacity-60'}`}>{opt.storage}</span>
+                        <SimSelect
+                          label={`SIM type for ${opt.storage}`}
+                          value={sim}
+                          onChange={(v) => handleUpdateStorageTier(idx, { simType: joinSim(v, note) })}
+                        />
+                        <input
+                          aria-label={`Colour or note for ${opt.storage}`}
+                          type="text"
+                          placeholder="Colour or note"
+                          value={note}
+                          onChange={(e) => handleUpdateStorageTier(idx, { simType: joinSim(sim, e.target.value) })}
+                          className={`${fieldClass} min-w-0`}
+                        />
+                        <input
+                          aria-label={`Price for ${what}`}
+                          type="text"
+                          inputMode="numeric"
+                          value={typeof opt.price === 'number' ? String(opt.price) : ''}
+                          placeholder="TBD"
+                          onChange={(e) => handleUpdateStorageTier(idx, { price: Number(e.target.value.replace(/[^0-9]/g, '')) || 'TBD' })}
+                          className={`${fieldClass} tabular-nums`}
+                        />
+                        <span className="flex items-center gap-2">
+                          <span className={`text-[13px] ${muted}`}>{inStock ? 'In stock' : 'Sold out'}</span>
+                          <Switch
+                            checked={inStock}
+                            onChange={() => handleUpdateStorageTier(idx, { status: inStock ? 'out-of-stock' : 'available' })}
+                            label={`${what} in stock`}
+                          />
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveStorageTier(idx)}
+                          aria-label={`Remove ${what}`}
+                          className={`justify-self-end flex h-7 w-7 items-center justify-center rounded-full text-[#86868B] hover:bg-[#F5F5F7] dark:hover:bg-[#2C2C2E] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] cursor-pointer ${focusRing}`}
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
-              <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1.3fr_auto] gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-[6rem_9.5rem_1fr_7.5rem_auto] gap-2">
                 <input aria-label="Storage" type="text" placeholder="512GB" value={newOptStorage} onChange={(e) => setNewOptStorage(e.target.value)} className={fieldClass} />
+                <SimSelect label="SIM type for the new option" value={newOptSim} onChange={setNewOptSim} />
+                <input aria-label="Colour or note for the new option" type="text" placeholder="Colour or note" value={newOptNote} onChange={(e) => setNewOptNote(e.target.value)} className={fieldClass} />
                 <input aria-label="Price" type="text" inputMode="numeric" placeholder="Price (₦)" value={newOptPrice} onChange={(e) => setNewOptPrice(e.target.value)} className={`${fieldClass} tabular-nums`} />
-                <input aria-label="SIM" type="text" placeholder="eSIM unlocked" value={newOptSim} onChange={(e) => setNewOptSim(e.target.value)} className={`${fieldClass} col-span-2 sm:col-span-1`} />
                 <button type="button" onClick={handleAddStorageTier} className={`${secondaryPill} col-span-2 sm:col-span-1 h-11`}>
                   Add
                 </button>

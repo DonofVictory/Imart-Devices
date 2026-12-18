@@ -18,7 +18,7 @@ import { syncReviewsFromSupabase, getAllReviews, updateReviewStatus, deleteRevie
 import { fetchSwapLeads, leadStatus, updateSwapLeadStatus, type SwapLead, type LeadStatus } from '../services/swapService';
 import { fetchRestockRequests, isReadyToTell, updateRestockStatus, type RestockRequest } from '../services/restockService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { withMainPrice } from '../utils/productPricing';
+import { optionLabel, withMainPrice, withOptionPrice } from '../utils/productPricing';
 import { formatCurrency } from '../utils/currencyFormatter';
 import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
 import { AppImage } from '../components/common/AppImage';
@@ -67,6 +67,8 @@ const REVIEW_STATUS: Record<string, { label: string; dot: string }> = {
 // ----------------------------------------------------------------------------
 function PriceEditor({
   product,
+  price = product.price,
+  label,
   editing,
   value,
   onStart,
@@ -76,6 +78,10 @@ function PriceEditor({
   size = 'md',
 }: {
   product: Product;
+  /** The price shown; defaults to the listing's main price. */
+  price?: Product['price'];
+  /** Which storage/SIM option this price is for, e.g. "256GB · eSIM". */
+  label?: string;
   editing: boolean;
   value: string;
   onStart: () => void;
@@ -96,7 +102,7 @@ function PriceEditor({
         <input
           autoFocus
           inputMode="numeric"
-          aria-label={`New price for ${product.name}`}
+          aria-label={`New price for ${product.name}${label ? `, ${label}` : ''}`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Escape' && onCancel()}
@@ -127,8 +133,9 @@ function PriceEditor({
       title="Change price"
       className={`group/price inline-flex items-center gap-1.5 rounded-md text-left cursor-pointer ${focusRing}`}
     >
-      <span className={`${size === 'sm' ? 'text-[15px]' : 'text-[17px]'} font-semibold tabular-nums ${ink}`}>
-        {formatCurrency(product.price)}
+      {label && <span className={`text-[13px] ${muted}`}>{label}</span>}
+      <span className={`${size === 'sm' || label ? 'text-[15px]' : 'text-[17px]'} font-semibold tabular-nums ${ink}`}>
+        {formatCurrency(price)}
       </span>
       <Pencil className="h-3.5 w-3.5 text-[#86868B] opacity-60 group-hover/price:opacity-100 transition-opacity" />
       <span className="sr-only">Change price</span>
@@ -306,12 +313,18 @@ export const AdminDashboardPage: React.FC = () => {
     }
   };
 
-  const handleSaveInlinePrice = async (id: string) => {
+  /** optionIndex is set when one storage/SIM option is repriced on its own. */
+  const handleSaveInlinePrice = async (id: string, optionIndex?: number) => {
     const numPrice = Number(inlinePriceValue.replace(/[^0-9]/g, ''));
     if (!isNaN(numPrice) && numPrice > 0) {
       try {
         const product = products.find((p) => p.id === id);
-        await updateProduct(id, product ? withMainPrice(product, numPrice) : { price: numPrice });
+        const changes = !product
+          ? { price: numPrice }
+          : optionIndex !== undefined
+            ? withOptionPrice(product, optionIndex, numPrice)
+            : withMainPrice(product, numPrice);
+        await updateProduct(id, changes);
         showToast('Price updated');
         setInlinePriceEditId(null);
         await loadAllData();
@@ -385,9 +398,52 @@ export const AdminDashboardPage: React.FC = () => {
     setIsProductModalOpen(true);
   };
 
-  const startPriceEdit = (p: Product) => {
-    setInlinePriceEditId(p.id);
-    setInlinePriceValue(typeof p.price === 'number' ? String(p.price) : '');
+  const startPriceEdit = (p: Product, optionIndex?: number) => {
+    const price = optionIndex !== undefined ? p.storageOptions?.[optionIndex]?.price : p.price;
+    setInlinePriceEditId(optionIndex !== undefined ? `${p.id}:${optionIndex}` : p.id);
+    setInlinePriceValue(typeof price === 'number' ? String(price) : '');
+  };
+
+  /** One price per storage/SIM option when a listing has several, otherwise its main price. */
+  const renderPrices = (p: Product, size?: 'sm' | 'md') => {
+    const options = p.storageOptions ?? [];
+    if (options.length < 2) {
+      return (
+        <PriceEditor
+          product={p}
+          size={size}
+          editing={inlinePriceEditId === p.id}
+          value={inlinePriceValue}
+          onStart={() => startPriceEdit(p)}
+          onChange={setInlinePriceValue}
+          onSave={() => handleSaveInlinePrice(p.id)}
+          onCancel={() => setInlinePriceEditId(null)}
+        />
+      );
+    }
+    return (
+      <ul className="space-y-1">
+        {options.map((o, i) => {
+          const key = `${p.id}:${i}`;
+          return (
+            <li key={key}>
+              <PriceEditor
+                product={p}
+                price={o.price}
+                label={`${optionLabel(o)}${o.status === 'out-of-stock' ? ' · sold out' : ''}`}
+                size={size}
+                editing={inlinePriceEditId === key}
+                value={inlinePriceValue}
+                onStart={() => startPriceEdit(p, i)}
+                onChange={setInlinePriceValue}
+                onSave={() => handleSaveInlinePrice(p.id, i)}
+                onCancel={() => setInlinePriceEditId(null)}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    );
   };
 
   const resetFilters = () => {
@@ -741,7 +797,8 @@ export const AdminDashboardPage: React.FC = () => {
               <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
                 {filteredProducts.map((p) => {
                   const soldOut = p.status === 'out-of-stock';
-                  const storages = p.storageOptions?.length ? p.storageOptions.map((o) => o.storage) : p.storage ? [p.storage] : [];
+                  // Several options get their own price rows below, which already name them.
+                  const storages = (p.storageOptions?.length ?? 0) > 1 ? [] : p.storageOptions?.length ? p.storageOptions.map(optionLabel) : p.storage ? [p.storage] : [];
                   return (
                     <li key={p.id} className="flex flex-col">
                       <button
@@ -773,17 +830,7 @@ export const AdminDashboardPage: React.FC = () => {
                         <h3 className={`mt-0.5 line-clamp-2 text-[15px] font-semibold leading-[1.3] ${ink}`}>{p.name}</h3>
                         {storages.length > 0 && <p className={`mt-0.5 truncate text-[13px] ${muted}`}>{storages.join(' · ')}</p>}
 
-                        <div className="mt-2">
-                          <PriceEditor
-                            product={p}
-                            editing={inlinePriceEditId === p.id}
-                            value={inlinePriceValue}
-                            onStart={() => startPriceEdit(p)}
-                            onChange={setInlinePriceValue}
-                            onSave={() => handleSaveInlinePrice(p.id)}
-                            onCancel={() => setInlinePriceEditId(null)}
-                          />
-                        </div>
+                        <div className="mt-2">{renderPrices(p)}</div>
 
                         <div className="mt-auto pt-3">
                           <div className="flex items-center justify-between gap-2 border-t border-[#D2D2D7]/70 dark:border-[#424245] pt-3">
@@ -853,20 +900,9 @@ export const AdminDashboardPage: React.FC = () => {
                             {isGoodDeal(p) ? 'Good deal' : conditionOf(p)}
                           </td>
                           <td className={`py-3 pr-4 ${muted}`}>
-                            {p.storageOptions?.length ? p.storageOptions.map((o) => o.storage).join(', ') : p.storage || '—'}
+                            {p.storageOptions?.length ? [...new Set(p.storageOptions.map((o) => o.storage))].join(', ') : p.storage || '—'}
                           </td>
-                          <td className="py-3 pr-4 w-[220px]">
-                            <PriceEditor
-                              product={p}
-                              size="sm"
-                              editing={inlinePriceEditId === p.id}
-                              value={inlinePriceValue}
-                              onStart={() => startPriceEdit(p)}
-                              onChange={setInlinePriceValue}
-                              onSave={() => handleSaveInlinePrice(p.id)}
-                              onCancel={() => setInlinePriceEditId(null)}
-                            />
-                          </td>
+                          <td className="py-3 pr-4 w-[260px]">{renderPrices(p, 'sm')}</td>
                           <td className="py-3 pr-4">
                             <div className="flex items-center gap-2">
                               <Switch checked={!soldOut} onChange={() => handleToggleSoldOut(p)} label={`${p.name} in stock`} />

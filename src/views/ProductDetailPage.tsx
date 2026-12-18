@@ -9,6 +9,7 @@ import { addRecentlyViewed } from '../utils/recentlyViewedUtils';
 import { getSmartRecommendations } from '../utils/recommendationUtils';
 import { trackProductEvent } from '../lib/analytics';
 import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
+import { cardName, groupKey, groupListings, listingOptions, optionDetail, simClassOf, type CardProduct, type ListingOption } from '../utils/listingGroups';
 import { NAV_MENUS, baseModelName } from '../utils/navMenus';
 import { useCatalog } from '../hooks/useCatalog';
 import { AppImage } from '../components/common/AppImage';
@@ -27,15 +28,6 @@ interface ProductDetailPageProps {
   onNotifyMe: (product: Product) => void;
 }
 
-/** "iPhone 17 Pro (eSIM Unlocked)" → "eSIM unlocked"; "Open Box iPhone 17 Pro Max" → "Open box". */
-function variantDetail(name: string): string {
-  const parts: string[] = [];
-  if (/^open box/i.test(name)) parts.push('Open box');
-  const paren = name.match(/\(([^)]+)\)/)?.[1];
-  if (paren) parts.push(paren.replace(/\bUnlocked\b/, 'unlocked').replace(/\bLocked\b/, 'locked'));
-  return parts.join(', ');
-}
-
 function SpecRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-6 py-3.5 border-b border-black/[0.08] dark:border-white/[0.12] text-[15px]">
@@ -52,10 +44,22 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
   const [imageIndex, setImageIndex] = useState(0);
 
   const options = product.storageOptions ?? [];
+  // Start on the main storage if it's in stock, else the first option that is.
   const [selected, setSelected] = useState(() => {
-    const idx = options.findIndex((o) => o.storage === product.storage);
-    return idx >= 0 ? idx : 0;
+    const inStock = (o: (typeof options)[number]) => o.status !== 'out-of-stock';
+    const main = options.findIndex((o) => o.storage === product.storage && inStock(o));
+    if (main >= 0) return main;
+    const any = options.findIndex(inStock);
+    return any >= 0 ? any : 0;
   });
+
+  // A storage chip picked on a product card arrives as ?option=<index>.
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('option');
+    const idx = raw === null ? NaN : Number(raw);
+    if (Number.isInteger(idx) && idx >= 0 && idx < options.length) setSelected(idx);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
 
   const menu = NAV_MENUS.find((m) => m.matches(product));
   const images = product.images?.length ? product.images : [product.image];
@@ -69,15 +73,31 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
   // History-based picks need localStorage, so they're worked out after mount.
   useEffect(() => {
     addRecentlyViewed(product.id);
-    setRecommendations(getSmartRecommendations(catalog, product, 4));
+    // One tile per device, and never another version of this same device.
+    const key = groupKey(product);
+    setRecommendations(
+      getSmartRecommendations(groupListings(catalog), product, 8)
+        .filter((p) => groupKey(p) !== key)
+        .slice(0, 4)
+    );
   }, [product, catalog]);
 
-  // Other listings of the same model: different condition, SIM type or open box.
+  // Every storage, SIM type and colour of this device in this condition, across
+  // the separate listings it may be stored as, so all prices sit in one list.
+  const choices = useMemo(() => {
+    const key = groupKey(product);
+    const siblings = catalog.filter((p) => p.id !== product.id && groupKey(p) === key);
+    return listingOptions([product, ...siblings]);
+  }, [catalog, product]);
+
+  // The same model in other conditions (brand new, UK used, open box, good deal).
   const variants = useMemo(() => {
     if (!menu) return [];
     const model = baseModelName(product.name).toLowerCase();
-    return catalog.filter(
-      (p) => menu.matches(p) && p.status !== 'out-of-stock' && baseModelName(p.name).toLowerCase() === model
+    return groupListings(
+      catalog.filter(
+        (p) => menu.matches(p) && p.status !== 'out-of-stock' && baseModelName(p.name).toLowerCase() === model
+      )
     );
   }, [catalog, menu, product.name]);
 
@@ -89,6 +109,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
   const unavailable = activeStatus === 'coming-soon' || activeStatus === 'out-of-stock';
   const condition = product.conditionType ?? product.condition;
   const isBrandNew = condition === 'Brand New';
+  const activeClass = simClassOf(optionDetail(product, activeOption ?? {}));
+  const activeDetail = [activeStorage, optionDetail(product, activeOption ?? {})].filter(Boolean).join(' · ');
 
   const configured: Product = { ...product, storage: activeStorage, price: activePrice, status: activeStatus };
   const priceText =
@@ -105,7 +127,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
   }).toString()}`;
 
   const orderMessage = encodeURIComponent(
-    `Hello iMart Devices, I'd like to order:\n\nDevice: ${product.name}\nStorage: ${activeStorage || 'Standard'}\nCondition: ${condition || 'UK Used'}\nPrice: ${priceText}\n\nIs it available?`
+    `Hello iMart Devices, I'd like to order:\n\nDevice: ${product.name}\nStorage: ${activeStorage || 'Standard'}${activeOption?.simType ? `\nSIM: ${activeOption.simType}` : ''}\nCondition: ${condition || 'UK Used'}\nPrice: ${priceText}\n\nIs it available?`
   );
   const orderUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${orderMessage}`;
 
@@ -116,7 +138,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
     product.category === 'iphone'
       ? {
           label: 'SIM',
-          value: /physical/i.test(simText)
+          // A SIM type set on the chosen option is the most specific answer.
+          value: activeOption?.simType?.trim()
+            ? activeOption.simType.trim()
+            : /physical/i.test(simText)
             ? 'Physical SIM + eSIM'
             : /esim/i.test(simText)
               ? 'eSIM only'
@@ -142,7 +167,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
             </Link>
             <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate text-[#1D1D1F] dark:text-[#F5F5F7]" aria-current="page">
-              {product.name}
+              {cardName(product.name)}
             </span>
           </nav>
           <button
@@ -199,62 +224,96 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                   : conditionLabel(condition)}
             </p>
             <h1 className="mt-1 text-[32px] md:text-[48px] font-semibold leading-[1.08] tracking-[-0.015em]">
-              {product.name}
+              {cardName(product.name)}
             </h1>
             <p className="mt-3 text-[21px] md:text-[24px] tracking-[-0.01em]" aria-live="polite">
               {priceText}
             </p>
+            {activeDetail && (
+              <p className="mt-1 text-[15px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">{activeDetail}</p>
+            )}
             {product.description && (
               <p className="mt-4 text-[17px] leading-relaxed text-[#6E6E73] dark:text-[#86868B]">{product.description}</p>
             )}
 
-            {options.length > 1 && (
-              <fieldset className="mt-10">
-                <legend className="text-[21px] font-semibold tracking-[-0.01em]">Storage</legend>
-                <div className="mt-4 grid gap-3">
-                  {options.map((opt, i) => {
-                    const isSelected = i === selected;
-                    const optStatus = product.status !== 'available' ? product.status : opt.status;
-                    return (
-                      <label
-                        key={opt.storage + i}
-                        className={`flex items-center justify-between gap-4 rounded-2xl px-5 py-4 cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#7A0C2E] ${
-                          isSelected
-                            ? 'border-2 border-[#7A0C2E] dark:border-[#FDA4AF] px-[19px] py-[15px]'
-                            : 'border border-[#D2D2D7] dark:border-[#424245] hover:border-[#86868B]'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="storage"
-                          value={opt.storage}
-                          checked={isSelected}
-                          onChange={() => setSelected(i)}
-                          className="sr-only"
-                        />
-                        <span className="text-[17px] font-semibold">{opt.storage}</span>
-                        <span className="text-sm text-[#6E6E73] dark:text-[#86868B] text-right">
-                          {optStatus === 'out-of-stock' ? 'Out of stock' : optStatus === 'coming-soon' ? 'Coming soon' : formatCurrency(opt.price) === 'TBD' ? 'Price on request' : formatCurrency(opt.price)}
+            {choices.length > 1 && (
+              <div className="mt-10">
+                <h2 className="text-[21px] font-semibold tracking-[-0.01em]">
+                  {choices.some((c) => c.detail) ? 'Choose storage and SIM' : 'Storage'}
+                </h2>
+                <ul className="mt-4 grid gap-3">
+                  {choices.map((c) => {
+                    const isSelected = c.listingId === product.id && c.listingIndex === selected;
+                    const rowClass = `flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left transition-colors cursor-pointer ${focusRing} ${
+                      isSelected
+                        ? 'border-2 border-[#7A0C2E] dark:border-[#FDA4AF] px-[19px] py-[15px]'
+                        : 'border border-[#D2D2D7] dark:border-[#424245] hover:border-[#86868B]'
+                    }`;
+                    const body = (
+                      <>
+                        <span>
+                          <span className="block text-[17px] font-semibold">{c.storage}</span>
+                          {c.detail && (
+                            <span className="block text-sm text-[#6E6E73] dark:text-[#86868B]">{c.detail}</span>
+                          )}
                         </span>
-                      </label>
+                        <span className="text-sm text-[#6E6E73] dark:text-[#86868B] text-right shrink-0">
+                          {c.status === 'out-of-stock'
+                            ? 'Out of stock'
+                            : c.status === 'coming-soon'
+                              ? 'Coming soon'
+                              : formatCurrency(c.price) === 'TBD'
+                                ? 'Price on request'
+                                : formatCurrency(c.price)}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={`${c.listingId}-${c.listingIndex}`}>
+                        {c.listingId === product.id ? (
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelected(c.listingIndex)}
+                            className={rowClass}
+                          >
+                            {body}
+                          </button>
+                        ) : (
+                          // Stored as its own listing, so it opens that page with this option chosen.
+                          <Link href={`/products/${c.listingId}?option=${c.listingIndex}`} scroll={false} className={rowClass}>
+                            {body}
+                          </Link>
+                        )}
+                      </li>
                     );
                   })}
-                </div>
-              </fieldset>
+                </ul>
+              </div>
             )}
 
             {variants.length > 1 && (
               <div className="mt-10">
-                <h2 className="text-[21px] font-semibold tracking-[-0.01em]">Other options for this model</h2>
+                <h2 className="text-[21px] font-semibold tracking-[-0.01em]">Also available as</h2>
                 <ul className="mt-4 grid gap-3">
                   {variants.map((v) => {
-                    const current = v.id === product.id;
-                    const detail = variantDetail(v.name);
+                    const vClass = (v as CardProduct).simClass;
+                    const current = groupKey(v) === groupKey(product) && vClass === activeClass;
+                    const detail = [/^open box/i.test(v.name) ? 'Open box' : '', vClass === 'esim' ? 'eSIM only' : '']
+                      .filter(Boolean)
+                      .join(' · ');
+                    const first = (v.storageOptions as ListingOption[] | undefined)?.[0];
 
                     return (
-                      <li key={v.id}>
+                      <li key={`${v.id}-${vClass ?? ''}`}>
                         <Link
-                          href={`/products/${v.id}`}
+                          href={
+                            current
+                              ? `/products/${product.id}`
+                              : first
+                                ? `/products/${first.listingId}?option=${first.listingIndex}`
+                                : `/products/${v.id}`
+                          }
                           aria-current={current ? 'page' : undefined}
                           className={`flex items-center justify-between gap-4 rounded-2xl px-5 py-4 transition-colors ${focusRing} ${
                             current
@@ -377,7 +436,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
             </h2>
             <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {recommendations.map((p) => (
-                <li key={p.id} className="flex">
+                <li key={`${p.id}-${(p as CardProduct).simClass ?? ''}`} className="flex">
                   <ProductTile product={p} className="w-full" />
                 </li>
               ))}

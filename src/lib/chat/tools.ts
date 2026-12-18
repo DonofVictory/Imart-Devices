@@ -8,6 +8,7 @@ import type { SwapLeadData } from '@/utils/validationSchemas';
 import type { Product, SwapEstimateInput } from '@/types/product';
 import { fetchLiveCatalog } from './catalog';
 import { findPriceList } from '@/utils/swapPricing';
+import { lowestPrice as lowestPriceOf } from '@/utils/navMenus';
 
 const CATALOG_UNAVAILABLE = {
   available: false as const,
@@ -40,9 +41,7 @@ function toChatProduct(product: Product) {
 }
 
 function lowestPrice(product: Product): number | null {
-  const prices = [product.price, ...(product.storageOptions ?? []).map((option) => option.price)]
-    .filter((price): price is number => typeof price === 'number' && price > 0);
-  return prices.length > 0 ? Math.min(...prices) : null;
+  return lowestPriceOf([product]);
 }
 
 /**

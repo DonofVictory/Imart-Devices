@@ -1,4 +1,5 @@
 import type { Product } from '../types/product';
+import { listingOptions, type CardProduct } from './listingGroups';
 
 export type NavMenuKey = 'iphone' | 'samsung' | 'pixel' | 'mac' | 'hp';
 
@@ -132,16 +133,26 @@ function numericPrice(value: Product['price']): number | null {
   return null;
 }
 
+/**
+ * Prices a customer can actually choose. Storage options are what the product
+ * page sells, so when any has a price the main price is ignored: it can be left
+ * behind after an option is repriced and would show an old "From" price.
+ */
+export function sellingPrices(p: Product): number[] {
+  // Sold-out options don't set the "From" price while anything else is in stock.
+  const all = p.storageOptions ?? [];
+  const inStock = all.filter((o) => o.status !== 'out-of-stock');
+  const options = (inStock.length ? inStock : all).map((o) => numericPrice(o.price)).filter((n): n is number => n !== null);
+  if (options.length) return options;
+  // Options with no price ("TBD") mean "Price on request". Never fall back to the
+  // main price then: it belongs to another storage, e.g. 1TB showing the 256GB price.
+  if (all.length) return [];
+  const own = numericPrice(p.price);
+  return own !== null ? [own] : [];
+}
+
 export function lowestPrice(products: Product[]): number | null {
-  const prices: number[] = [];
-  for (const p of products) {
-    const own = numericPrice(p.price);
-    if (own !== null) prices.push(own);
-    for (const option of p.storageOptions ?? []) {
-      const optionPrice = numericPrice(option.price);
-      if (optionPrice !== null) prices.push(optionPrice);
-    }
-  }
+  const prices = products.flatMap(sellingPrices);
   return prices.length ? Math.min(...prices) : null;
 }
 
@@ -194,17 +205,31 @@ export function latestModels(
     .map((entry) => entry.item);
 }
 
-export type ConditionGroup = 'brand-new' | 'uk-used' | 'good-deal';
+export type ConditionGroup = 'brand-new' | 'brand-new-esim' | 'uk-used' | 'uk-used-esim' | 'good-deal';
 
 export const CONDITION_GROUPS: { key: ConditionGroup; label: string }[] = [
   { key: 'brand-new', label: 'Brand new' },
+  { key: 'brand-new-esim', label: 'Brand new eSIM' },
   { key: 'uk-used', label: 'UK used' },
+  { key: 'uk-used-esim', label: 'UK used eSIM' },
   { key: 'good-deal', label: 'Good deals' },
 ];
 
-/** Which condition filter a listing falls under on the collection pages. */
-export function conditionGroupOf(product: Product): ConditionGroup {
-  if (product.conditionType === 'Brand New' || product.condition === 'Brand New') return 'brand-new';
+/** True when every option is eSIM only (no physical SIM slot). */
+function isEsimOnly(product: CardProduct): boolean {
+  if (product.simClass) return product.simClass === 'esim';
+  const options = listingOptions([product]);
+  return options.length > 0 && options.every((o) => o.simClass === 'esim');
+}
+
+/**
+ * Which condition filter a card falls under on the collection pages. eSIM-only
+ * phones get their own brand new / UK used filters; good deals stay together.
+ */
+export function conditionGroupOf(product: CardProduct): ConditionGroup {
+  if (product.conditionType === 'Brand New' || product.condition === 'Brand New') {
+    return isEsimOnly(product) ? 'brand-new-esim' : 'brand-new';
+  }
   if (
     product.conditionType === 'Good Deal' ||
     product.condition === 'Good Deal' ||
@@ -212,7 +237,7 @@ export function conditionGroupOf(product: Product): ConditionGroup {
   ) {
     return 'good-deal';
   }
-  return 'uk-used';
+  return isEsimOnly(product) ? 'uk-used-esim' : 'uk-used';
 }
 
 /** Condition filters that actually have stock for this menu, in display order. */

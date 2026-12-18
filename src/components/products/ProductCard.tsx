@@ -8,6 +8,7 @@ import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { ShareModal } from '../common/ShareModal';
 import { PriceTicker } from '../common/PriceTicker';
+import { optionLabel } from '../../utils/productPricing';
 import { AppImage } from '../common/AppImage';
 import { getProductFallbackImage } from '../../utils/imageUtils';
 
@@ -208,10 +209,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/60">
                 <div className="flex items-center justify-between gap-1 mb-1.5">
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider font-normal">
-                    Select Storage:
+                    {product.storageOptions.some((o) => o.simType) ? 'Select Option:' : 'Select Storage:'}
                   </span>
                   <span className="text-[10px] text-rose-800 dark:text-rose-400 font-medium">
-                    {activeStorage}
+                    {activeOption ? optionLabel(activeOption) : activeStorage}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 items-center">
@@ -225,12 +226,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                           e.stopPropagation();
                           setSelectedStorageIndex(idx);
                         }}
-                        className={`px-2.5 py-1 text-xs rounded-md font-medium transition-all cursor-pointer ${isSelected
-                          ? 'bg-rose-900 text-white shadow-sm ring-1 ring-rose-900'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
+                        aria-pressed={isSelected}
+                        className={`min-h-8 px-3 py-1 text-xs rounded-full border font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-900 ${isSelected
+                          ? 'border-rose-900 bg-rose-900 text-white shadow-sm dark:border-rose-400 dark:bg-rose-400 dark:text-black'
+                          : 'border-slate-400 bg-white text-slate-900 hover:border-rose-900 hover:text-rose-900 dark:border-slate-500 dark:bg-slate-900 dark:text-white dark:hover:border-rose-400 dark:hover:text-rose-300'
                           }`}
                       >
-                        {opt.storage}
+                        {optionLabel(opt)}
                       </button>
                     );
                   })}

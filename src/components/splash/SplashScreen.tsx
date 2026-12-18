@@ -10,16 +10,10 @@ interface SplashScreenProps {
 const SPLASH_SESSION_KEY = 'imart_splash_seen';
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
-  const [isRendered, setIsRendered] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        return !sessionStorage.getItem(SPLASH_SESSION_KEY);
-      } catch {
-        return true;
-      }
-    }
-    return true;
-  });
+  // Always start rendered so the first client render matches the server HTML.
+  // A repeat visit is hidden before paint by the `splash-dismissed` class that
+  // layout.tsx sets, and the effect below removes the splash right after.
+  const [isRendered, setIsRendered] = useState(true);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const glowPulseRef = useRef<HTMLDivElement | null>(null);
