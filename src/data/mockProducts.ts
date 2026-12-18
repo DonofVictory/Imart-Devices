@@ -35,7 +35,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 2170000,
     "status": "available",
     "image": "/images/iPhone-18-Pro-Max.webp",
-    "description": "Brand new non-active iPhone 18 Pro Max 1TB with dual SIM configuration (Physical SIM + eSIM). Factory sealed box.",
+    "description": "Brand new non-active iPhone 18 Pro Max. Factory sealed box.",
     "badge": "Next-Gen Sealed",
     "highlights": [
       "Dual SIM (Physical + eSIM)",
@@ -78,7 +78,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 2030000,
     "status": "available",
     "image": "/images/iPhone-18-Pro-glacier-full.jpg",
-    "description": "Brand new non-active iPhone 18 Pro 512GB with Physical SIM + eSIM capability.",
+    "description": "Brand new non-active iPhone 18 Pro. Factory sealed box.",
     "badge": "Brand New",
     "highlights": [
       "Physical SIM + eSIM",
@@ -113,7 +113,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-Plus-full.jpg",
-    "description": "Brand new non-active iPhone 18 Plus 256GB with large display and Physical SIM + eSIM.",
+    "description": "Brand new non-active iPhone 18 Plus with large display and Physical SIM + eSIM.",
     "badge": "Brand New",
     "highlights": [
       "Physical SIM + eSIM",
@@ -148,7 +148,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-full.jpg",
-    "description": "Brand new non-active iPhone 18 256GB with Physical SIM + eSIM capability.",
+    "description": "Brand new non-active iPhone 18 with Physical SIM + eSIM capability.",
     "badge": "Brand New",
     "highlights": [
       "Physical SIM + eSIM",
@@ -190,7 +190,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1735000,
     "status": "available",
     "image": "/images/Brand-new-17PM.jpg",
-    "description": "Brand new non-active iPhone 17 Pro Max in Silver edition with dual SIM setup (Physical SIM + eSIM). Sealed box.",
+    "description": "Brand new non-active iPhone 17 Pro Max, eSIM unlocked. Sealed box.",
     "badge": "Flagship Sealed",
     "highlights": [
       "Dual SIM (Physical + eSIM)",
@@ -220,7 +220,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1755000,
     "status": "out-of-stock",
     "image": "/images/Brand-new-17pro.jpg",
-    "description": "Brand new non-active iPhone 17 Pro 256GB with Physical SIM + eSIM support in Silver finish.",
+    "description": "Brand new non-active iPhone 17 Pro with Physical SIM + eSIM support in Silver finish.",
     "badge": "Brand New",
     "highlights": [
       "Physical SIM + eSIM",
@@ -249,7 +249,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1290000,
     "status": "out-of-stock",
     "image": "/images/Brand-new-air.jpg",
-    "description": "Ultra-thin Brand New Non-Active iPhone Air 256GB eSIM Unlocked.",
+    "description": "Ultra-thin Brand New Non-Active iPhone Air eSIM Unlocked.",
     "badge": "Ultra Thin",
     "highlights": [
       "eSIM Unlocked",
@@ -277,7 +277,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1190000,
     "status": "out-of-stock",
     "image": "/images/Brand-new-air.jpg",
-    "description": "Brand New active condition iPhone Air 256GB eSIM Unlocked.",
+    "description": "Brand New active condition iPhone Air eSIM Unlocked.",
     "badge": "Special Offer",
     "highlights": [
       "Active Brand New",
@@ -305,7 +305,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 645000,
     "status": "available",
     "image": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80",
-    "description": "Brand new sealed iPad 11th Generation 128GB WiFi version.",
+    "description": "Brand new sealed iPad 11th Generation WiFi version.",
     "badge": "Tablet Sealed",
     "highlights": [
       "128GB Storage",
@@ -472,7 +472,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 920000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-15PM.jpg",
-    "description": "Special value deal on UK Used iPhone 15 Pro Max 256GB Physical SIM + eSIM. 100% tested and verified with warranty.",
+    "description": "Special value deal on UK Used iPhone 15 Pro Max Physical SIM + eSIM. 100% tested and verified with warranty.",
     "badge": "Good Deal",
     "highlights": [
       "Physical + eSIM",
@@ -502,7 +502,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 405000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-12PM.jpg",
-    "description": "100% functional UK Used iPhone 12 Pro 256GB Grade B with minor cosmetic signs at a discounted rate.",
+    "description": "100% functional UK Used iPhone 12 Pro Grade B with minor cosmetic signs at a discounted rate.",
     "badge": "Good Deal",
     "highlights": [
       "256GB Storage",
@@ -530,7 +530,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 810000,
     "status": "out-of-stock",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
-    "description": "Ultra-thin iPhone Air 256GB eSIM Locked edition at a huge discount price.",
+    "description": "Ultra-thin iPhone Air eSIM Locked edition at a huge discount price.",
     "badge": "Good Deal",
     "highlights": [
       "256GB Storage",
@@ -558,7 +558,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-Pro-Max.webp",
-    "description": "Open Box UK Used iPhone 18 Pro Max 256GB eSIM Unlocked in pristine 100% battery health condition.",
+    "description": "Open Box UK Used iPhone 18 Pro Max eSIM Unlocked in pristine 100% battery health condition.",
     "badge": "Open Box",
     "highlights": [
       "Open Box Like New",
@@ -594,7 +594,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-Pro-Max.webp",
-    "description": "Grade A+ UK Used iPhone 18 Pro Max 512GB with Physical SIM + eSIM capability.",
+    "description": "Grade A+ UK Used iPhone 18 Pro Max with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
       "Physical SIM + eSIM",
@@ -628,7 +628,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-Pro-glacier-full.jpg",
-    "description": "UK Used iPhone 18 Pro 256GB with Physical SIM + eSIM support in flawless cosmetic condition.",
+    "description": "UK Used iPhone 18 Pro with Physical SIM + eSIM support in flawless cosmetic condition.",
     "badge": "UK Used",
     "highlights": [
       "Physical SIM + eSIM",
@@ -662,7 +662,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-Plus-full.jpg",
-    "description": "UK Used iPhone 18 Plus 256GB with Physical SIM + eSIM capability.",
+    "description": "UK Used iPhone 18 Plus with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
       "Physical SIM + eSIM",
@@ -696,7 +696,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": "TBD",
     "status": "available",
     "image": "/images/iPhone-18-full.jpg",
-    "description": "UK Used iPhone 18 256GB with Physical SIM + eSIM capability.",
+    "description": "UK Used iPhone 18 with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
       "Physical SIM + eSIM",
@@ -724,7 +724,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1590000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-17PM.jpg",
-    "description": "Open Box UK Used iPhone 17 Pro Max 256GB eSIM Unlocked in pristine condition.",
+    "description": "Open Box UK Used iPhone 17 Pro Max eSIM Unlocked in pristine condition.",
     "badge": "Open Box",
     "highlights": [
       "Open Box Like New",
@@ -754,7 +754,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1480000,
     "status": "available",
     "image": "/images/Uk-used-17pro.jpg",
-    "description": "UK Used iPhone 17 Pro 256GB with Physical SIM + eSIM support. All Silver edition.",
+    "description": "UK Used iPhone 17 Pro, eSIM unlocked. All Silver edition.",
     "badge": "UK Import",
     "highlights": [
       "Physical SIM + eSIM",
@@ -783,7 +783,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1460000,
     "status": "available",
     "image": "/images/Uk-used-17pro.jpg",
-    "description": "UK Used iPhone 17 Pro 256GB eSIM Unlocked with clean IMEI.",
+    "description": "UK Used iPhone 17 Pro eSIM Unlocked with clean IMEI.",
     "badge": "UK Used",
     "highlights": [
       "eSIM Unlocked",
@@ -811,7 +811,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1120000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-16.jpg",
-    "description": "UK Used iPhone 17 256GB with Physical SIM + eSIM capability.",
+    "description": "UK Used iPhone 17 with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
       "Physical SIM + eSIM",
@@ -854,7 +854,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1240000,
     "status": "available",
     "image": "/images/Uk-used-16PM.jpg",
-    "description": "Grade A+ UK Used iPhone 16 Pro Max 256GB with Physical SIM + eSIM slot.",
+    "description": "Grade A+ UK Used iPhone 16 Pro Max, available as Physical SIM + eSIM or eSIM only.",
     "badge": "Popular Choice",
     "highlights": [
       "Physical + eSIM",
@@ -891,7 +891,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1060000,
     "status": "available",
     "image": "/images/Uk-used-16pro.jpg",
-    "description": "UK Used iPhone 16 Pro 256GB with Physical SIM and eSIM.",
+    "description": "UK Used iPhone 16 Pro with Physical SIM and eSIM.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -927,7 +927,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1000000,
     "status": "available",
     "image": "/images/Uk-used-16plus.jpg",
-    "description": "UK Used iPhone 16 Plus 256GB with Physical SIM + eSIM capability.",
+    "description": "UK Used iPhone 16 Plus with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -956,7 +956,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1000000,
     "status": "available",
     "image": "/images/Uk-used-16.jpg",
-    "description": "UK Used iPhone 16 256GB with Physical SIM + eSIM capability.",
+    "description": "UK Used iPhone 16 with Physical SIM + eSIM capability.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -985,7 +985,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 930000,
     "status": "available",
     "image": "/images/Uk-used-16.jpg",
-    "description": "UK Used iPhone 16 128GB Physical SIM + eSIM (Teal/Pink/White).",
+    "description": "UK Used iPhone 16 Physical SIM + eSIM (Teal/Pink/White).",
     "badge": "Color Editions",
     "highlights": [
       "Physical + eSIM",
@@ -1014,7 +1014,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 920000,
     "status": "available",
     "image": "/images/Uk-used-16.jpg",
-    "description": "UK Used iPhone 16 128GB Physical SIM + eSIM in Black finish.",
+    "description": "UK Used iPhone 16 Physical SIM + eSIM in Black finish.",
     "badge": "Black Edition",
     "highlights": [
       "Physical + eSIM",
@@ -1043,7 +1043,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 815000,
     "status": "available",
     "image": "/images/Uk-used-16.jpg",
-    "description": "UK Used iPhone 16 128GB eSIM Unlocked in various colors.",
+    "description": "UK Used iPhone 16 eSIM Unlocked in various colors.",
     "badge": "UK Used",
     "highlights": [
       "eSIM Unlocked",
@@ -1071,7 +1071,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 800000,
     "status": "available",
     "image": "/images/Uk-used-16.jpg",
-    "description": "UK Used iPhone 16 128GB eSIM Unlocked in Black edition.",
+    "description": "UK Used iPhone 16 eSIM Unlocked in Black edition.",
     "badge": "Great Value",
     "highlights": [
       "eSIM Unlocked",
@@ -1106,7 +1106,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1170000,
     "status": "available",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
-    "description": "UK Used iPhone Air 256GB eSIM Unlocked in color options.",
+    "description": "UK Used iPhone Air eSIM Unlocked in color options.",
     "badge": "UK Used",
     "highlights": [
       "eSIM Unlocked",
@@ -1141,7 +1141,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1130000,
     "status": "available",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
-    "description": "UK Used iPhone Air 256GB eSIM Unlocked in Black.",
+    "description": "UK Used iPhone Air eSIM Unlocked in Black.",
     "badge": "UK Used",
     "highlights": [
       "eSIM Unlocked",
@@ -1169,7 +1169,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 890000,
     "status": "out-of-stock",
     "image": "/images/IPhone_Air_(Cloud_White)_-_Backside.jpg",
-    "description": "UK Used iPhone Air 512GB (eSIM Chip Carrier Locked).",
+    "description": "UK Used iPhone Air (eSIM Chip Carrier Locked).",
     "badge": "Budget Choice",
     "highlights": [
       "512GB Storage",
@@ -1212,7 +1212,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1040000,
     "status": "available",
     "image": "/images/Uk-used-15PM.jpg",
-    "description": "UK Used iPhone 15 Pro Max 256GB with Physical SIM + eSIM slot in Grade A+ condition.",
+    "description": "UK Used iPhone 15 Pro Max in Grade A+ condition, available as Physical SIM + eSIM or eSIM only.",
     "badge": "Top Seller",
     "highlights": [
       "Physical + eSIM",
@@ -1241,7 +1241,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 985000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-15PM.jpg",
-    "description": "UK Used iPhone 15 Pro Max 256GB Physical + eSIM with verified 85% Battery Health.",
+    "description": "UK Used iPhone 15 Pro Max Physical + eSIM with verified 85% Battery Health.",
     "badge": "Best Deal",
     "highlights": [
       "Physical + eSIM",
@@ -1291,7 +1291,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 870000,
     "status": "available",
     "image": "/images/Uk-used-15pro.jpg",
-    "description": "UK Used iPhone 15 Pro 256GB Physical SIM + eSIM in clean Titanium finish.",
+    "description": "UK Used iPhone 15 Pro in clean Titanium finish, available as Physical SIM + eSIM or eSIM only.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -1326,7 +1326,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 720000,
     "status": "available",
     "image": "/images/Uk-used-15plus.jpg",
-    "description": "UK Used iPhone 15 Plus 128GB Physical SIM + eSIM.",
+    "description": "UK Used iPhone 15 Plus Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -1362,7 +1362,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 680000,
     "status": "available",
     "image": "/images/Uk-used-15.jpg",
-    "description": "UK Used iPhone 15 128GB Physical SIM + eSIM in clean condition.",
+    "description": "UK Used iPhone 15 Physical SIM + eSIM in clean condition.",
     "badge": "Best Value",
     "highlights": [
       "Physical + eSIM",
@@ -1397,7 +1397,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 790000,
     "status": "available",
     "image": "/images/Uk-used-14PM.jpg",
-    "description": "UK Used iPhone 14 Pro Max 256GB Physical SIM + eSIM in Space Black/Deep Purple.",
+    "description": "UK Used iPhone 14 Pro Max Physical SIM + eSIM in Space Black/Deep Purple.",
     "badge": "Popular",
     "highlights": [
       "Physical + eSIM",
@@ -1447,7 +1447,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 730000,
     "status": "available",
     "image": "/images/Uk-used-14pro.jpg",
-    "description": "UK Used iPhone 14 Pro 256GB with Physical SIM + eSIM.",
+    "description": "UK Used iPhone 14 Pro, available as Physical SIM + eSIM or eSIM only.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -1480,7 +1480,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 520000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-14plus.jpg",
-    "description": "UK Used iPhone 14 Plus 256GB Physical SIM + eSIM.",
+    "description": "UK Used iPhone 14 Plus Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -1514,7 +1514,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 470000,
     "status": "available",
     "image": "/images/Uk-used-14.jpg",
-    "description": "UK Used iPhone 14 128GB Physical SIM + eSIM in clean condition.",
+    "description": "UK Used iPhone 14 Physical SIM + eSIM in clean condition.",
     "badge": "Hot Deal",
     "highlights": [
       "Physical + eSIM",
@@ -1542,7 +1542,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 505000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-12PM.jpg",
-    "description": "UK Used iPhone 13 Pro 128GB with 120Hz ProMotion display.",
+    "description": "UK Used iPhone 13 Pro with 120Hz ProMotion display.",
     "badge": "ProMotion",
     "highlights": [
       "120Hz Screen",
@@ -1582,7 +1582,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 405000,
     "status": "available",
     "image": "/images/Uk-used-13.jpg",
-    "description": "UK Used iPhone 13 512GB with massive storage.",
+    "description": "UK Used iPhone 13 in clean condition.",
     "badge": "High Storage",
     "highlights": [
       "512GB Storage",
@@ -1616,7 +1616,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 485000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-12PM.jpg",
-    "description": "UK Used iPhone 12 Pro Max 256GB in Pacific Blue/Gold.",
+    "description": "UK Used iPhone 12 Pro Max in Pacific Blue/Gold.",
     "badge": "UK Used",
     "highlights": [
       "256GB Storage",
@@ -1655,7 +1655,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 405000,
     "status": "available",
     "image": "/images/Uk-used-12PM.jpg",
-    "description": "UK Used iPhone 12 Pro 512GB.",
+    "description": "UK Used iPhone 12 Pro.",
     "badge": "UK Used",
     "highlights": [
       "512GB Storage",
@@ -1694,7 +1694,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 280000,
     "status": "available",
     "image": "/images/Uk-used-12.jpg",
-    "description": "UK Used iPhone 12 256GB.",
+    "description": "UK Used iPhone 12.",
     "badge": "UK Used",
     "highlights": [
       "256GB Storage",
@@ -1727,7 +1727,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 365000,
     "status": "out-of-stock",
     "image": "/images/Iphone_11_pro_max.jpg",
-    "description": "UK Used iPhone 11 Pro Max 512GB.",
+    "description": "UK Used iPhone 11 Pro Max.",
     "badge": "UK Used",
     "highlights": [
       "512GB Storage",
@@ -1766,7 +1766,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 310000,
     "status": "out-of-stock",
     "image": "/images/20191227_iPhone_11_Pro_1.jpg",
-    "description": "UK Used iPhone 11 Pro 512GB.",
+    "description": "UK Used iPhone 11 Pro.",
     "badge": "UK Used",
     "highlights": [
       "512GB Storage",
@@ -1799,7 +1799,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 255000,
     "status": "available",
     "image": "/images/Uk-used-11.jpg",
-    "description": "UK Used iPhone 11 128GB clean import.",
+    "description": "UK Used iPhone 11 clean import.",
     "badge": "Top Pick",
     "highlights": [
       "128GB Storage",
@@ -1838,7 +1838,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 220000,
     "status": "available",
     "image": "/images/Uk-used-XR.jpg",
-    "description": "UK Used iPhone XR 256GB maximum capacity with all-day battery.",
+    "description": "UK Used iPhone XR with all-day battery.",
     "badge": "Max Storage",
     "highlights": [
       "256GB High Storage",
@@ -1866,7 +1866,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 175000,
     "status": "available",
     "image": "/images/Uk-used-SE.jpg",
-    "description": "UK Used iPhone SE 2022 (3rd Gen) 64GB with A15 Bionic 5G chip.",
+    "description": "UK Used iPhone SE 2022 (3rd Gen) with A15 Bionic 5G chip.",
     "badge": "Compact 5G",
     "highlights": [
       "A15 Bionic",
@@ -1900,7 +1900,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 155000,
     "status": "available",
     "image": "/images/Uk-used-SE.jpg",
-    "description": "UK Used iPhone SE 2020 128GB.",
+    "description": "UK Used iPhone SE 2020.",
     "badge": "Compact",
     "highlights": [
       "128GB Storage",
@@ -1933,7 +1933,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 115000,
     "status": "available",
     "image": "/images/Uk-used-8.jpg",
-    "description": "UK Used iPhone 8 256GB running iOS 16.",
+    "description": "UK Used iPhone 8 running iOS 16.",
     "badge": "iOS 16",
     "highlights": [
       "256GB Storage",
@@ -1972,7 +1972,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 90000,
     "status": "available",
     "image": "/images/Uk-used-7.jpg",
-    "description": "UK Used iPhone 7 256GB.",
+    "description": "UK Used iPhone 7.",
     "badge": "Entry Level",
     "highlights": [
       "256GB Storage",
@@ -2029,7 +2029,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 630000,
     "status": "available",
     "image": "/images/samsung_galaxy_s23.jpg",
-    "description": "Samsung Galaxy S24 256GB with Galaxy AI live translate, brighter AMOLED 2X display, and all-day battery.",
+    "description": "Samsung Galaxy S24 with Galaxy AI live translate, brighter AMOLED 2X display, and all-day battery.",
     "badge": "Galaxy AI",
     "highlights": [
       "Galaxy AI Built-in",
@@ -2093,7 +2093,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 400000,
     "status": "available",
     "image": "/images/samsung_galaxy_s23.jpg",
-    "description": "Samsung Galaxy S23 256GB with Physical SIM + eSIM and Snapdragon 8 Gen 2.",
+    "description": "Samsung Galaxy S23 with Physical SIM + eSIM and Snapdragon 8 Gen 2.",
     "badge": "High Storage",
     "highlights": [
       "Physical + eSIM",
@@ -2135,7 +2135,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 490000,
     "status": "available",
     "image": "/images/samsung_galaxy_s22.jpg",
-    "description": "Samsung Galaxy S22 Ultra 512GB with built-in S-Pen and 108MP camera.",
+    "description": "Samsung Galaxy S22 Ultra with built-in S-Pen and 108MP camera.",
     "badge": "Ultra 512GB",
     "highlights": [
       "Built-in S-Pen",
@@ -2170,7 +2170,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 350000,
     "status": "available",
     "image": "/images/samsung_galaxy_s22.jpg",
-    "description": "Samsung Galaxy S22 Plus 256GB with big 6.6\" 120Hz display.",
+    "description": "Samsung Galaxy S22 Plus with big 6.6\" 120Hz display.",
     "badge": "Plus",
     "highlights": [
       "Physical + eSIM",
@@ -2204,7 +2204,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 290000,
     "status": "available",
     "image": "/images/samsung_galaxy_s22.jpg",
-    "description": "Samsung Galaxy S22 256GB Physical SIM + eSIM.",
+    "description": "Samsung Galaxy S22 Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -2238,7 +2238,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 350000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
-    "description": "Samsung Galaxy S21 Ultra 256GB with 108MP Quad camera and 100x Space Zoom.",
+    "description": "Samsung Galaxy S21 Ultra with 108MP Quad camera and 100x Space Zoom.",
     "badge": "Ultra",
     "highlights": [
       "108MP Camera",
@@ -2267,7 +2267,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 275000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
-    "description": "Samsung Galaxy S21 Plus 128GB with 6.7\" Dynamic AMOLED.",
+    "description": "Samsung Galaxy S21 Plus with 6.7\" Dynamic AMOLED.",
     "badge": "Plus",
     "highlights": [
       "Physical + eSIM",
@@ -2301,7 +2301,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 250000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
-    "description": "Samsung Galaxy S21 256GB Physical SIM + eSIM.",
+    "description": "Samsung Galaxy S21 Physical SIM + eSIM.",
     "badge": "UK Used",
     "highlights": [
       "Physical + eSIM",
@@ -2329,7 +2329,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 240000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
-    "description": "Samsung Galaxy S21 Fan Edition 128GB with 120Hz display and Snapdragon performance.",
+    "description": "Samsung Galaxy S21 Fan Edition with 120Hz display and Snapdragon performance.",
     "badge": "Fan Edition",
     "highlights": [
       "Fan Edition",
@@ -2357,7 +2357,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 310000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
-    "description": "Samsung Galaxy S20 Ultra 128GB with 108MP camera and 100x Space Zoom.",
+    "description": "Samsung Galaxy S20 Ultra with 108MP camera and 100x Space Zoom.",
     "badge": "Ultra",
     "highlights": [
       "108MP Camera",
@@ -2385,7 +2385,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 260000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
-    "description": "Samsung Galaxy S20 Plus 128GB with 6.7\" Dynamic AMOLED.",
+    "description": "Samsung Galaxy S20 Plus with 6.7\" Dynamic AMOLED.",
     "badge": "Plus",
     "highlights": [
       "Physical + eSIM",
@@ -2413,7 +2413,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 230000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
-    "description": "Samsung Galaxy S20 128GB Physical SIM + eSIM with high resolution Space Zoom.",
+    "description": "Samsung Galaxy S20 Physical SIM + eSIM with high resolution Space Zoom.",
     "badge": "Budget Flagship",
     "highlights": [
       "Physical SIM + eSIM",
@@ -2442,7 +2442,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 210000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
-    "description": "Samsung Galaxy S20 Fan Edition 128GB with 120Hz display.",
+    "description": "Samsung Galaxy S20 Fan Edition with 120Hz display.",
     "badge": "Fan Edition",
     "highlights": [
       "Fan Edition",
@@ -2470,7 +2470,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 260000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Samsung Galaxy S10 Plus 128GB with dual front selfie cameras and Curved AMOLED.",
+    "description": "Samsung Galaxy S10 Plus with dual front selfie cameras and Curved AMOLED.",
     "badge": "Plus",
     "highlights": [
       "Dual Selfie Camera",
@@ -2498,7 +2498,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 215000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Samsung Galaxy S10 128GB Physical SIM + eSIM with ultrasonic fingerprint and Curved AMOLED screen.",
+    "description": "Samsung Galaxy S10 Physical SIM + eSIM with ultrasonic fingerprint and Curved AMOLED screen.",
     "badge": "Saver",
     "highlights": [
       "Physical SIM + eSIM",
@@ -2527,7 +2527,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 190000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Compact Samsung Galaxy S10e 128GB with flat Dynamic AMOLED screen.",
+    "description": "Compact Samsung Galaxy S10e with flat Dynamic AMOLED screen.",
     "badge": "Compact",
     "highlights": [
       "Compact Design",
@@ -2555,7 +2555,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 205000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Samsung Galaxy S9 Plus 64GB with dual aperture camera and Infinity Display.",
+    "description": "Samsung Galaxy S9 Plus with dual aperture camera and Infinity Display.",
     "badge": "UK Used",
     "highlights": [
       "Dual Camera",
@@ -2583,7 +2583,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 165000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Samsung Galaxy S9 64GB with Curved Super AMOLED.",
+    "description": "Samsung Galaxy S9 with Curved Super AMOLED.",
     "badge": "Saver",
     "highlights": [
       "Super AMOLED",
@@ -2611,7 +2611,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 155000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Clean UK Used Samsung Galaxy S8 64GB with bezel-less curved screen.",
+    "description": "Clean UK Used Samsung Galaxy S8 with bezel-less curved screen.",
     "badge": "Super Saver",
     "highlights": [
       "Curved Screen",
@@ -2645,7 +2645,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 400000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
-    "description": "Samsung Galaxy Note 20 Ultra 256GB with 120Hz Dynamic AMOLED, S-Pen stylus, and 108MP camera.",
+    "description": "Samsung Galaxy Note 20 Ultra with 120Hz Dynamic AMOLED, S-Pen stylus, and 108MP camera.",
     "badge": "Note Flagship",
     "highlights": [
       "S-Pen Stylus",
@@ -2680,7 +2680,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 250000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
-    "description": "Samsung Galaxy Note 20 256GB with S-Pen productivity tool.",
+    "description": "Samsung Galaxy Note 20 with S-Pen productivity tool.",
     "badge": "Note 20",
     "highlights": [
       "S-Pen Stylus",
@@ -2714,7 +2714,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 300000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Samsung Galaxy Note 10 Plus 512GB max storage with S-Pen Air Actions.",
+    "description": "Samsung Galaxy Note 10 Plus with S-Pen Air Actions.",
     "badge": "Note 512GB",
     "highlights": [
       "S-Pen Air Actions",
@@ -2742,7 +2742,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 245000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
-    "description": "Compact Samsung Galaxy Note 10 256GB with integrated S-Pen.",
+    "description": "Compact Samsung Galaxy Note 10 with integrated S-Pen.",
     "badge": "Note 10",
     "highlights": [
       "S-Pen Stylus",
@@ -2776,7 +2776,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 765000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 9 Pro XL 256GB with Tensor G4 & advanced AI camera.",
+    "description": "Google Pixel 9 Pro XL with Tensor G4 & advanced AI camera.",
     "badge": "Pixel Flagship",
     "highlights": [
       "Tensor G4 AI",
@@ -2811,7 +2811,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 715000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 9 Pro 256GB compact flagship.",
+    "description": "Google Pixel 9 Pro compact flagship.",
     "badge": "Pixel Pro",
     "highlights": [
       "Tensor G4",
@@ -2844,7 +2844,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 600000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 9 256GB.",
+    "description": "Google Pixel 9.",
     "badge": "Pixel 9",
     "highlights": [
       "256GB Storage",
@@ -2871,7 +2871,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 490000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 8 Pro 128GB with Tensor G3 and temperature sensor.",
+    "description": "Google Pixel 8 Pro with Tensor G3 and temperature sensor.",
     "badge": "Best Camera Value",
     "highlights": [
       "Tensor G3",
@@ -2898,7 +2898,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 350000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 8 128GB.",
+    "description": "Google Pixel 8.",
     "badge": "Pixel Value",
     "highlights": [
       "128GB Storage",
@@ -2925,7 +2925,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 380000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 7 Pro 128GB with 30x Super Res Zoom.",
+    "description": "Google Pixel 7 Pro with 30x Super Res Zoom.",
     "badge": "Pixel 7 Pro",
     "highlights": [
       "Tensor G2",
@@ -2958,7 +2958,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 305000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 7 128GB.",
+    "description": "Google Pixel 7.",
     "badge": "Budget Pixel",
     "highlights": [
       "128GB Storage",
@@ -3137,7 +3137,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1750000,
     "status": "available",
     "image": "/images/Brand-new-17pro.jpg",
-    "description": "Brand new non-active iPhone 17 Pro 256GB eSIM Unlocked factory sealed pack.",
+    "description": "Brand new non-active iPhone 17 Pro eSIM Unlocked factory sealed pack.",
     "badge": "Brand New",
     "highlights": [
       "eSIM Unlocked",
@@ -3175,7 +3175,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1600000,
     "status": "available",
     "image": "/images/Uk-used-17pro.jpg",
-    "description": "iPhone 17 Pro 256GB dual SIM (Physical + eSIM) in pristine UK Used condition.",
+    "description": "iPhone 17 Pro dual SIM (Physical + eSIM) in pristine UK Used condition.",
     "badge": "UK Import",
     "highlights": [
       "Dual SIM (Physical + eSIM)",
@@ -3220,7 +3220,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1560000,
     "status": "available",
     "image": "/images/Uk-used-17PM.jpg",
-    "description": "iPhone 17 Pro Max 256GB eSIM Unlocked in excellent UK used condition.",
+    "description": "iPhone 17 Pro Max eSIM Unlocked in excellent UK used condition.",
     "badge": "Popular Choice",
     "highlights": [
       "eSIM Unlocked",
@@ -3250,7 +3250,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1680000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-17PM.jpg",
-    "description": "iPhone 17 Pro Max 256GB Physical + eSIM edition, tested 100% operational.",
+    "description": "iPhone 17 Pro Max Physical + eSIM edition, tested 100% operational.",
     "badge": "Flagship Deal",
     "highlights": [
       "Dual SIM (Physical + eSIM)",
@@ -3346,7 +3346,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 80000,
     "status": "available",
     "image": "/images/Uk-used-7.jpg",
-    "description": "iPhone 7 32GB Grade B value deal. 100% functional with minor aesthetic signs of usage.",
+    "description": "iPhone 7 Grade B value deal. 100% functional with minor aesthetic signs of usage.",
     "badge": "Value Deal",
     "highlights": [
       "Grade B Savings",
@@ -3376,7 +3376,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 435000,
     "status": "out-of-stock",
     "image": "/images/Uk-used-14.jpg",
-    "description": "iPhone 14 128GB Grade B condition. Great battery health, full functional warranty with minor body scuffs.",
+    "description": "iPhone 14 Grade B condition. Great battery health, full functional warranty with minor body scuffs.",
     "badge": "Budget Value",
     "highlights": [
       "Grade B Discount",
@@ -3407,7 +3407,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 865000,
     "status": "available",
     "image": "/images/Uk-used-16plus.jpg",
-    "description": "iPhone 16 Plus 128GB eSIM Unlocked in sleek Black finish.",
+    "description": "iPhone 16 Plus eSIM Unlocked in sleek Black finish.",
     "badge": "eSIM Edition",
     "highlights": [
       "eSIM Unlocked",
@@ -3438,7 +3438,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 865000,
     "status": "available",
     "image": "/images/Uk-used-16plus.jpg",
-    "description": "iPhone 16 Plus 128GB eSIM Unlocked in stylish assorted color finishes.",
+    "description": "iPhone 16 Plus eSIM Unlocked in stylish assorted color finishes.",
     "badge": "Color Edition",
     "highlights": [
       "eSIM Unlocked",
@@ -3469,7 +3469,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 685000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 10 128GB eSIM with Tensor G5 processor, advanced Google AI, and pro camera system.",
+    "description": "Google Pixel 10 eSIM with Tensor G5 processor, advanced Google AI, and pro camera system.",
     "badge": "Next-Gen Pixel",
     "highlights": [
       "eSIM Configuration",
@@ -3500,7 +3500,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 910000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 10 Pro 256GB eSIM featuring LTPO OLED display, triple camera with periscope zoom, and Google AI.",
+    "description": "Google Pixel 10 Pro eSIM featuring LTPO OLED display, triple camera with periscope zoom, and Google AI.",
     "badge": "Next-Gen Pro",
     "highlights": [
       "eSIM Configuration",
@@ -3531,7 +3531,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "price": 1020000,
     "status": "available",
     "image": "/images/Google_Pixel_9_-_Backside.jpg",
-    "description": "Google Pixel 10 Pro XL 256GB eSIM maximum display and battery with flagship camera capabilities.",
+    "description": "Google Pixel 10 Pro XL eSIM maximum display and battery with flagship camera capabilities.",
     "badge": "Flagship Pixel",
     "highlights": [
       "eSIM Configuration",

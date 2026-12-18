@@ -139,10 +139,15 @@ export function groupListings(products: Product[]): CardProduct[] {
 }
 
 /**
- * Highlights without "256GB Storage"-style lines. A listing has several storage
- * options, so a fixed storage line contradicts whichever one is selected; the
- * selected storage is already shown next to the price.
+ * Highlights without lines that can contradict the selected option:
+ * - "256GB Storage"-style lines, since a listing has several storage options and
+ *   the selected one is shown next to the price;
+ * - SIM lines ("Physical + eSIM"), when the options carry their own SIM type,
+ *   since one listing can sell both Physical + eSIM and eSIM-only versions.
  */
-export function displayHighlights(product: Pick<Product, 'highlights'>): string[] {
-  return (product.highlights ?? []).filter((h) => !/\b\d+\s?(gb|tb)\b.*\bstorage\b/i.test(h));
+export function displayHighlights(product: Pick<Product, 'highlights' | 'storageOptions'>): string[] {
+  const simPerOption = (product.storageOptions ?? []).some((o) => o.simType?.trim());
+  return (product.highlights ?? []).filter(
+    (h) => !/\b\d+\s?(gb|tb)\b.*\bstorage\b/i.test(h) && !(simPerOption && /\be?sim\b/i.test(h))
+  );
 }
