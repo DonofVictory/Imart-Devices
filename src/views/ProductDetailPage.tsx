@@ -9,7 +9,7 @@ import { addRecentlyViewed } from '../utils/recentlyViewedUtils';
 import { getSmartRecommendations } from '../utils/recommendationUtils';
 import { trackProductEvent } from '../lib/analytics';
 import { getProductFallbackImage, photoPosition } from '../utils/imageUtils';
-import { cardName, groupKey, groupListings, listingOptions, optionDetail, simClassOf, type CardProduct, type ListingOption } from '../utils/listingGroups';
+import { cardName, groupKey, groupListings, listingOptions, optionDetail, simClassOf, displayHighlights, type CardProduct, type ListingOption } from '../utils/listingGroups';
 import { NAV_MENUS, baseModelName } from '../utils/navMenus';
 import { useCatalog } from '../hooks/useCatalog';
 import { AppImage } from '../components/common/AppImage';
@@ -109,6 +109,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
   const unavailable = activeStatus === 'coming-soon' || activeStatus === 'out-of-stock';
   const condition = product.conditionType ?? product.condition;
   const isBrandNew = condition === 'Brand New';
+  const highlights = displayHighlights(product);
   const activeClass = simClassOf(optionDetail(product, activeOption ?? {}));
   const activeDetail = [activeStorage, optionDetail(product, activeOption ?? {})].filter(Boolean).join(' · ');
 
@@ -411,11 +412,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
               <SpecRow label="In the box" value="Device, charging cable, purchase invoice, warranty card" />
             </dl>
 
-            {product.highlights && product.highlights.length > 0 && (
+            {highlights.length > 0 && (
               <>
                 <h2 className="mt-12 text-[21px] font-semibold tracking-[-0.01em]">Highlights</h2>
                 <ul className="mt-3 grid gap-2 text-[15px] list-disc pl-5 marker:text-[#86868B]">
-                  {product.highlights.map((h) => (
+                  {highlights.map((h) => (
                     <li key={h}>{h}</li>
                   ))}
                 </ul>

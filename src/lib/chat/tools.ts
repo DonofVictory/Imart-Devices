@@ -9,6 +9,7 @@ import type { Product, SwapEstimateInput } from '@/types/product';
 import { fetchLiveCatalog } from './catalog';
 import { findPriceList } from '@/utils/swapPricing';
 import { lowestPrice as lowestPriceOf } from '@/utils/navMenus';
+import { displayHighlights } from '@/utils/listingGroups';
 
 const CATALOG_UNAVAILABLE = {
   available: false as const,
@@ -34,7 +35,7 @@ function toChatProduct(product: Product) {
       simType: option.simType ?? null,
       status: option.status ?? null,
     })),
-    highlights: (product.highlights ?? []).slice(0, 4),
+    highlights: displayHighlights(product).slice(0, 4),
     image: product.image,
     url: `/products/${product.id}`,
   };

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!product) {
     return {
-      title: 'Product Not Found | iMart Devices',
+      title: 'Product Not Found',
       description: 'The requested device could not be found.',
     };
   }
@@ -29,13 +29,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `₦${product.price.toLocaleString()}`
       : product.price;
 
-  const title = `${product.name} (${product.storage}) - ${priceStr} | iMart Devices`;
+  // The root layout's title template adds " | iMart Devices" to the page title;
+  // social previews aren't templated, so they carry the store name themselves.
+  const pageTitle = `${product.name} (${product.storage}) - ${priceStr}`;
+  const title = `${pageTitle} | iMart Devices`;
   const description =
     product.description ||
     `Buy ${product.name} in ${product.condition} condition with warranty. Available for immediate pick-up in Computer Village Ikeja or nationwide delivery.`;
 
   return {
-    title,
+    title: pageTitle,
     description,
     keywords: [
       product.name,

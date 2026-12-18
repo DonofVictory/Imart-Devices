@@ -137,3 +137,12 @@ export function groupListings(products: Product[]): CardProduct[] {
   }
   return cards;
 }
+
+/**
+ * Highlights without "256GB Storage"-style lines. A listing has several storage
+ * options, so a fixed storage line contradicts whichever one is selected; the
+ * selected storage is already shown next to the price.
+ */
+export function displayHighlights(product: Pick<Product, 'highlights'>): string[] {
+  return (product.highlights ?? []).filter((h) => !/\b\d+\s?(gb|tb)\b.*\bstorage\b/i.test(h));
+}

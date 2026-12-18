@@ -12,6 +12,8 @@
 begin;
 
 create table if not exists public.products_backup_20261219 as table public.products;
+-- Backup only: no API access for the website or visitors (the SQL Editor can still read it).
+alter table public.products_backup_20261219 enable row level security;
 
 with listings(id) as (
 values

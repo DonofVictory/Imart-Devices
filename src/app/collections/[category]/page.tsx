@@ -35,7 +35,8 @@ export async function generateMetadata({
   const displayTitle = title || COLLECTION_TITLES[category.toLowerCase()] || category.replace(/-/g, ' ').toUpperCase();
 
   return {
-    title: `${displayTitle} Collection | iMart Devices Lagos`,
+    // The root layout's template adds " | iMart Devices".
+    title: `${displayTitle} Collection in Lagos`,
     description: `Explore all ${displayTitle} available at iMart Devices. Brand new sealed & clean UK-used devices with warranty and swap eligibility.`,
     alternates: {
       canonical: `https://imart-devices.tech/collections/${category}`,

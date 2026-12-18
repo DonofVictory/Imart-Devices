@@ -3,7 +3,7 @@ import { AdminGate } from '@/components/admin/AdminGate';
 import { AdminDashboardPage } from '@/views/AdminDashboardPage';
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard | iMart Devices Store Management',
+  title: 'Admin Dashboard',
   description: 'Manage store devices, upload phones, update prices, toggle sold out statuses, and moderate customer reviews.',
   robots: {
     index: false,
