@@ -49,7 +49,7 @@ export const HOME_TILES: HomeBlock[] = [
     title: 'Galaxy S25 Ultra',
     line: 'Titanium frame, Snapdragon 8 Elite and Galaxy AI.',
     collection: { href: '/collections/samsung', label: 'See all Samsung' },
-    image: { src: '/images/samsung_galaxy_s23.jpg', fit: 'cover' },
+    image: { src: '/images/samsung_galaxy_s25U.avif', fit: 'contain' },
   },
   {
     productId: 'px-10-pro-256-esim',
