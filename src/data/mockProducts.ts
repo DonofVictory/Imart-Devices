@@ -2040,7 +2040,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 640000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s24.jpg",
     "description": "Samsung Galaxy S24 with Galaxy AI live translate, brighter AMOLED 2X display, and all-day battery.",
     "badge": "Galaxy AI",
     "highlights": [
@@ -2249,7 +2249,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 360000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s21.jpg",
+    "image": "/images/samsung_galaxy_s21U.jpg",
     "description": "Samsung Galaxy S21 Ultra with 108MP Quad camera and 100x Space Zoom.",
     "badge": "Ultra",
     "highlights": [
@@ -2284,7 +2284,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 280000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s21.jpg",
+    "image": "/images/samsung_galaxy_s21-plus.jpg",
     "description": "Samsung Galaxy S21 Plus with 6.7\" Dynamic AMOLED.",
     "badge": "Plus",
     "highlights": [
@@ -2346,7 +2346,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 240000,
     "status": "out-of-stock",
-    "image": "/images/samsung_galaxy_s21.jpg",
+    "image": "/images/samsung-galaxy-s21-fe.jpg",
     "description": "Samsung Galaxy S21 Fan Edition with 120Hz display and Snapdragon performance.",
     "badge": "Fan Edition",
     "highlights": [
@@ -3870,7 +3870,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 650000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung-galaxy-s24-plus.jpg",
     "description": "UK Used Samsung Galaxy S24 Plus.",
     "badge": "UK Used",
     "highlights": [
@@ -3898,7 +3898,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 700000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung-galaxy-s24-plus.jpg",
     "description": "Brand new Samsung Galaxy S24 Plus.",
     "badge": "Brand New",
     "highlights": [
@@ -3932,7 +3932,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 630000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s24.jpg",
     "description": "Brand new Samsung Galaxy S24.",
     "badge": "Brand New",
     "highlights": [
@@ -4204,7 +4204,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 405000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s21.jpg",
+    "image": "/images/samsung_galaxy_s21U.jpg",
     "description": "Brand new Samsung Galaxy S21 Ultra.",
     "badge": "Brand New",
     "highlights": [
@@ -4239,7 +4239,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 325000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s21.jpg",
+    "image": "/images/samsung_galaxy_s21-plus.jpg",
     "description": "Brand new Samsung Galaxy S21 Plus.",
     "badge": "Brand New",
     "highlights": [
@@ -4552,7 +4552,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 965000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/Samsung-Galaxy-Z-Fold6.jpg",
     "description": "UK Used Samsung Galaxy Z Fold 6.",
     "badge": "UK Used",
     "highlights": [
@@ -4586,7 +4586,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1020000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/Samsung-Galaxy-Z-Fold6.jpg",
     "description": "Brand new Samsung Galaxy Z Fold 6.",
     "badge": "Brand New",
     "highlights": [
@@ -4686,7 +4686,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 615000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_zfold4.jpg",
     "description": "UK Used Samsung Galaxy Z Fold 4.",
     "badge": "UK Used",
     "highlights": [
@@ -4719,7 +4719,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 670000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_zfold4.jpg",
     "description": "Brand new Samsung Galaxy Z Fold 4.",
     "badge": "Brand New",
     "highlights": [
@@ -4752,7 +4752,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 535000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/galaxy-z-fold3-square.jpg",
     "description": "UK Used Samsung Galaxy Z Fold 3.",
     "badge": "UK Used",
     "highlights": [
@@ -4785,7 +4785,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 590000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/galaxy-z-fold3-square.jpg",
     "description": "Brand new Samsung Galaxy Z Fold 3.",
     "badge": "Brand New",
     "highlights": [
