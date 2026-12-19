@@ -2069,7 +2069,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 500000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s23+.avif",
     "description": "Samsung Galaxy S23 Plus with large 6.6-inch display, 45W fast charge, and Snapdragon 8 Gen 2.",
     "badge": "Popular",
     "highlights": [
@@ -2104,7 +2104,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 450000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s23.avif",
     "description": "Samsung Galaxy S23 with Physical SIM + eSIM and Snapdragon 8 Gen 2.",
     "badge": "High Storage",
     "highlights": [
@@ -3688,7 +3688,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 900000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s25+.avif",
     "description": "UK Used Samsung Galaxy S25 Plus.",
     "badge": "UK Used",
     "highlights": [
@@ -3716,7 +3716,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 940000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s25+.avif",
     "description": "Brand new Samsung Galaxy S25 Plus.",
     "badge": "Brand New",
     "highlights": [
@@ -3744,7 +3744,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 790000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s25.avif",
     "description": "UK Used Samsung Galaxy S25.",
     "badge": "UK Used",
     "highlights": [
@@ -3772,7 +3772,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 830000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s25.avif",
     "description": "Brand new Samsung Galaxy S25.",
     "badge": "Brand New",
     "highlights": [
@@ -3967,7 +3967,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 650000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s23U.avif",
     "description": "UK Used Samsung Galaxy S23 Ultra.",
     "badge": "UK Used",
     "highlights": [
@@ -4002,7 +4002,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 700000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s23U.avif",
     "description": "Brand new Samsung Galaxy S23 Ultra.",
     "badge": "Brand New",
     "highlights": [
@@ -4031,7 +4031,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 565000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s23+.avif",
     "description": "Brand new Samsung Galaxy S23 Plus.",
     "badge": "Brand New",
     "highlights": [
@@ -4066,7 +4066,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 505000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s23.avif",
     "description": "Brand new Samsung Galaxy S23.",
     "badge": "Brand New",
     "highlights": [
@@ -4484,7 +4484,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 1335000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/Galaxy_Z_fold7.avif",
     "description": "UK Used Samsung Galaxy Z Fold 7.",
     "badge": "UK Used",
     "highlights": [
@@ -4518,7 +4518,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 1380000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/Galaxy_Z_fold7.avif",
     "description": "Brand new Samsung Galaxy Z Fold 7.",
     "badge": "Brand New",
     "highlights": [
@@ -4620,7 +4620,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "UK Used",
     "price": 785000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/Galaxy_Z_fold5.avif",
     "description": "UK Used Samsung Galaxy Z Fold 5.",
     "badge": "UK Used",
     "highlights": [
@@ -4653,7 +4653,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "conditionType": "Brand New",
     "price": 830000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/Galaxy_Z_fold5.avif",
     "description": "Brand new Samsung Galaxy Z Fold 5.",
     "badge": "Brand New",
     "highlights": [
