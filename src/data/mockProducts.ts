@@ -1989,16 +1989,22 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 1060000,
+        "price": 1130000,
+        "badge": "Next-Gen Flagship",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1210000,
         "badge": "Next-Gen Flagship",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 1060000,
+    "price": 1130000,
     "status": "available",
-    "image": "/images/samsung_galaxy_s23.jpg",
+    "image": "/images/samsung_galaxy_s25U.avif",
     "description": "Next-gen flagship Samsung Galaxy S25 Ultra with Galaxy AI, titanium frame, and Snapdragon 8 Elite.",
     "badge": "Next-Gen Flagship",
     "highlights": [
@@ -2018,15 +2024,21 @@ export const MOCK_PRODUCTS: Product[] = [
     "storage": "256GB",
     "storageOptions": [
       {
+        "storage": "128GB",
+        "price": 590000,
+        "badge": "Galaxy AI",
+        "status": "available"
+      },
+      {
         "storage": "256GB",
-        "price": 630000,
+        "price": 640000,
         "badge": "Galaxy AI",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 630000,
+    "price": 640000,
     "status": "available",
     "image": "/images/samsung_galaxy_s23.jpg",
     "description": "Samsung Galaxy S24 with Galaxy AI live translate, brighter AMOLED 2X display, and all-day battery.",
@@ -2077,20 +2089,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 400000,
+        "price": 450000,
         "badge": "Flagship",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 460000,
+        "price": 495000,
         "badge": "High Storage",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 400000,
+    "price": 450000,
     "status": "available",
     "image": "/images/samsung_galaxy_s23.jpg",
     "description": "Samsung Galaxy S23 with Physical SIM + eSIM and Snapdragon 8 Gen 2.",
@@ -2113,13 +2125,13 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 490000,
+        "price": 485000,
         "badge": "Ultra",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 540000,
+        "price": 535000,
         "badge": "Ultra",
         "status": "available"
       },
@@ -2127,12 +2139,12 @@ export const MOCK_PRODUCTS: Product[] = [
         "storage": "512GB",
         "price": 570000,
         "badge": "Ultra 512GB",
-        "status": "available"
+        "status": "out-of-stock"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 490000,
+    "price": 485000,
     "status": "available",
     "image": "/images/samsung_galaxy_s22.jpg",
     "description": "Samsung Galaxy S22 Ultra with built-in S-Pen and 108MP camera.",
@@ -2154,20 +2166,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 350000,
+        "price": 355000,
         "badge": "Plus",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 385000,
+        "price": 370000,
         "badge": "Plus",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 350000,
+    "price": 355000,
     "status": "available",
     "image": "/images/samsung_galaxy_s22.jpg",
     "description": "Samsung Galaxy S22 Plus with big 6.6\" 120Hz display.",
@@ -2188,20 +2200,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 290000,
+        "price": 315000,
         "badge": "Best Value",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 320000,
+        "price": 345000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 290000,
+    "price": 315000,
     "status": "available",
     "image": "/images/samsung_galaxy_s22.jpg",
     "description": "Samsung Galaxy S22 Physical SIM + eSIM.",
@@ -2222,20 +2234,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 350000,
+        "price": 360000,
         "badge": "Ultra",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 420000,
+        "price": 425000,
         "badge": "Ultra",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 350000,
+    "price": 360000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
     "description": "Samsung Galaxy S21 Ultra with 108MP Quad camera and 100x Space Zoom.",
@@ -2257,14 +2269,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 275000,
+        "price": 280000,
+        "badge": "Plus",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 285000,
         "badge": "Plus",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 275000,
+    "price": 280000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
     "description": "Samsung Galaxy S21 Plus with 6.7\" Dynamic AMOLED.",
@@ -2285,20 +2303,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 250000,
+        "price": 280000,
         "badge": "Popular",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 265000,
+        "price": 285000,
         "badge": "UK Used",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 250000,
+    "price": 280000,
     "status": "available",
     "image": "/images/samsung_galaxy_s21.jpg",
     "description": "Samsung Galaxy S21 Physical SIM + eSIM.",
@@ -2327,7 +2345,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "condition": "UK Used",
     "conditionType": "UK Used",
     "price": 240000,
-    "status": "available",
+    "status": "out-of-stock",
     "image": "/images/samsung_galaxy_s21.jpg",
     "description": "Samsung Galaxy S21 Fan Edition with 120Hz display and Snapdragon performance.",
     "badge": "Fan Edition",
@@ -2347,14 +2365,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 310000,
+        "price": 285000,
+        "badge": "Ultra",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 305000,
         "badge": "Ultra",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 310000,
+    "price": 285000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy S20 Ultra with 108MP camera and 100x Space Zoom.",
@@ -2375,14 +2399,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 260000,
+        "price": 250000,
         "badge": "Plus",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 260000,
+    "price": 250000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy S20 Plus with 6.7\" Dynamic AMOLED.",
@@ -2403,14 +2427,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 230000,
+        "price": 245000,
         "badge": "Budget Flagship",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 230000,
+    "price": 245000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy S20 Physical SIM + eSIM with high resolution Space Zoom.",
@@ -2440,7 +2464,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "condition": "UK Used",
     "conditionType": "UK Used",
     "price": 210000,
-    "status": "available",
+    "status": "out-of-stock",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy S20 Fan Edition with 120Hz display.",
     "badge": "Fan Edition",
@@ -2460,14 +2484,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 260000,
+        "price": 290000,
         "badge": "Plus",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 260000,
+    "price": 290000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Samsung Galaxy S10 Plus with dual front selfie cameras and Curved AMOLED.",
@@ -2488,14 +2512,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 215000,
+        "price": 250000,
         "badge": "Saver",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 215000,
+    "price": 250000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Samsung Galaxy S10 Physical SIM + eSIM with ultrasonic fingerprint and Curved AMOLED screen.",
@@ -2517,14 +2541,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 190000,
+        "price": 225000,
         "badge": "Compact",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 190000,
+    "price": 225000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Compact Samsung Galaxy S10e with flat Dynamic AMOLED screen.",
@@ -2553,7 +2577,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "condition": "UK Used",
     "conditionType": "UK Used",
     "price": 205000,
-    "status": "available",
+    "status": "out-of-stock",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Samsung Galaxy S9 Plus with dual aperture camera and Infinity Display.",
     "badge": "UK Used",
@@ -2581,7 +2605,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "condition": "UK Used",
     "conditionType": "UK Used",
     "price": 165000,
-    "status": "available",
+    "status": "out-of-stock",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Samsung Galaxy S9 with Curved Super AMOLED.",
     "badge": "Saver",
@@ -2609,7 +2633,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "condition": "UK Used",
     "conditionType": "UK Used",
     "price": 155000,
-    "status": "available",
+    "status": "out-of-stock",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Clean UK Used Samsung Galaxy S8 with bezel-less curved screen.",
     "badge": "Super Saver",
@@ -2629,20 +2653,20 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 400000,
+        "price": 385000,
         "badge": "Note Ultra",
         "status": "available"
       },
       {
         "storage": "256GB",
-        "price": 420000,
+        "price": 405000,
         "badge": "Note Flagship",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 400000,
+    "price": 385000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy Note 20 Ultra with 120Hz Dynamic AMOLED, S-Pen stylus, and 108MP camera.",
@@ -2664,7 +2688,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "128GB",
-        "price": 250000,
+        "price": 255000,
         "badge": "Note 20",
         "status": "available"
       },
@@ -2672,12 +2696,12 @@ export const MOCK_PRODUCTS: Product[] = [
         "storage": "256GB",
         "price": 270000,
         "badge": "Note 20",
-        "status": "available"
+        "status": "out-of-stock"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 250000,
+    "price": 255000,
     "status": "available",
     "image": "/images/samsung_galaxy_s20.jpg",
     "description": "Samsung Galaxy Note 20 with S-Pen productivity tool.",
@@ -2698,7 +2722,7 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 300000,
+        "price": 315000,
         "badge": "Note 10+",
         "status": "available"
       },
@@ -2706,12 +2730,12 @@ export const MOCK_PRODUCTS: Product[] = [
         "storage": "512GB",
         "price": 350000,
         "badge": "Note 512GB",
-        "status": "available"
+        "status": "out-of-stock"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 300000,
+    "price": 315000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Samsung Galaxy Note 10 Plus with S-Pen Air Actions.",
@@ -2732,14 +2756,14 @@ export const MOCK_PRODUCTS: Product[] = [
     "storageOptions": [
       {
         "storage": "256GB",
-        "price": 245000,
+        "price": 255000,
         "badge": "Note 10",
         "status": "available"
       }
     ],
     "condition": "UK Used",
     "conditionType": "UK Used",
-    "price": 245000,
+    "price": 255000,
     "status": "available",
     "image": "/images/samsung_galaxy_s10.jpg",
     "description": "Compact Samsung Galaxy Note 10 with integrated S-Pen.",
@@ -3540,5 +3564,1352 @@ export const MOCK_PRODUCTS: Product[] = [
       "Peak AI Performance"
     ],
     "isFeatured": true
+  },
+  {
+    "id": "sam-s26-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S26 Ultra",
+    "model": "Samsung Galaxy S26 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1420000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1600000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 1420000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s26.avif",
+    "description": "UK Used Samsung Galaxy S26 Ultra.",
+    "badge": "UK Used",
+    "highlights": [
+      "Galaxy AI",
+      "Built-in S Pen"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s26-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S26 Ultra",
+    "model": "Samsung Galaxy S26 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1460000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1670000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 1460000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s26.avif",
+    "description": "Brand new Samsung Galaxy S26 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "Galaxy AI",
+      "Built-in S Pen"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s25-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S25 Ultra",
+    "model": "Samsung Galaxy S25 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1170000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1250000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 1170000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s25U.avif",
+    "description": "Brand new Samsung Galaxy S25 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "Snapdragon 8 Elite",
+      "Galaxy AI",
+      "200MP Quad Camera",
+      "Titanium Frame"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-s25-plus-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S25 Plus",
+    "model": "Samsung Galaxy S25 Plus",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 900000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 900000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy S25 Plus.",
+    "badge": "UK Used",
+    "highlights": [
+      "Galaxy AI",
+      "Snapdragon 8 Elite"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s25-plus-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S25 Plus",
+    "model": "Samsung Galaxy S25 Plus",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 940000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 940000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S25 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Galaxy AI",
+      "Snapdragon 8 Elite"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-s25-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S25",
+    "model": "Samsung Galaxy S25",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 790000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 790000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy S25.",
+    "badge": "UK Used",
+    "highlights": [
+      "Galaxy AI",
+      "Snapdragon 8 Elite"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s25-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S25",
+    "model": "Samsung Galaxy S25",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 830000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 830000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S25.",
+    "badge": "Brand New",
+    "highlights": [
+      "Galaxy AI",
+      "Snapdragon 8 Elite"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-s24-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S24 Ultra",
+    "model": "Samsung Galaxy S24 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 950000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1000000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 950000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s24U.avif",
+    "description": "UK Used Samsung Galaxy S24 Ultra.",
+    "badge": "UK Used",
+    "highlights": [
+      "Galaxy AI",
+      "Built-in S Pen",
+      "Titanium Frame"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s24-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S24 Ultra",
+    "model": "Samsung Galaxy S24 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1000000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1040000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 1000000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s24U.avif",
+    "description": "Brand new Samsung Galaxy S24 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "Galaxy AI",
+      "Built-in S Pen",
+      "Titanium Frame"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-s24-plus-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S24 Plus",
+    "model": "Samsung Galaxy S24 Plus",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 650000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 650000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy S24 Plus.",
+    "badge": "UK Used",
+    "highlights": [
+      "Galaxy AI",
+      "6.7\" QHD+ AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s24-plus-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S24 Plus",
+    "model": "Samsung Galaxy S24 Plus",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 700000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 700000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S24 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Galaxy AI",
+      "6.7\" QHD+ AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s24-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S24",
+    "model": "Samsung Galaxy S24",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 630000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 690000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 630000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S24.",
+    "badge": "Brand New",
+    "highlights": [
+      "Galaxy AI Built-in",
+      "120Hz Dynamic AMOLED",
+      "Snapdragon 8 Gen 3"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-s23-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S23 Ultra",
+    "model": "Samsung Galaxy S23 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 650000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 710000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 650000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy S23 Ultra.",
+    "badge": "UK Used",
+    "highlights": [
+      "Built-in S Pen",
+      "200MP Camera",
+      "Snapdragon 8 Gen 2"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s23-ultra-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S23 Ultra",
+    "model": "Samsung Galaxy S23 Ultra",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 700000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 750000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 700000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S23 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "Built-in S Pen",
+      "200MP Camera",
+      "Snapdragon 8 Gen 2"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s23-plus-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S23 Plus",
+    "model": "Samsung Galaxy S23 Plus",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 565000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 565000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S23 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "6.6\" Dynamic AMOLED",
+      "Snapdragon 8 Gen 2"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s23-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S23",
+    "model": "Samsung Galaxy S23",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 505000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 560000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 505000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy S23.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "120Hz AMOLED",
+      "Grade A+"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s22-ultra-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S22 Ultra",
+    "model": "Samsung Galaxy S22 Ultra",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 530000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 590000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 530000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s22.jpg",
+    "description": "Brand new Samsung Galaxy S22 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "Built-in S-Pen",
+      "108MP Camera",
+      "100x Space Zoom"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s22-plus-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S22 Plus",
+    "model": "Samsung Galaxy S22 Plus",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 400000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 415000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 400000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s22.jpg",
+    "description": "Brand new Samsung Galaxy S22 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "6.6\" 120Hz AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s22-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S22",
+    "model": "Samsung Galaxy S22",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 380000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 400000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 380000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s22.jpg",
+    "description": "Brand new Samsung Galaxy S22.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "Grade A+"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s21-ultra-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S21 Ultra",
+    "model": "Samsung Galaxy S21 Ultra",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 405000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 490000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 405000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s21.jpg",
+    "description": "Brand new Samsung Galaxy S21 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "108MP Camera",
+      "100x Zoom",
+      "120Hz WQHD+"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s21-plus-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S21 Plus",
+    "model": "Samsung Galaxy S21 Plus",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 325000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 350000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 325000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s21.jpg",
+    "description": "Brand new Samsung Galaxy S21 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "6.7\" AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s21-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S21",
+    "model": "Samsung Galaxy S21",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 325000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 350000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 325000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s21.jpg",
+    "description": "Brand new Samsung Galaxy S21.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "120Hz AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s20-ultra-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S20 Ultra",
+    "model": "Samsung Galaxy S20 Ultra",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 340000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 360000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 340000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s20.jpg",
+    "description": "Brand new Samsung Galaxy S20 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "108MP Camera",
+      "100x Zoom"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s20-plus-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S20 Plus",
+    "model": "Samsung Galaxy S20 Plus",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 295000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 295000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s20.jpg",
+    "description": "Brand new Samsung Galaxy S20 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical + eSIM",
+      "6.7\" Screen"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s20-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S20",
+    "model": "Samsung Galaxy S20",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 290000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 290000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s20.jpg",
+    "description": "Brand new Samsung Galaxy S20.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical SIM + eSIM",
+      "120Hz Refresh Rate",
+      "64MP Telephoto"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s10-plus-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S10 Plus",
+    "model": "Samsung Galaxy S10 Plus",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 345000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 345000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s10.jpg",
+    "description": "Brand new Samsung Galaxy S10 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "Dual Selfie Camera",
+      "Curved AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s10-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S10",
+    "model": "Samsung Galaxy S10",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 295000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 295000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s10.jpg",
+    "description": "Brand new Samsung Galaxy S10.",
+    "badge": "Brand New",
+    "highlights": [
+      "Physical SIM + eSIM",
+      "Curved Dynamic AMOLED",
+      "Ultrasonic Fingerprint",
+      "Triple Camera"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-s10e-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy S10e",
+    "model": "Samsung Galaxy S10e",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 270000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 270000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s10.jpg",
+    "description": "Brand new Samsung Galaxy S10e.",
+    "badge": "Brand New",
+    "highlights": [
+      "Compact Design",
+      "Dynamic AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-z-fold-7-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 7",
+    "model": "Samsung Galaxy Z Fold 7",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1335000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1385000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 1335000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy Z Fold 7.",
+    "badge": "UK Used",
+    "highlights": [
+      "Foldable main display",
+      "Galaxy AI"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-z-fold-7-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 7",
+    "model": "Samsung Galaxy Z Fold 7",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1380000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1430000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 1380000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy Z Fold 7.",
+    "badge": "Brand New",
+    "highlights": [
+      "Foldable main display",
+      "Galaxy AI"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-z-fold-6-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 6",
+    "model": "Samsung Galaxy Z Fold 6",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 965000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1015000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 965000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy Z Fold 6.",
+    "badge": "UK Used",
+    "highlights": [
+      "Foldable main display",
+      "Galaxy AI"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-z-fold-6-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 6",
+    "model": "Samsung Galaxy Z Fold 6",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 1020000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 1060000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 1020000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy Z Fold 6.",
+    "badge": "Brand New",
+    "highlights": [
+      "Foldable main display",
+      "Galaxy AI"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-z-fold-5-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 5",
+    "model": "Samsung Galaxy Z Fold 5",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 785000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 805000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 785000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy Z Fold 5.",
+    "badge": "UK Used",
+    "highlights": [
+      "Foldable main display"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-z-fold-5-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 5",
+    "model": "Samsung Galaxy Z Fold 5",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 830000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 850000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 830000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy Z Fold 5.",
+    "badge": "Brand New",
+    "highlights": [
+      "Foldable main display"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-z-fold-4-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 4",
+    "model": "Samsung Galaxy Z Fold 4",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 615000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 635000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 615000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy Z Fold 4.",
+    "badge": "UK Used",
+    "highlights": [
+      "Foldable main display"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-z-fold-4-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 4",
+    "model": "Samsung Galaxy Z Fold 4",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 670000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 690000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 670000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy Z Fold 4.",
+    "badge": "Brand New",
+    "highlights": [
+      "Foldable main display"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "sam-z-fold-3-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 3",
+    "model": "Samsung Galaxy Z Fold 3",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 535000,
+        "badge": "UK Used",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 545000,
+        "badge": "UK Used",
+        "status": "available"
+      }
+    ],
+    "condition": "UK Used",
+    "conditionType": "UK Used",
+    "price": 535000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "UK Used Samsung Galaxy Z Fold 3.",
+    "badge": "UK Used",
+    "highlights": [
+      "Foldable main display"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-z-fold-3-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Z Fold 3",
+    "model": "Samsung Galaxy Z Fold 3",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 590000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "512GB",
+        "price": 600000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 590000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s23.jpg",
+    "description": "Brand new Samsung Galaxy Z Fold 3.",
+    "badge": "Brand New",
+    "highlights": [
+      "Foldable main display"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-note-20-ultra-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Note 20 Ultra",
+    "model": "Samsung Galaxy Note 20 Ultra",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 430000,
+        "badge": "Brand New",
+        "status": "available"
+      },
+      {
+        "storage": "256GB",
+        "price": 460000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 430000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s20.jpg",
+    "description": "Brand new Samsung Galaxy Note 20 Ultra.",
+    "badge": "Brand New",
+    "highlights": [
+      "S-Pen Stylus",
+      "120Hz Dynamic AMOLED",
+      "108MP Camera"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-note-20-128gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Note 20",
+    "model": "Samsung Galaxy Note 20",
+    "category": "samsung",
+    "storage": "128GB",
+    "storageOptions": [
+      {
+        "storage": "128GB",
+        "price": 300000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 300000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s20.jpg",
+    "description": "Brand new Samsung Galaxy Note 20.",
+    "badge": "Brand New",
+    "highlights": [
+      "S-Pen Stylus",
+      "Triple Camera"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-note-10-plus-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Note 10 Plus",
+    "model": "Samsung Galaxy Note 10 Plus",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 380000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 380000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s10.jpg",
+    "description": "Brand new Samsung Galaxy Note 10 Plus.",
+    "badge": "Brand New",
+    "highlights": [
+      "S-Pen Air Actions",
+      "Curved AMOLED"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "bn-sam-note-10-256gb",
+    "brand": "Samsung",
+    "name": "Samsung Galaxy Note 10",
+    "model": "Samsung Galaxy Note 10",
+    "category": "samsung",
+    "storage": "256GB",
+    "storageOptions": [
+      {
+        "storage": "256GB",
+        "price": 300000,
+        "badge": "Brand New",
+        "status": "available"
+      }
+    ],
+    "condition": "Brand New",
+    "conditionType": "Brand New",
+    "price": 300000,
+    "status": "available",
+    "image": "/images/samsung_galaxy_s10.jpg",
+    "description": "Brand new Samsung Galaxy Note 10.",
+    "badge": "Brand New",
+    "highlights": [
+      "S-Pen Stylus",
+      "Compact Note"
+    ],
+    "isFeatured": false
   }
 ];

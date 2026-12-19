@@ -38,7 +38,7 @@ const firstNumber = (re: RegExp, text: string): number | null => {
 /** Rank inside a generation: Pro Max/Ultra above Pro above Air above Plus above base. */
 function tierOf(model: string): number {
   const m = model.toLowerCase();
-  if (/pro max|ultra|pro xl/.test(m)) return 6;
+  if (/pro max|ultra|pro xl|\bfold\b/.test(m)) return 6;
   if (/\bpro\b/.test(m)) return 5;
   if (/\bair\b/.test(m)) return 4;
   if (/\bplus\b|\+/.test(m)) return 3;
@@ -78,6 +78,9 @@ export const NAV_MENUS: NavMenuConfig[] = [
       const m = model.toLowerCase();
       const note = firstNumber(/note\s*(\d+)/, m);
       if (note !== null) return samsungYear(note);
+      // Z Fold3 came out in 2021, a new one every year since.
+      const fold = firstNumber(/fold\s*(\d+)/, m);
+      if (fold !== null) return 2018 + fold;
       const s = firstNumber(/\bs(\d+)/, m);
       return s !== null ? samsungYear(s) : 0;
     },
