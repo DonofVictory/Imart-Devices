@@ -534,7 +534,7 @@ export const InstalmentCalculator: React.FC = () => {
 
           <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-[#6E6E73] dark:text-[#86868B]">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
-            Plans are finalised in store or on WhatsApp after quick verification. Prices reflect current store rates.
+            Plans are finalised in store after verification. Bring a valid means of identification, passport photographs, and two guarantors.
           </p>
         </div>
       </aside>

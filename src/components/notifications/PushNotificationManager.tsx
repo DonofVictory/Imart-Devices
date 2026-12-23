@@ -46,8 +46,13 @@ export const PushNotificationManager: React.FC = () => {
     const isCooldown =
       dismissedTime && Date.now() - parseInt(dismissedTime, 10) < DISMISS_COOLDOWN_MS;
 
+    // Listen for manual trigger from anywhere in the app (e.g. Header Bell)
+    const handleOpenPrompt = () => setShowPrompt(true);
+    window.addEventListener('twd-open-notifications', handleOpenPrompt);
+
     // Ask once the visitor has engaged: scrolled about two screens, or stayed 30 seconds.
     // This keeps it from stacking on top of the splash screen.
+    let cleanupEngagement: (() => void) | undefined;
     if ((!hasNotificationSupport || Notification.permission === 'default') && !isCooldown) {
       let shown = false;
       const show = () => {
@@ -61,16 +66,16 @@ export const PushNotificationManager: React.FC = () => {
       };
       const timer = setTimeout(show, 30000);
       window.addEventListener('scroll', onScroll, { passive: true });
-      return () => {
+      cleanupEngagement = () => {
         clearTimeout(timer);
         window.removeEventListener('scroll', onScroll);
       };
     }
 
-    // Listen for manual trigger from anywhere in the app (e.g. Header Bell)
-    const handleOpenPrompt = () => setShowPrompt(true);
-    window.addEventListener('twd-open-notifications', handleOpenPrompt);
-    return () => window.removeEventListener('twd-open-notifications', handleOpenPrompt);
+    return () => {
+      window.removeEventListener('twd-open-notifications', handleOpenPrompt);
+      cleanupEngagement?.();
+    };
   }, []);
 
   // Auto-dismiss success toast after 3.5s
@@ -104,41 +109,20 @@ export const PushNotificationManager: React.FC = () => {
     setIsRequesting(true);
 
     try {
-      const w = window as any;
-      let permissionResult: NotificationPermission = 'default';
+      let permissionResult: NotificationPermission =
+        typeof Notification !== 'undefined' ? Notification.permission : 'default';
 
-      if (w.OneSignalDeferred) {
-        await new Promise<void>((resolve) => {
-          w.OneSignalDeferred.push(async (OneSignalSdk: any) => {
-            try {
-              if (OneSignalSdk?.Notifications?.requestPermission) {
-                await OneSignalSdk.Notifications.requestPermission();
-              } else if (typeof Notification !== 'undefined') {
-                await Notification.requestPermission();
-              }
-
-              if (OneSignalSdk?.User?.PushSubscription?.optIn) {
-                await OneSignalSdk.User.PushSubscription.optIn();
-              }
-
-              const subId = OneSignalSdk?.User?.PushSubscription?.id;
-              console.log('[iMart Deal Alerts] OneSignal ID:', subId);
-            } catch (sdkErr) {
-              console.warn('OneSignal request error:', sdkErr);
-            } finally {
-              resolve();
-            }
-          });
-        });
-      } else if (typeof Notification !== 'undefined') {
+      // Call the browser API directly inside the click handler so the user gesture is
+      // preserved and the button can never deadlock waiting on OneSignal's CDN script.
+      if (typeof Notification !== 'undefined' && permissionResult === 'default') {
         try {
-          await Notification.requestPermission();
+          permissionResult = (await Notification.requestPermission()) ?? Notification.permission;
         } catch (e) {
           console.warn('Native permission note:', e);
+          permissionResult = Notification.permission;
         }
       }
 
-      permissionResult = typeof Notification !== 'undefined' ? Notification.permission : 'default';
       const isGranted = permissionResult === 'granted';
       const isDenied = permissionResult === 'denied';
 
@@ -147,6 +131,23 @@ export const PushNotificationManager: React.FC = () => {
 
       if (isGranted) {
         setShowSuccessToast(true);
+
+        // Register the push subscription with OneSignal in the background without blocking UI.
+        const w = window as any;
+        if (w.OneSignalDeferred) {
+          w.OneSignalDeferred.push(async (OneSignalSdk: any) => {
+            try {
+              const pushSub = OneSignalSdk?.User?.PushSubscription;
+              if (pushSub?.optIn && !pushSub.optedIn) {
+                await pushSub.optIn();
+              }
+              const subId = pushSub?.id;
+              if (subId) console.log('[iMart Deal Alerts] OneSignal ID:', subId);
+            } catch (sdkErr) {
+              console.warn('OneSignal opt-in error:', sdkErr);
+            }
+          });
+        }
 
         try {
           if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {

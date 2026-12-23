@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Camera, ChevronDown, IdCard, Users } from 'lucide-react';
 import { InstalmentCalculator } from '../components/instalments/InstalmentCalculator';
 import {
   INSTALMENT_TIER_LIST,
@@ -28,7 +28,30 @@ const STEPS = [
   },
 ];
 
+const REQUIREMENTS = [
+  {
+    icon: IdCard,
+    title: 'Valid means of identification',
+    text: 'Bring an official government-issued ID (such as a national ID/NIN, driver’s licence, voter’s card, or international passport).',
+  },
+  {
+    icon: Camera,
+    title: 'Passport photographs',
+    text: 'Bring recent passport photographs for your instalment agreement file.',
+  },
+  {
+    icon: Users,
+    title: 'Two guarantors',
+    text: 'Come with two guarantors to verify and support your instalment plan.',
+  },
+];
+
 const FAQS = [
+  {
+    question: 'What do I need to bring to start an instalment plan?',
+    answer:
+      'You need to visit the store with a valid means of identification, passport photographs, and two guarantors to complete verification and pick up your device.',
+  },
   {
     question: 'How is the interest calculated?',
     answer:
@@ -47,7 +70,7 @@ const FAQS = [
   {
     question: 'How do I start an instalment plan?',
     answer:
-      'Use the calculator above to pick your device and repayment period, then tap "Request this plan on WhatsApp". Our team at Computer Village, Ikeja will confirm availability and complete verification with you.',
+      'Use the calculator above to pick your device and repayment period, then tap "Request this plan on WhatsApp". Visit our store at Computer Village, Ikeja with your valid ID, passport photographs, and two guarantors to complete verification.',
   },
 ];
 
@@ -131,6 +154,38 @@ export const InstalmentPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+      </section>
+
+      {/* What to bring */}
+      <section aria-labelledby="requirements-title" className="mt-24 md:mt-28 mx-auto max-w-[1000px] px-4 sm:px-6">
+        <h2
+          id="requirements-title"
+          className="text-[32px] md:text-[40px] font-semibold leading-[1.1] tracking-[-0.015em] text-center"
+        >
+          What to bring.
+        </h2>
+        <p className="mt-3 text-center text-[17px] text-[#6E6E73] dark:text-[#86868B]">
+          Please come along with the following when finalizing your plan in store.
+        </p>
+
+        <ul className="mt-10 grid sm:grid-cols-3 gap-4">
+          {REQUIREMENTS.map(({ icon: Icon, title, text }) => (
+            <li
+              key={title}
+              className="rounded-[22px] bg-[#F5F5F7] dark:bg-[#1D1D1F] p-6 sm:p-7"
+            >
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-black text-[#7A0C2E] dark:text-[#FDA4AF]">
+                <Icon className="h-5 w-5" strokeWidth={1.75} />
+              </span>
+              <h3 className="mt-4 text-[19px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                {title}
+              </h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[#6E6E73] dark:text-[#86868B]">
+                {text}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* How it works */}

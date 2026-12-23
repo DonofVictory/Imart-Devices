@@ -181,14 +181,14 @@ import './globals.css';
             __html: JSON.stringify(localBusinessSchema),
           }}
         />
-        {/* OneSignal Web Push SDK: loaded once the page is idle so it doesn't compete with first render */}
+        {/* OneSignal Web Push SDK: loaded after hydration so it is ready before prompts are clicked */}
         <Script
           src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
         />
         <Script
           id="onesignal-init"
-          strategy="lazyOnload"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               window.OneSignalDeferred = window.OneSignalDeferred || [];
