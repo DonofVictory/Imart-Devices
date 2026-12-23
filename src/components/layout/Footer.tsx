@@ -38,8 +38,11 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     ],
   },
   {
-    title: 'Swap',
-    links: [{ label: 'Get a swap estimate', href: '/swap' }],
+    title: 'Swap & plans',
+    links: [
+      { label: 'Get a swap estimate', href: '/swap' },
+      { label: 'Instalment plan', href: '/instalments' },
+    ],
   },
   {
     title: 'Visit the store',
