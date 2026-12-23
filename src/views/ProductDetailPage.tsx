@@ -16,6 +16,14 @@ import { AppImage } from '../components/common/AppImage';
 import { ShareModal } from '../components/common/ShareModal';
 import { ProductTile, conditionLabel, productPriceText } from '../components/products/ProductTile';
 import { LazyProductReviews } from '../components/reviews/LazyProductReviews';
+import { ProductInstalmentPanel } from '../components/instalments/ProductInstalmentPanel';
+import {
+  calculateInstalmentPlan,
+  formatPercent,
+  frequencyUnit,
+  getInstalmentRule,
+  parseNumericPrice,
+} from '../utils/instalmentPlan';
 
 const STORE_PHONE = '08136344061';
 const WHATSAPP_NUMBER = '2349091735644';
@@ -118,6 +126,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
     typeof activePrice === 'number' || (typeof activePrice === 'string' && /\d/.test(activePrice))
       ? formatCurrency(activePrice)
       : 'Price on request';
+
+  const instalmentPreview = useMemo(() => {
+    if (unavailable) return null;
+    const numeric = parseNumericPrice(activePrice);
+    if (!numeric) return null;
+    const rule = getInstalmentRule(product);
+    return calculateInstalmentPlan(numeric, rule, 0);
+  }, [unavailable, activePrice, product]);
 
   // Opens the swap estimator with this phone already chosen as the upgrade.
   const swapHref = `/swap?${new URLSearchParams({
@@ -230,6 +246,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
             <p className="mt-3 text-[21px] md:text-[24px] tracking-[-0.01em]" aria-live="polite">
               {priceText}
             </p>
+            {instalmentPreview && (
+              <p className="mt-1 text-sm text-[#6E6E73] dark:text-[#86868B]">
+                Or{' '}
+                <a
+                  href="#instalment-plan"
+                  className={`text-[#7A0C2E] dark:text-[#FDA4AF] hover:underline rounded-sm ${focusRing}`}
+                >
+                  {formatCurrency(instalmentPreview.depositAmount)} upfront (
+                  {formatPercent(instalmentPreview.rule.depositRate)}) +{' '}
+                  {formatCurrency(instalmentPreview.installmentAmount)}/
+                  {frequencyUnit(instalmentPreview.rule.frequency)}
+                </a>
+              </p>
+            )}
             {activeDetail && (
               <p className="mt-1 text-[15px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">{activeDetail}</p>
             )}
@@ -379,6 +409,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ product, o
                 </a>
               </p>
             </div>
+
+            {!unavailable && (
+              <ProductInstalmentPanel
+                product={{ id: product.id, name: product.name, category: product.category }}
+                optionIndex={selected}
+                storage={activeStorage}
+                simType={activeOption?.simType}
+                condition={conditionLabel(condition) || 'UK used'}
+                price={activePrice}
+              />
+            )}
 
             {/* Pickup and delivery */}
             <ul className="mt-10 grid gap-4 text-[15px]">

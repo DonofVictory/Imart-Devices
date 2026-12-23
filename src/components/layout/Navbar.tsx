@@ -166,6 +166,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
               </Link>
             </li>
             <li>
+              <Link href="/instalments" onClick={closeAll} className={smallLink}>
+                Pay in instalments
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" onClick={closeAll} className={smallLink}>
                 {models.length === 0 ? 'Request a model' : 'Visit the store'}
               </Link>
@@ -270,6 +275,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
                   }`}
                 >
                   Swap
+                </Link>
+              </li>
+              <li className="flex items-center" onMouseEnter={hoverClose}>
+                <Link
+                  id="nav-link-instalments"
+                  href="/instalments"
+                  aria-current={pathname === '/instalments' ? 'page' : undefined}
+                  className={`px-3 h-12 flex items-center text-xs tracking-[-0.01em] transition-colors duration-200 rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF] ${
+                    pathname === '/instalments'
+                      ? 'text-[#1D1D1F] dark:text-white'
+                      : 'text-[#1D1D1F]/80 dark:text-[#F5F5F7]/80 hover:text-[#1D1D1F] dark:hover:text-white'
+                  }`}
+                >
+                  Instalments
                 </Link>
               </li>
             </ul>
@@ -390,6 +409,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate }) => {
                         className="block py-1.5 text-[28px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] rounded-md focus-visible:outline-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]"
                       >
                         Swap
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/instalments"
+                        onClick={closeAll}
+                        className="block py-1.5 text-[28px] font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] rounded-md focus-visible:outline-2 focus-visible:outline-[#7A0C2E] dark:focus-visible:outline-[#FDA4AF]"
+                      >
+                        Instalments
                       </Link>
                     </li>
                   </motion.ul>
